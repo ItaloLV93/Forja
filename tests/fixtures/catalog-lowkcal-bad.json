@@ -1,0 +1,20 @@
+[
+ {
+  "nombre": "Falso",
+  "sinonimos": [],
+  "categoria": "verdura",
+  "per100": {
+   "k": 50,
+   "p": 5,
+   "c": 15,
+   "g": 0
+  },
+  "variantes": [],
+  "rend": null,
+  "porciones": [],
+  "seccion_compra": "feria",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "marca": null
+ }
+]

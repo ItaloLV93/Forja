@@ -1,0 +1,56 @@
+[
+ {
+  "nombre": "Manzana",
+  "sinonimos": [],
+  "categoria": "fruta",
+  "per100": {
+   "k": 52,
+   "p": 0.3,
+   "c": 13.8,
+   "g": 0.2
+  },
+  "variantes": [],
+  "rend": null,
+  "porciones": [],
+  "seccion_compra": "feria",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "marca": null
+ },
+ {
+  "nombre": "Palta",
+  "sinonimos": [],
+  "categoria": "fruta",
+  "per100": {
+   "k": 160,
+   "p": 2,
+   "c": 8.5,
+   "g": 14.7
+  },
+  "variantes": [],
+  "rend": null,
+  "porciones": [],
+  "seccion_compra": "feria",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "marca": null
+ },
+ {
+  "nombre": "Fruta Mentirosa",
+  "sinonimos": [],
+  "categoria": "fruta",
+  "per100": {
+   "k": 120,
+   "p": 2,
+   "c": 8.5,
+   "g": 14.7
+  },
+  "variantes": [],
+  "rend": null,
+  "porciones": [],
+  "seccion_compra": "feria",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "marca": null
+ }
+]

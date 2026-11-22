@@ -1,0 +1,269 @@
+// Flujo "Comer": buscar alimento, elegir preparación y cómo se pesó, ver macros en vivo y agregar.
+import { esc } from './html.js';
+import { state } from './state.js';
+import { methodsFor, per100For, entryMacros, labelMetodo, esListo } from '../lib/cooking.js';
+import { searchFoods } from '../lib/search.js';
+import { todayCL, addDays } from '../lib/dates.js';
+import {
+  COMIDAS, comidaPorHora, tituloDia, diaActivo, diaGuardado, parseGramos, usadosDe, metodoInicial, conAceite, etiquetaOrigen, MAX_GRAMOS,
+  pesadoInicial, pesadoDePorcion,
+} from '../lib/diario.js';
+
+const NOMBRE_COMIDA = Object.fromEntries(COMIDAS);
+const ACEITES = [['nada', 'Nada'], ['cdta', '1 cdta'], ['cda', '1 cda']];
+const MAX_RES = 30;
+const fmtN = (n) => { const x = Number(n); return Number.isFinite(x) ? String(Math.round(x * 10) / 10).replace('.', ',') : '0'; };
+const r0 = (x) => Math.round(Number(x) || 0);
+
+function seg(name, legend, opts, actual) {
+  return `<fieldset class="field" id="f-${name}"><legend>${legend}</legend><div class="seg">${opts.map(([v, t]) =>
+    `<label><input type="radio" name="${name}" value="${v}"${actual === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
+}
+
+export function opcionesHtml(food, s) {
+  const metodos = methodsFor(food.categoria, food);
+  let h = '';
+  if (esListo(food)) h += '<p class="muted" id="f-listo">Preparación: <strong>Tal cual</strong> (se registra como viene)</p>';
+  if (metodos.length > 1) {
+    h += `<fieldset class="field" id="f-metodo"><legend>Preparación</legend><div class="chips">${metodos.map((m) =>
+      `<button type="button" class="chip" data-metodo="${m}" aria-pressed="${m === s.metodo}">${esc(labelMetodo(m, food))}</button>`).join('')}</div></fieldset>`;
+  }
+  if (s.metodo !== 'crudo') h += seg('pesado', '¿Cómo lo pesaste?', [['crudo', 'Crudo'], ['preparado', 'Ya preparado']], s.pesado);
+  if (conAceite(s.metodo)) h += seg('aceite', 'Aceite agregado', ACEITES, s.aceite);
+  return h;
+}
+
+export function resultadoHtml(f) {
+  const k = f.per100 && Number.isFinite(Number(f.per100.k)) ? Math.round(f.per100.k) : null;
+  const sub = [f.marca, k != null ? `${k} kcal / 100 g` : ''].filter(Boolean).join(' · ');
+  return `<li><button type="button" class="result" data-id="${esc(f.id)}"><span class="result-nombre">${esc(f.nombre)}</span>${sub ? `<span class="muted">${esc(sub)}</span>` : ''}</button></li>`;
+}
+
+export function mountComer(el, ctx) {
+  const { api } = ctx;
+  const alive = ctx.alive || (() => true);
+  const hoy = todayCL();
+  // fecha null = hoy; se resuelve recién al guardar (por si pasa la medianoche).
+  const destino = state.comer || { fecha: null, comida: comidaPorHora() };
+  state.comer = null;
+  const fechaElegida = destino.fecha;
+  let { comida } = destino;
+  if (!NOMBRE_COMIDA[comida]) comida = comidaPorHora();
+
+  el.innerHTML = `<section class="comer">
+    <h1>Comer</h1>
+    <div class="comer-dest"><label for="comida-sel">Agregar a</label>
+      <select id="comida-sel">${COMIDAS.map(([id, n]) => `<option value="${id}"${id === comida ? ' selected' : ''}>${n}</option>`).join('')}</select>
+      <span class="muted">${esc(tituloDia(diaActivo(fechaElegida), hoy))}</span></div>
+    <input id="buscar" type="search" placeholder="Busca un alimento" aria-label="Buscar alimento" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
+    <p class="muted" id="estado-busqueda" aria-live="polite">Cargando catálogo…</p>
+    <ul class="resultados" id="resultados"></ul>
+  </section>
+  <div class="backdrop" id="backdrop" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-nombre" hidden></div>`;
+
+  const $ = (s) => el.querySelector(s);
+  const input = $('#buscar');
+  const lista = $('#resultados');
+  const estado = $('#estado-busqueda');
+  const sheet = $('#sheet');
+  const backdrop = $('#backdrop');
+  $('#comida-sel').addEventListener('change', (ev) => {
+    comida = ev.target.value;
+    const b = sheet.querySelector('#agregar');
+    if (b) b.textContent = `Agregar a ${NOMBRE_COMIDA[comida]}`;
+  });
+  input.focus();
+
+  let catalogo = [];
+  let recientes = [];
+  let usados = new Map();
+  let listo = false;
+
+  function buscar() {
+    if (!listo) return;
+    const q = input.value;
+    let res;
+    if (q.trim()) {
+      res = searchFoods(q, catalogo, { usados }).slice(0, MAX_RES);
+      estado.textContent = res.length ? '' : 'Sin resultados. Prueba con otra palabra.';
+    } else {
+      res = [...usados.entries()].sort((a, b) => b[1] - a[1])
+        .map(([id]) => catalogo.find((f) => f.id === id)).filter(Boolean).slice(0, 10);
+      estado.textContent = res.length ? 'Usados recientemente' : 'Escribe para buscar.';
+    }
+    lista.innerHTML = res.map(resultadoHtml).join('');
+  }
+  input.addEventListener('input', buscar);
+  lista.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button.result');
+    if (!b) return;
+    const f = catalogo.find((x) => String(x.id) === b.dataset.id);
+    if (f) { opener = b; abrir(f); }
+  });
+
+  // ---- hoja del alimento ----
+  let s = null; // { food, metodo, pesado, aceite }
+  let guardando = false;
+
+  // Bloquea el scroll del fondo mientras la hoja está abierta.
+  let opener = null;
+  const bloquear = () => {
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('hashchange', desbloquear, { once: true });
+  };
+  function desbloquear() {
+    document.body.style.overflow = '';
+    window.removeEventListener('hashchange', desbloquear);
+  }
+  // Al cerrar no se enfoca el buscador (abriría el teclado): vuelve al resultado que abrió la hoja.
+  function cerrar() {
+    sheet.hidden = true; backdrop.hidden = true; sheet.innerHTML = ''; s = null;
+    desbloquear();
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+  backdrop.addEventListener('click', cerrar);
+  sheet.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrar(); });
+
+  function abrir(food) {
+    const prefs = (ctx.profile && ctx.profile.pesado_pref) || {};
+    s = {
+      food,
+      metodo: metodoInicial(food, recientes),
+      pesado: pesadoInicial(food, prefs),
+      aceite: 'nada',
+    };
+    const porciones = Array.isArray(food.porciones) ? food.porciones.filter((p) => p && Number(p.g) > 0) : [];
+    sheet.innerHTML = `<div class="sheet-head"><h2 id="sheet-nombre" tabindex="-1">${esc(food.nombre)}</h2>
+        <button type="button" class="btn icon" id="cerrar" aria-label="Cerrar">×</button></div>
+      <div id="opciones">${opcionesHtml(food, s)}</div>
+      <div class="field"><label for="gramos">Gramos</label>
+        <input id="gramos" inputmode="decimal" autocomplete="off" placeholder="Ej: 150"></div>
+      ${porciones.length ? `<div class="chips" id="porciones">${porciones.map((p) =>
+        `<button type="button" class="chip" data-g="${esc(p.g)}"${pesadoDePorcion(p) ? ` data-pesado="${pesadoDePorcion(p)}"` : ''}>${esc(p.nombre)} (${esc(fmtN(p.g))} g)</button>`).join('')}</div>` : ''}
+      <div class="preview-box" aria-live="polite"><p id="preview" class="preview"></p><p id="origen" class="origen muted"></p></div>
+      <p class="err" id="e-agregar" role="alert"></p>
+      <button type="button" class="btn primary" id="agregar" disabled>Agregar a ${esc(NOMBRE_COMIDA[comida])}</button>`;
+    sheet.hidden = false; backdrop.hidden = false;
+    bloquear();
+    const gramos = sheet.querySelector('#gramos');
+    gramos.addEventListener('input', preview);
+    sheet.querySelector('#cerrar').addEventListener('click', cerrar);
+    sheet.querySelector('#opciones').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-metodo]');
+      if (!b || !s) return;
+      s.metodo = b.dataset.metodo;
+      if (!conAceite(s.metodo)) s.aceite = 'nada';
+      sheet.querySelector('#opciones').innerHTML = opcionesHtml(s.food, s);
+      preview();
+    });
+    sheet.querySelector('#opciones').addEventListener('change', (ev) => {
+      if (!s) return;
+      if (ev.target.name === 'pesado') s.pesado = ev.target.value;
+      if (ev.target.name === 'aceite') s.aceite = ev.target.value;
+      preview();
+    });
+    const pc = sheet.querySelector('#porciones');
+    if (pc) pc.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-g]');
+      if (!b) return;
+      gramos.value = fmtN(b.dataset.g);
+      // La porción dice si su peso es crudo/seco o cocido: se ajusta "¿Cómo lo pesaste?".
+      const pz = b.dataset.pesado;
+      if (s && (pz === 'crudo' || pz === 'preparado') && s.pesado !== pz) {
+        s.pesado = pz;
+        sheet.querySelector('#opciones').innerHTML = opcionesHtml(s.food, s);
+      }
+      preview();
+    });
+    sheet.querySelector('#agregar').addEventListener('click', agregar);
+    preview();
+    sheet.querySelector('#sheet-nombre').focus();
+  }
+
+  function calcular() {
+    const g = parseGramos(sheet.querySelector('#gramos').value);
+    if (g == null) return null;
+    const pesadoComo = s.metodo === 'crudo' ? 'crudo' : s.pesado;
+    const aceite = conAceite(s.metodo) ? s.aceite : 'nada';
+    const m = entryMacros({ food: s.food, metodo: s.metodo, pesadoComo, gramos: g, aceite });
+    const base = per100For(s.food, pesadoComo === 'crudo' ? 'crudo' : s.metodo);
+    return { g, pesadoComo, aceite, m, base };
+  }
+
+  function preview() {
+    if (!s) return;
+    const p = sheet.querySelector('#preview');
+    const o = sheet.querySelector('#origen');
+    const btn = sheet.querySelector('#agregar');
+    const raw = sheet.querySelector('#gramos').value.trim();
+    let r = null;
+    try { r = calcular(); } catch (e) { console.error(e); }
+    if (!r) {
+      p.textContent = raw ? `Ingresa un peso entre 1 y ${MAX_GRAMOS} g.` : 'Ingresa los gramos.';
+      delete p.dataset.p; delete p.dataset.g;
+      o.textContent = '';
+      btn.disabled = true;
+      return;
+    }
+    const { g, m, base } = r;
+    p.textContent = `${fmtN(g)} g → ${r0(m.k)} kcal · ${r0(m.p)} g proteína · ${r0(m.c)} g carb · ${r0(m.g)} g grasa`;
+    p.dataset.p = m.p; p.dataset.g = m.g; p.dataset.k = m.k;
+    o.textContent = etiquetaOrigen(s.food, { ...base, origen: m.origen }); // fritura pesada cruda => estimado
+    o.dataset.origen = m.origen;
+    btn.disabled = guardando;
+  }
+
+  async function agregar() {
+    if (!s || guardando) return;
+    let r = null;
+    try { r = calcular(); } catch (e) { console.error(e); }
+    if (!r) { preview(); return; }
+    const btn = sheet.querySelector('#agregar');
+    const err = sheet.querySelector('#e-agregar');
+    guardando = true; btn.disabled = true; err.textContent = '';
+    const { food, metodo, pesado } = s;
+    const fecha = diaActivo(fechaElegida);
+    try {
+      await api.diary.add({
+        fecha, comida, food_id: food.id, nombre: food.nombre, metodo, pesado_como: r.pesadoComo,
+        gramos: r.g, aceite: r.aceite, macros: { k: r.m.k, p: r.m.p, c: r.m.c, g: r.m.g }, origen: r.m.origen,
+      });
+    } catch (e) {
+      guardando = false;
+      if (!alive()) return;
+      btn.disabled = false;
+      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : 'Algo falló, intenta de nuevo.';
+      return;
+    }
+    const prof = ctx.profile;
+    const prefs = (prof && prof.pesado_pref) || {};
+    if (prof && metodo !== 'crudo' && prefs[food.id] !== pesado) {
+      try {
+        const saved = await api.profile.save({ ...prof, pesado_pref: { ...prefs, [food.id]: pesado } });
+        if (ctx.setProfile) ctx.setProfile(saved);
+        ctx.profile = saved;
+      } catch (e) { console.error('No se pudo guardar la preferencia de pesado:', e); }
+    }
+    guardando = false;
+    if (!alive()) return;
+    state.dia = diaGuardado(fecha);
+    location.hash = 'hoy';
+  }
+
+  // ---- carga: catálogo + diario reciente (una vez por visita) ----
+  Promise.all([api.foods.catalog(), api.diary.range(addDays(hoy, -13), hoy).catch(() => [])]).then(([cat, rec]) => {
+    if (!alive()) return;
+    catalogo = cat || [];
+    recientes = rec || [];
+    usados = usadosDe(recientes);
+    listo = true;
+    estado.textContent = '';
+    buscar();
+  }).catch((e) => {
+    if (!alive()) return;
+    estado.textContent = e && e.code === 'offline' ? 'Sin conexión. No pudimos cargar el catálogo.' : 'No pudimos cargar el catálogo.';
+    estado.classList.add('err');
+  });
+}

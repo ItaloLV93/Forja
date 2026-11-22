@@ -1,0 +1,121 @@
+// Router por hash + montaje + puerta de sesión.
+import { mountLogin } from './ui/login.js';
+import { mountOnboarding } from './ui/onboarding.js';
+import { mountHoy } from './ui/hoy.js';
+import { mountComer } from './ui/addfood.js';
+import { fakePermitido } from './lib/api.js';
+import { offlineBanner, captureInstallPrompt, registerServiceWorker, mountInstalar, linkInstalar } from './ui/install.js';
+
+const views = {
+  hoy: (el, ctx) => mountHoy(el, ctx),
+  comer: (el, ctx) => mountComer(el, ctx),
+  perfil: (el, ctx) => {
+    mountOnboarding(el, {
+      api: ctx.api, profile: ctx.profile,
+      onSaved: (p) => { ctx.setProfile(p); },
+    });
+    el.insertAdjacentHTML('beforeend', linkInstalar());
+  },
+  instalar: (el) => mountInstalar(el),
+};
+const DEFAULT = 'hoy';
+let api = null;
+let profile; // undefined = sin cargar, null = sin perfil
+let seq = 0;
+let mounts = 0;
+
+// ctx.alive() es falso cuando otra vista ya reemplazó a esta (para cargas asíncronas).
+export function mount(viewFn, ctx) {
+  const el = document.getElementById('app');
+  const id = ++mounts;
+  const out = viewFn(el, { ...(ctx || { api }), alive: () => id === mounts });
+  if (typeof out === 'string') el.innerHTML = out;
+  return el;
+}
+
+export function navigate(hash) {
+  const name = String(hash || '').replace(/^#/, '');
+  if (location.hash !== '#' + name) { location.hash = name; return; }
+  render();
+}
+
+function showNav(on) {
+  const nav = document.querySelector('.nav');
+  if (nav) nav.hidden = !on;
+}
+
+function markNav(route) {
+  document.querySelectorAll('.nav a').forEach((a) => {
+    if (a.dataset.route === route) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+// Decide la ruta según sesión y perfil; sin sesión -> login, sin perfil -> onboarding.
+async function render() {
+  const mine = ++seq;
+  const name = location.hash.replace(/^#/, '');
+  let session = null;
+  try {
+    session = await api.auth.session();
+    if (session && profile === undefined) profile = await api.profile.get();
+  } catch (e) {
+    if (mine !== seq) return;
+    showNav(false);
+    mount(() => '<div class="msg"><h1>Sin conexión</h1><p>No pudimos cargar tus datos. Revisa tu internet y recarga.</p></div>');
+    return;
+  }
+  if (mine !== seq) return; // llegó otra navegación mientras esperábamos
+  let route;
+  if (!session) route = 'login';
+  else if (!profile) route = 'onboarding';
+  else route = views[name] ? name : DEFAULT;
+  if (name !== route) history.replaceState(null, '', '#' + route);
+  const ctx = { api, session, profile, setProfile: (p) => { profile = p; } };
+  if (route === 'login') { showNav(false); mount((el) => mountLogin(el, api), ctx); return; }
+  if (route === 'onboarding') {
+    showNav(false);
+    mount((el) => mountOnboarding(el, { api, profile: null, onSaved: (p) => { profile = p; navigate('#hoy'); } }), ctx);
+    return;
+  }
+  showNav(true);
+  mount(views[route], ctx);
+  markNav(route);
+}
+
+async function loadApi() {
+  const fake = new URLSearchParams(location.search).get('fake') === '1' && fakePermitido(location.hostname);
+  try {
+    if (fake) return (await import('../tests/fake/api.js')).createApi();
+    return await (await import('./lib/api.js')).default();
+  } catch (e) {
+    if (fake) throw e;
+    console.error('No se pudo cargar la API:', e);
+    return null;
+  }
+}
+
+async function start() {
+  captureInstallPrompt();
+  offlineBanner();
+  registerServiceWorker();
+  api = await loadApi();
+  if (!api) {
+    showNav(false);
+    mount(() => '<div class="msg"><h1>Configuración pendiente</h1><p>La conexión con el servidor aún no está configurada.</p></div>');
+    return;
+  }
+  window.addEventListener('hashchange', render);
+  let uid = null;
+  api.auth.session().then((s) => { uid = s ? s.user.id : null; }).catch(() => {});
+  api.auth.onChange((session) => {
+    const id = session && session.user ? session.user.id : null;
+    if (id === uid) return; // TOKEN_REFRESHED, INITIAL_SESSION, etc.: nada cambió
+    uid = id;
+    profile = id ? undefined : null;
+    render();
+  });
+  render();
+}
+
+start();

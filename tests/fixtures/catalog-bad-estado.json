@@ -1,0 +1,13 @@
+[
+ {
+  "nombre": "Arroz Raro",
+  "sinonimos": [],
+  "categoria": "cereal",
+  "per100": { "k": 365, "p": 7.1, "c": 80, "g": 0.7 },
+  "variantes": [],
+  "rend": 2.6,
+  "porciones": [{ "nombre": "1 taza", "g": 160, "estado": "tibio" }],
+  "fuente": "USDA",
+  "fuente_url": "https://x.test"
+ }
+]

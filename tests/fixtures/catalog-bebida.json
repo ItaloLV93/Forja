@@ -1,0 +1,20 @@
+[
+ {
+  "nombre": "Vino tinto",
+  "sinonimos": [],
+  "categoria": "bebida",
+  "per100": {
+   "k": 85,
+   "p": 0.1,
+   "c": 2.6,
+   "g": 0
+  },
+  "variantes": [],
+  "rend": null,
+  "porciones": [],
+  "seccion_compra": "feria",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "marca": null
+ }
+]

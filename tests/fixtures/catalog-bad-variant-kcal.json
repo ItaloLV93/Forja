@@ -1,0 +1,32 @@
+[
+ {
+  "nombre": "Pollo",
+  "sinonimos": [],
+  "categoria": "ave",
+  "per100": {
+   "k": 120,
+   "p": 22.5,
+   "c": 0,
+   "g": 2.6
+  },
+  "variantes": [
+   {
+    "metodo": "plancha",
+    "per100": {
+     "k": 100,
+     "p": 30,
+     "c": 0,
+     "g": 3.5
+    },
+    "origen": "medido",
+    "fuente": "x"
+   }
+  ],
+  "rend": null,
+  "porciones": [],
+  "seccion_compra": "feria",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "marca": null
+ }
+]

@@ -1,0 +1,29 @@
+[
+ {
+  "nombre": "Atún Prueba en lata",
+  "sinonimos": [],
+  "categoria": "pescado",
+  "per100": { "k": 116, "p": 25.5, "c": 0, "g": 0.8 },
+  "variantes": [],
+  "rend": null,
+  "listo": true,
+  "porciones": [{ "nombre": "1/2 lata", "g": 60, "estado": "crudo" }],
+  "seccion_compra": "almacen",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "verificado": true
+ },
+ {
+  "nombre": "Arroz Prueba",
+  "sinonimos": [],
+  "categoria": "cereal",
+  "per100": { "k": 365, "p": 7.1, "c": 80, "g": 0.7 },
+  "variantes": [],
+  "rend": 2.6,
+  "porciones": [{ "nombre": "1 taza cocido", "g": 160 }],
+  "seccion_compra": "almacen",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "verificado": true
+ }
+]

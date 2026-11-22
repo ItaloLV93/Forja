@@ -1,0 +1,21 @@
+[
+ {
+  "nombre": "Limón",
+  "sinonimos": [],
+  "categoria": "fruta",
+  "per100": {
+   "k": 29,
+   "p": 1.1,
+   "c": 9.3,
+   "g": 0.3,
+   "fib": 2.8
+  },
+  "variantes": [],
+  "rend": null,
+  "porciones": [],
+  "seccion_compra": "feria",
+  "fuente": "USDA",
+  "fuente_url": "https://x.test",
+  "marca": null
+ }
+]

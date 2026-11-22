@@ -1,0 +1,2951 @@
+[
+  {
+    "nombre": "Plátano",
+    "sinonimos": [
+      "banana",
+      "guineo"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 89,
+      "p": 1.09,
+      "c": 22.8,
+      "g": 0.33,
+      "fib": 2.6,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana (sin cáscara)",
+        "g": 118
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Bananas, raw",
+    "fuente_url": "https://fitnessvolt.com/app/foods/bananas/",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Manzana",
+    "sinonimos": [
+      "manzana roja",
+      "manzana verde"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 52,
+      "p": 0.26,
+      "c": 13.8,
+      "g": 0.17,
+      "fib": 2.4,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 180
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Apples, raw, with skin",
+    "fuente_url": "https://fitnessvolt.com/app/foods/apples/",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Naranja",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 47,
+      "p": 0.94,
+      "c": 11.8,
+      "g": 0.12,
+      "fib": 2.4,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 180
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Oranges, raw, all commercial varieties",
+    "fuente_url": "https://www.nutritionvalue.org/Oranges%2C_all_commercial_varieties%2C_raw_nutritional_value.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Mandarina",
+    "sinonimos": [
+      "clementina"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 53,
+      "p": 0.81,
+      "c": 13.3,
+      "g": 0.31,
+      "fib": 1.8,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 90
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Tangerines (mandarin oranges), raw",
+    "fuente_url": "https://getfoodfacts.com/food/tangerines-mandarin-oranges-raw-169105",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pera",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 57,
+      "p": 0.36,
+      "c": 15.2,
+      "g": 0.14,
+      "fib": 3.1,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 170
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Pears, raw",
+    "fuente_url": "https://getfoodfacts.com/food/pears-raw-169118",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Durazno",
+    "sinonimos": [
+      "melocotón"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 39,
+      "p": 0.91,
+      "c": 9.5,
+      "g": 0.25,
+      "fib": 1.5,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 150
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Peaches, yellow, raw",
+    "fuente_url": "https://getfoodfacts.com/food/peaches-yellow-raw-169928",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Damasco",
+    "sinonimos": [
+      "albaricoque"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 48,
+      "p": 1.4,
+      "c": 11.1,
+      "g": 0.39,
+      "fib": 2.0,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad",
+        "g": 35
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Apricots, raw",
+    "fuente_url": "https://getfoodfacts.com/food/apricots-raw-171697",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Frutilla",
+    "sinonimos": [
+      "fresa"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 32,
+      "p": 0.67,
+      "c": 7.7,
+      "g": 0.3,
+      "fib": 2.0,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 150
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Strawberries, raw",
+    "fuente_url": "https://getfoodfacts.com/food/strawberries-raw-167762",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Uva",
+    "sinonimos": [
+      "uva verde",
+      "uva roja"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 69,
+      "p": 0.72,
+      "c": 18.1,
+      "g": 0.16,
+      "fib": 0.9,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 racimo pequeño",
+        "g": 100
+      },
+      {
+        "nombre": "1 taza",
+        "g": 150
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Grapes, red or green (European type), raw",
+    "fuente_url": "https://getfoodfacts.com/food/grapes-red-or-green-european-type-such-as-thompson-seedless-raw-174683",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Kiwi",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 61,
+      "p": 1.14,
+      "c": 14.7,
+      "g": 0.52,
+      "fib": 3.0,
+      "na": 3
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 75
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Kiwifruit, green, raw",
+    "fuente_url": "https://getfoodfacts.com/food/kiwifruit-green-raw-168153",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Sandía",
+    "sinonimos": [
+      "patilla"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 30,
+      "p": 0.61,
+      "c": 7.6,
+      "g": 0.15,
+      "fib": 0.4,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 tajada",
+        "g": 280
+      },
+      {
+        "nombre": "1 taza en cubos",
+        "g": 150
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Watermelon, raw",
+    "fuente_url": "https://getfoodfacts.com/food/watermelon-raw-167765",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Melón",
+    "sinonimos": [
+      "melón calameño",
+      "cantalupo"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 34,
+      "p": 0.84,
+      "c": 8.2,
+      "g": 0.19,
+      "fib": 0.9,
+      "na": 16
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 tajada",
+        "g": 150
+      },
+      {
+        "nombre": "1 taza en cubos",
+        "g": 160
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Melons, cantaloupe, raw",
+    "fuente_url": "https://getfoodfacts.com/food/melons-cantaloupe-raw-169092",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Piña",
+    "sinonimos": [
+      "ananá"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 50,
+      "p": 0.54,
+      "c": 13.1,
+      "g": 0.12,
+      "fib": 1.4,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 rodaja",
+        "g": 85
+      },
+      {
+        "nombre": "1 taza en trozos",
+        "g": 165
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Pineapple, raw, all varieties",
+    "fuente_url": "https://getfoodfacts.com/food/pineapple-raw-all-varieties-169124",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Mango",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 60,
+      "p": 0.82,
+      "c": 15.0,
+      "g": 0.38,
+      "fib": 1.6,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana (pulpa)",
+        "g": 200
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Mangos, raw",
+    "fuente_url": "https://getfoodfacts.com/food/mangos-raw-169910",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Cereza",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 63,
+      "p": 1.06,
+      "c": 16.0,
+      "g": 0.2,
+      "fib": 2.1,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza con cuesco",
+        "g": 140
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Cherries, sweet, raw",
+    "fuente_url": "https://getfoodfacts.com/food/cherries-sweet-raw-171719",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Arándano",
+    "sinonimos": [
+      "blueberry"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 57,
+      "p": 0.74,
+      "c": 14.5,
+      "g": 0.33,
+      "fib": 2.4,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 148
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Blueberries, raw",
+    "fuente_url": "https://getfoodfacts.com/food/blueberries-raw-171711",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Frambuesa",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 52,
+      "p": 1.2,
+      "c": 11.9,
+      "g": 0.65,
+      "fib": 6.5,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 123
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Raspberries, raw",
+    "fuente_url": "https://getfoodfacts.com/food/raspberries-raw-167755",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Ciruela",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 46,
+      "p": 0.7,
+      "c": 11.4,
+      "g": 0.28,
+      "fib": 1.4,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 65
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Plums, raw",
+    "fuente_url": "https://getfoodfacts.com/food/plums-raw-169949",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Chirimoya",
+    "sinonimos": [
+      "cherimoya"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 75,
+      "p": 1.57,
+      "c": 17.7,
+      "g": 0.68,
+      "fib": 3.0,
+      "na": 7
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana (pulpa)",
+        "g": 250
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Cherimoya, raw",
+    "fuente_url": "https://www.recipal.com/ingredients/2268-nutrition-facts-calories-protein-carbs-fat-cherimoya-raw",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Limón",
+    "sinonimos": [
+      "limón de pica"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 29,
+      "p": 1.1,
+      "c": 9.3,
+      "g": 0.3,
+      "fib": 2.8,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad (jugo y pulpa)",
+        "g": 60
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Lemons, raw, without peel",
+    "fuente_url": "https://getfoodfacts.com/food/lemons-raw-without-peel-167746",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pomelo",
+    "sinonimos": [
+      "toronja",
+      "pomelo blanco"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 33,
+      "p": 0.69,
+      "c": 8.4,
+      "g": 0.1,
+      "fib": 1.1,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1/2 unidad",
+        "g": 120
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Grapefruit, raw, white",
+    "fuente_url": "https://foodstruct.com/food/grapefruit-raw-white-allareas",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Membrillo",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 57,
+      "p": 0.4,
+      "c": 15.3,
+      "g": 0.1,
+      "fib": 1.9,
+      "na": 4
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 90
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Quinces, raw",
+    "fuente_url": "https://happyforks.com/food/quinces/635",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Higo",
+    "sinonimos": [
+      "breva"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 74,
+      "p": 0.75,
+      "c": 19.2,
+      "g": 0.3,
+      "fib": 2.9,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 50
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Figs, raw",
+    "fuente_url": "https://getfoodfacts.com/food/figs-raw-173021",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Nectarín",
+    "sinonimos": [
+      "nectarina"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 44,
+      "p": 1.06,
+      "c": 10.55,
+      "g": 0.32,
+      "fib": 1.7,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 140
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Nectarines, raw",
+    "fuente_url": "https://getfoodfacts.com/food/nectarines-raw-169914",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Papaya",
+    "sinonimos": [
+      "papaya chilena",
+      "mamón"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 43,
+      "p": 0.47,
+      "c": 10.82,
+      "g": 0.26,
+      "fib": 1.7,
+      "na": 8
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza en cubos",
+        "g": 145
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Papayas, raw",
+    "fuente_url": "https://getfoodfacts.com/food/papayas-raw-169926",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Granada",
+    "sinonimos": [],
+    "categoria": "fruta",
+    "per100": {
+      "k": 83,
+      "p": 1.67,
+      "c": 18.7,
+      "g": 1.17,
+      "fib": 4.0,
+      "na": 3
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana (arilos)",
+        "g": 140
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Pomegranates, raw",
+    "fuente_url": "https://getfoodfacts.com/food/pomegranates-raw-169134",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Maracuyá",
+    "sinonimos": [
+      "fruta de la pasión"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 97,
+      "p": 2.2,
+      "c": 23.4,
+      "g": 0.7,
+      "fib": 10.4,
+      "na": 28
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad (pulpa)",
+        "g": 18
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Passion-fruit, purple, raw",
+    "fuente_url": "https://getfoodfacts.com/food/passion-fruit-granadilla-purple-raw-169108",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pasas",
+    "sinonimos": [
+      "uva pasa",
+      "pasas rubias"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 299,
+      "p": 3.07,
+      "c": 79.2,
+      "g": 0.46,
+      "fib": 3.7,
+      "na": 11
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 puñado",
+        "g": 30
+      },
+      {
+        "nombre": "1 cucharada",
+        "g": 10
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Raisins, seedless",
+    "fuente_url": "https://www.nutritionvalue.org/Raisins%2C_seedless_nutritional_value.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Ciruela seca",
+    "sinonimos": [
+      "ciruela deshidratada",
+      "prune"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 240,
+      "p": 2.18,
+      "c": 63.9,
+      "g": 0.38,
+      "fib": 7.1,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad",
+        "g": 9
+      },
+      {
+        "nombre": "1 puñado (5 u)",
+        "g": 45
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Plums, dried (prunes), uncooked",
+    "fuente_url": "https://www.recipal.com/ingredients/2454-nutrition-facts-calories-protein-carbs-fat-plums-dried-prunes-uncooked",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Huesillo",
+    "sinonimos": [
+      "durazno deshidratado",
+      "orejón"
+    ],
+    "categoria": "fruta",
+    "per100": {
+      "k": 239,
+      "p": 3.61,
+      "c": 61.3,
+      "g": 0.76,
+      "fib": 8.2,
+      "na": 10
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad",
+        "g": 25
+      },
+      {
+        "nombre": "2 unidades",
+        "g": 50
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Peaches, dried, sulfured, uncooked",
+    "fuente_url": "https://www.recipal.com/ingredients/2413-nutrition-facts-calories-protein-carbs-fat-peaches-dried-sulfured-uncooked",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Lechuga",
+    "sinonimos": [
+      "lechuga hoja verde",
+      "lechuga escarola"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 15,
+      "p": 1.36,
+      "c": 2.87,
+      "g": 0.15,
+      "fib": 1.3,
+      "na": 28
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 plato de ensalada",
+        "g": 60,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza",
+        "g": 36,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Lettuce, green leaf, raw",
+    "fuente_url": "https://happyforks.com/food/lettuce/6909",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Lechuga romana",
+    "sinonimos": [
+      "lechuga costina"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 17,
+      "p": 1.23,
+      "c": 3.29,
+      "g": 0.3,
+      "fib": 2.1,
+      "na": 8
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 47,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Lettuce, cos or romaine, raw",
+    "fuente_url": "https://getfoodfacts.com/food/lettuce-cos-or-romaine-raw-169247",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Tomate",
+    "sinonimos": [
+      "jitomate"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 18,
+      "p": 0.88,
+      "c": 3.9,
+      "g": 0.2,
+      "fib": 1.2,
+      "na": 5
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 120,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 unidad grande",
+        "g": 180,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Tomatoes, red, ripe, raw, year round average",
+    "fuente_url": "https://getfoodfacts.com/food/tomatoes-red-ripe-raw-year-round-average-170457",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pepino",
+    "sinonimos": [
+      "pepino de ensalada"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 15,
+      "p": 0.65,
+      "c": 3.63,
+      "g": 0.11,
+      "fib": 0.5,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 200,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza en rodajas",
+        "g": 104,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Cucumber, with peel, raw",
+    "fuente_url": "https://getfoodfacts.com/food/cucumber-with-peel-raw-168409",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Zanahoria",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 41,
+      "p": 0.93,
+      "c": 9.58,
+      "g": 0.24,
+      "fib": 2.8,
+      "na": 69
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 35,
+          "p": 0.76,
+          "c": 8.22,
+          "g": 0.18,
+          "fib": 3.0,
+          "na": 58
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Carrots, cooked, boiled, drained, without salt",
+        "fuente_url": "https://getfoodfacts.com/food/carrots-cooked-boiled-drained-without-salt-170394",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 70,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza rallada",
+        "g": 110,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Carrots, raw",
+    "fuente_url": "https://getfoodfacts.com/food/carrots-raw-170393",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Zapallo italiano",
+    "sinonimos": [
+      "zucchini",
+      "calabacín"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 17,
+      "p": 1.21,
+      "c": 3.11,
+      "g": 0.32,
+      "fib": 1.0,
+      "na": 8
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 15,
+          "p": 1.14,
+          "c": 2.69,
+          "g": 0.35,
+          "fib": 1.1,
+          "na": 3
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt",
+        "fuente_url": "https://getfoodfacts.com/food/squash-summer-zucchini-includes-skin-cooked-boiled-drained-without-salt-169292",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 200,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza en rodajas",
+        "g": 113,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Squash, summer, zucchini, includes skin, raw",
+    "fuente_url": "https://getfoodfacts.com/food/squash-summer-zucchini-includes-skin-raw-169291",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Zapallo camote",
+    "sinonimos": [
+      "zapallo butternut",
+      "zapallo cheyenne"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 45,
+      "p": 1.0,
+      "c": 11.69,
+      "g": 0.1,
+      "fib": 2.0,
+      "na": 4
+    },
+    "variantes": [
+      {
+        "metodo": "horno",
+        "per100": {
+          "k": 40,
+          "p": 0.9,
+          "c": 10.5,
+          "g": 0.1,
+          "fib": 3.2,
+          "na": 4
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Squash, winter, butternut, cooked, baked, without salt",
+        "fuente_url": "https://foodstruct.com/food/squash-winter-butternut-cooked-baked-withoutsalt",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza en cubos",
+        "g": 140,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Squash, winter, butternut, raw",
+    "fuente_url": "https://getfoodfacts.com/food/squash-winter-butternut-raw-169295",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Espinaca",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 23,
+      "p": 2.86,
+      "c": 3.63,
+      "g": 0.39,
+      "fib": 2.2,
+      "na": 79
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 23,
+          "p": 2.97,
+          "c": 3.75,
+          "g": 0.26,
+          "fib": 2.4,
+          "na": 70
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Spinach, cooked, boiled, drained, without salt",
+        "fuente_url": "https://getfoodfacts.com/food/spinach-cooked-boiled-drained-without-salt-168463",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 30,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 plato de ensalada",
+        "g": 50,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Spinach, raw",
+    "fuente_url": "https://getfoodfacts.com/food/spinach-raw-168462",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Acelga",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 19,
+      "p": 1.8,
+      "c": 3.74,
+      "g": 0.2,
+      "fib": 1.6,
+      "na": 213
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 20,
+          "p": 1.88,
+          "c": 4.13,
+          "g": 0.08,
+          "fib": 2.1,
+          "na": 179
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Swiss chard, cooked, boiled, drained, without salt",
+        "fuente_url": "https://foods.fatsecret.com/calories-nutrition/usda/swiss-chard-(without-salt-drained-cooked-boiled)",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza picada",
+        "g": 36,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Swiss chard, raw",
+    "fuente_url": "https://getfoodfacts.com/food/chard-swiss-raw-169991",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Brócoli",
+    "sinonimos": [
+      "brécol"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 34,
+      "p": 2.82,
+      "c": 6.64,
+      "g": 0.37,
+      "fib": 2.6,
+      "na": 33
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 35,
+          "p": 2.38,
+          "c": 7.18,
+          "g": 0.41,
+          "fib": 3.3,
+          "na": 41
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Broccoli, cooked, boiled, drained, without salt",
+        "fuente_url": "https://recipal.com/ingredients/2913-nutrition-facts-calories-protein-carbs-fat-broccoli-cooked-boiled-drained-without-salt",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza en ramitos",
+        "g": 91,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 ramito",
+        "g": 30,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Broccoli, raw",
+    "fuente_url": "https://getfoodfacts.com/food/broccoli-raw-170379",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Coliflor",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 25,
+      "p": 1.92,
+      "c": 4.97,
+      "g": 0.28,
+      "fib": 2.0,
+      "na": 30
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 23,
+          "p": 1.84,
+          "c": 4.11,
+          "g": 0.45,
+          "fib": 2.3,
+          "na": 15
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Cauliflower, cooked, boiled, drained, without salt",
+        "fuente_url": "https://foods.fatsecret.com/calories-nutrition/usda/cauliflower-(without-salt-drained-cooked-boiled)",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza en ramitos",
+        "g": 100,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Cauliflower, raw",
+    "fuente_url": "https://getfoodfacts.com/food/cauliflower-raw-169986",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Repollo",
+    "sinonimos": [
+      "col",
+      "repollo blanco"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 25,
+      "p": 1.28,
+      "c": 5.8,
+      "g": 0.1,
+      "fib": 2.5,
+      "na": 18
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 23,
+          "p": 1.27,
+          "c": 5.51,
+          "g": 0.06,
+          "fib": 1.9,
+          "na": 8
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Cabbage, cooked, boiled, drained, without salt",
+        "fuente_url": "https://getfoodfacts.com/food/cabbage-cooked-boiled-drained-without-salt-169976",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza picado",
+        "g": 70,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Cabbage, raw",
+    "fuente_url": "https://getfoodfacts.com/food/cabbage-raw-169975",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Cebolla",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 40,
+      "p": 1.1,
+      "c": 9.34,
+      "g": 0.1,
+      "fib": 1.7,
+      "na": 4
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 44,
+          "p": 1.36,
+          "c": 10.15,
+          "g": 0.19,
+          "fib": 1.4,
+          "na": 3
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Onions, cooked, boiled, drained, without salt",
+        "fuente_url": "https://getfoodfacts.com/food/onions-cooked-boiled-drained-without-salt-170001",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 110,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1/2 taza picada",
+        "g": 80,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Onions, raw",
+    "fuente_url": "https://getfoodfacts.com/food/onions-raw-170000",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pimentón rojo",
+    "sinonimos": [
+      "morrón rojo",
+      "pimiento rojo"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 31,
+      "p": 0.99,
+      "c": 6.03,
+      "g": 0.3,
+      "fib": 2.1,
+      "na": 4
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 120,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Peppers, sweet, red, raw",
+    "fuente_url": "https://getfoodfacts.com/food/peppers-sweet-red-raw-170108",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pimentón verde",
+    "sinonimos": [
+      "morrón verde",
+      "pimiento verde"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 20,
+      "p": 0.86,
+      "c": 4.64,
+      "g": 0.17,
+      "fib": 1.7,
+      "na": 3
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 120,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Peppers, sweet, green, raw",
+    "fuente_url": "https://getfoodfacts.com/food/peppers-sweet-green-raw-170427",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pimentón amarillo",
+    "sinonimos": [
+      "morrón amarillo"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 27,
+      "p": 1.0,
+      "c": 6.32,
+      "g": 0.21,
+      "fib": 0.9,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 120,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Peppers, sweet, yellow, raw",
+    "fuente_url": "https://getfoodfacts.com/food/peppers-sweet-yellow-raw-169383",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Champiñón",
+    "sinonimos": [
+      "hongo",
+      "champiñón blanco"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 22,
+      "p": 3.09,
+      "c": 3.26,
+      "g": 0.34,
+      "fib": 1.0,
+      "na": 5
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza en láminas",
+        "g": 70,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 unidad",
+        "g": 18,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Mushrooms, white, raw",
+    "fuente_url": "https://getfoodfacts.com/food/mushrooms-white-raw-169251",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Betarraga",
+    "sinonimos": [
+      "remolacha",
+      "betabel"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 43,
+      "p": 1.61,
+      "c": 9.56,
+      "g": 0.17,
+      "fib": 2.8,
+      "na": 78
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 44,
+          "p": 1.68,
+          "c": 9.96,
+          "g": 0.18,
+          "fib": 2.0,
+          "na": 77
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Beets, cooked, boiled, drained, without salt",
+        "fuente_url": "https://www.recipal.com/ingredients/2905-nutrition-facts-calories-protein-carbs-fat-beets-cooked-boiled-drained",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 80,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Beets, raw",
+    "fuente_url": "https://getfoodfacts.com/food/beets-raw-169145",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Choclo",
+    "sinonimos": [
+      "maíz dulce",
+      "elote",
+      "choclo en grano"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 86,
+      "p": 3.27,
+      "c": 18.7,
+      "g": 1.35,
+      "fib": 2.0,
+      "na": 15
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 96,
+          "p": 3.41,
+          "c": 20.98,
+          "g": 1.5,
+          "fib": 2.4,
+          "na": 1
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Corn, sweet, yellow, cooked, boiled, drained, without salt",
+        "fuente_url": "https://getfoodfacts.com/food/corn-sweet-yellow-cooked-boiled-drained-without-salt-169999",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 mazorca mediana (grano)",
+        "g": 90,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza de granos",
+        "g": 154,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Corn, sweet, yellow, raw",
+    "fuente_url": "https://getfoodfacts.com/food/corn-sweet-yellow-raw-169998",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Poroto verde",
+    "sinonimos": [
+      "porotos verdes",
+      "ejote",
+      "judía verde"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 31,
+      "p": 1.83,
+      "c": 6.97,
+      "g": 0.22,
+      "fib": 2.7,
+      "na": 6
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 35,
+          "p": 1.89,
+          "c": 7.88,
+          "g": 0.28,
+          "fib": 3.2,
+          "na": 1
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Beans, snap, green, cooked, boiled, drained, without salt",
+        "fuente_url": "https://foods.fatsecret.com/calories-nutrition/usda/green-snap-beans-(without-salt-drained-cooked-boiled)",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza picado",
+        "g": 110,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Beans, snap, green, raw",
+    "fuente_url": "https://getfoodfacts.com/food/beans-snap-green-raw-169961",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Arveja verde",
+    "sinonimos": [
+      "arvejas",
+      "guisantes",
+      "chícharos"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 81,
+      "p": 5.42,
+      "c": 14.45,
+      "g": 0.4,
+      "fib": 5.7,
+      "na": 5
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 84,
+          "p": 5.36,
+          "c": 15.63,
+          "g": 0.22,
+          "fib": 5.5,
+          "na": 3
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Peas, green, cooked, boiled, drained, without salt",
+        "fuente_url": "https://getfoodfacts.com/food/peas-green-cooked-boiled-drained-without-salt-170420",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 145,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Peas, green, raw",
+    "fuente_url": "https://getfoodfacts.com/food/peas-green-raw-170419",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Apio",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 14,
+      "p": 0.69,
+      "c": 2.97,
+      "g": 0.17,
+      "fib": 1.6,
+      "na": 80
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 tallo mediano",
+        "g": 40,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza picado",
+        "g": 101,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Celery, raw",
+    "fuente_url": "https://getfoodfacts.com/food/celery-raw-169988",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Ajo",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 149,
+      "p": 6.36,
+      "c": 33.06,
+      "g": 0.5,
+      "fib": 2.1,
+      "na": 17
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 diente",
+        "g": 3,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Garlic, raw",
+    "fuente_url": "https://getfoodfacts.com/food/garlic-raw-169230",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Alcachofa",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 47,
+      "p": 3.27,
+      "c": 10.51,
+      "g": 0.15,
+      "fib": 5.4,
+      "na": 94
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 53,
+          "p": 2.89,
+          "c": 11.95,
+          "g": 0.34,
+          "fib": 5.7,
+          "na": 94
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Artichokes, (globe or french), cooked, boiled, drained, without salt",
+        "fuente_url": "https://www.recipal.com/ingredients/2862-nutrition-facts-calories-protein-carbs-fat-artichokes-globe-or-french-cooked-boiled-drained-without-salt",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana (parte comestible)",
+        "g": 120,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Artichokes, (globe or french), raw",
+    "fuente_url": "https://getfoodfacts.com/food/artichokes-globe-or-french-raw-169205",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Espárrago",
+    "sinonimos": [
+      "espárragos verdes"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 20,
+      "p": 2.2,
+      "c": 3.88,
+      "g": 0.12,
+      "fib": 2.1,
+      "na": 2
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 22,
+          "p": 2.4,
+          "c": 4.11,
+          "g": 0.22,
+          "fib": 2.0,
+          "na": 14
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Asparagus, cooked, boiled, drained, without salt",
+        "fuente_url": "https://getfoodfacts.com/food/asparagus-cooked-boiled-drained-168390",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 134,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 turión",
+        "g": 16,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Asparagus, raw",
+    "fuente_url": "https://getfoodfacts.com/food/asparagus-raw-168389",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Rúcula",
+    "sinonimos": [
+      "arúgula"
+    ],
+    "categoria": "verdura",
+    "per100": {
+      "k": 25,
+      "p": 2.58,
+      "c": 3.65,
+      "g": 0.66,
+      "fib": 1.6,
+      "na": 27
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 20,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Arugula, raw",
+    "fuente_url": "https://getfoodfacts.com/food/arugula-raw-169387",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Berenjena",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 25,
+      "p": 0.98,
+      "c": 5.88,
+      "g": 0.18,
+      "fib": 3.0,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 300,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza en cubos",
+        "g": 82,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Eggplant, raw",
+    "fuente_url": "https://getfoodfacts.com/food/eggplant-raw-169228",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Rábano",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 16,
+      "p": 0.68,
+      "c": 3.4,
+      "g": 0.1,
+      "fib": 1.6,
+      "na": 39
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad",
+        "g": 5,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1/2 taza en rodajas",
+        "g": 58,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Radishes, raw",
+    "fuente_url": "https://getfoodfacts.com/food/radishes-raw-169276",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Cilantro",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 23,
+      "p": 2.13,
+      "c": 3.67,
+      "g": 0.52,
+      "fib": 2.8,
+      "na": 46
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada picada",
+        "g": 1,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Coriander (cilantro) leaves, raw",
+    "fuente_url": "https://getfoodfacts.com/food/coriander-cilantro-leaves-raw-169997",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Perejil",
+    "sinonimos": [],
+    "categoria": "verdura",
+    "per100": {
+      "k": 36,
+      "p": 2.97,
+      "c": 6.33,
+      "g": 0.79,
+      "fib": 3.3,
+      "na": 56
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada picada",
+        "g": 4,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Parsley, fresh",
+    "fuente_url": "https://getfoodfacts.com/food/parsley-fresh-170416",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Papa",
+    "sinonimos": [
+      "patata"
+    ],
+    "categoria": "tuberculo",
+    "per100": {
+      "k": 77,
+      "p": 2.05,
+      "c": 17.49,
+      "g": 0.09,
+      "fib": 2.1,
+      "na": 6
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 87,
+          "p": 1.87,
+          "c": 20.13,
+          "g": 0.1,
+          "fib": 1.8,
+          "na": 5
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Potatoes, boiled, cooked in skin, flesh, without salt",
+        "fuente_url": "https://recipal.com/ingredients/3130-nutrition-facts-calories-protein-carbs-fat-potatoes-boiled-cooked-in-skin-flesh-without-salt",
+        "verificado": true
+      },
+      {
+        "metodo": "horno",
+        "per100": {
+          "k": 93,
+          "p": 2.5,
+          "c": 21.15,
+          "g": 0.13,
+          "fib": 2.2,
+          "na": 10
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Potatoes, baked, flesh and skin, without salt",
+        "fuente_url": "https://foods.fatsecret.com/calories-nutrition/usda/potato-(flesh-and-skin-without-salt-baked)",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 170,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 unidad grande",
+        "g": 250,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Potatoes, flesh and skin, raw",
+    "fuente_url": "https://tools.myfooddata.com/print/170026/100g",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Camote",
+    "sinonimos": [
+      "batata",
+      "boniato",
+      "papa dulce"
+    ],
+    "categoria": "tuberculo",
+    "per100": {
+      "k": 86,
+      "p": 1.57,
+      "c": 20.12,
+      "g": 0.05,
+      "fib": 3.0,
+      "na": 55
+    },
+    "variantes": [
+      {
+        "metodo": "horno",
+        "per100": {
+          "k": 90,
+          "p": 2.01,
+          "c": 20.71,
+          "g": 0.15,
+          "fib": 3.3,
+          "na": 36
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Sweet potato, baked in skin, without salt",
+        "fuente_url": "https://www.inlivo.com/nutrition/vegetables/fresh-vegetables/sweetpotato-cooked-baked-in-skin-without-salt",
+        "verificado": true
+      },
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 76,
+          "p": 1.37,
+          "c": 17.72,
+          "g": 0.14,
+          "fib": 2.5,
+          "na": 27
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy): Sweet potato, cooked, boiled, without skin, without salt",
+        "fuente_url": "https://foods.fatsecret.com/calories-nutrition/usda/sweet-potato-(without-skin-cooked-boiled)",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad mediana",
+        "g": 130,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 unidad grande",
+        "g": 200,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Sweet potato, raw, unprepared",
+    "fuente_url": "https://tools.myfooddata.com/print/168482/100g",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Yuca",
+    "sinonimos": [
+      "mandioca",
+      "cassava"
+    ],
+    "categoria": "tuberculo",
+    "per100": {
+      "k": 160,
+      "p": 1.36,
+      "c": 38.06,
+      "g": 0.28,
+      "fib": 1.8,
+      "na": 14
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 trozo mediano",
+        "g": 100,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Cassava, raw",
+    "fuente_url": "https://getfoodfacts.com/food/cassava-raw-169985",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Palta Hass",
+    "sinonimos": [
+      "palta",
+      "aguacate"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 167,
+      "p": 1.96,
+      "c": 8.64,
+      "g": 15.41,
+      "fib": 6.8,
+      "na": 7
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1/2 palta mediana",
+        "g": 70
+      },
+      {
+        "nombre": "1 palta mediana (pulpa)",
+        "g": 140
+      },
+      {
+        "nombre": "1 cucharada de pulpa",
+        "g": 15
+      }
+    ],
+    "seccion_compra": "feria",
+    "fuente": "USDA FoodData Central (SR Legacy): Avocados, raw, California",
+    "fuente_url": "https://www.nutritionvalue.org/Avocados%2C_California%2C_raw_nutritional_value.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Aceite de oliva",
+    "sinonimos": [
+      "aceite de oliva extra virgen"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 884,
+      "p": 0,
+      "c": 0,
+      "g": 100,
+      "fib": 0,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 13.5
+      },
+      {
+        "nombre": "1 cucharadita",
+        "g": 4.5
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Oil, olive, salad or cooking",
+    "fuente_url": "https://getfoodfacts.com/food/oil-olive-salad-or-cooking-171413",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Aceite de maravilla",
+    "sinonimos": [
+      "aceite de girasol"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 884,
+      "p": 0,
+      "c": 0,
+      "g": 100,
+      "fib": 0,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 13.6
+      },
+      {
+        "nombre": "1 cucharadita",
+        "g": 4.5
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Oil, sunflower, linoleic",
+    "fuente_url": "https://fdc.nal.usda.gov/food-search?query=Oil%2C%20sunflower%2C%20linoleic",
+    "marca": null,
+    "verificado": false
+  },
+  {
+    "nombre": "Aceite de canola",
+    "sinonimos": [
+      "aceite de raps",
+      "aceite de colza"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 884,
+      "p": 0,
+      "c": 0,
+      "g": 100,
+      "fib": 0,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 13.6
+      },
+      {
+        "nombre": "1 cucharadita",
+        "g": 4.5
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Oil, canola",
+    "fuente_url": "https://getfoodfacts.com/food/oil-canola-172336",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Aceite de coco",
+    "sinonimos": [],
+    "categoria": "grasa",
+    "per100": {
+      "k": 892,
+      "p": 0,
+      "c": 0,
+      "g": 99.06,
+      "fib": 0,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 13.6
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Oil, coconut",
+    "fuente_url": "https://getfoodfacts.com/food/oil-coconut-171412",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Mantequilla",
+    "sinonimos": [
+      "mantequilla con sal"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 717,
+      "p": 0.85,
+      "c": 0.06,
+      "g": 81.11,
+      "fib": 0,
+      "na": 643
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharadita",
+        "g": 5
+      },
+      {
+        "nombre": "1 cucharada",
+        "g": 14
+      },
+      {
+        "nombre": "1 porción individual",
+        "g": 10
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy): Butter, salted",
+    "fuente_url": "https://foods.fatsecret.com/calories-nutrition/usda/butter-(salted)",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Margarina",
+    "sinonimos": [],
+    "categoria": "grasa",
+    "per100": {
+      "k": 717,
+      "p": 0.16,
+      "c": 0.7,
+      "g": 80.5,
+      "fib": 0,
+      "na": 751
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharadita",
+        "g": 5
+      },
+      {
+        "nombre": "1 cucharada",
+        "g": 14
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Margarine, regular, 80% fat, composite, stick or tub",
+    "fuente_url": "https://www.recipal.com/ingredients/742-nutrition-facts-calories-protein-carbs-fat-margarine-regular-80-fat-composite-stick-with-salt",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Mayonesa",
+    "sinonimos": [],
+    "categoria": "grasa",
+    "per100": {
+      "k": 680,
+      "p": 0.96,
+      "c": 0.57,
+      "g": 74.85,
+      "fib": 0,
+      "na": 635
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharadita",
+        "g": 5
+      },
+      {
+        "nombre": "1 cucharada",
+        "g": 14
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Salad dressing, mayonnaise, regular",
+    "fuente_url": "https://www.recipal.com/ingredients/10574-nutrition-facts-calories-protein-carbs-fat-salad-dressing-mayonnaise-regular",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Mantequilla de maní",
+    "sinonimos": [
+      "crema de maní",
+      "peanut butter"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 597,
+      "p": 22.5,
+      "c": 22.3,
+      "g": 51.1,
+      "fib": 4.8,
+      "na": 429
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 16
+      },
+      {
+        "nombre": "1 cucharadita",
+        "g": 5
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Peanut butter, smooth style, with salt",
+    "fuente_url": "https://getfoodfacts.com/food/peanut-butter-smooth-style-with-salt-324860",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Nueces",
+    "sinonimos": [
+      "nuez",
+      "nueces de castilla"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 654,
+      "p": 15.23,
+      "c": 13.71,
+      "g": 65.21,
+      "fib": 6.7,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad (mitades)",
+        "g": 5
+      },
+      {
+        "nombre": "1 puñado",
+        "g": 30
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Nuts, walnuts, english",
+    "fuente_url": "https://getfoodfacts.com/food/nuts-walnuts-english-170187",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Almendras",
+    "sinonimos": [
+      "almendra"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 579,
+      "p": 21.15,
+      "c": 21.55,
+      "g": 49.93,
+      "fib": 12.5,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 puñado",
+        "g": 28
+      },
+      {
+        "nombre": "1 unidad",
+        "g": 1.2
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Nuts, almonds",
+    "fuente_url": "https://getfoodfacts.com/food/nuts-almonds-170567",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Maní",
+    "sinonimos": [
+      "cacahuate",
+      "maní crudo"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 567,
+      "p": 25.8,
+      "c": 16.13,
+      "g": 49.24,
+      "fib": 8.5,
+      "na": 18
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 puñado",
+        "g": 28
+      },
+      {
+        "nombre": "1 cucharada",
+        "g": 9
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Peanuts, all types, raw",
+    "fuente_url": "https://tools.myfooddata.com/print/172430/100g",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Castañas de cajú",
+    "sinonimos": [
+      "anacardo",
+      "marañón",
+      "cashew"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 553,
+      "p": 18.22,
+      "c": 30.19,
+      "g": 43.85,
+      "fib": 3.3,
+      "na": 12
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 puñado",
+        "g": 28
+      },
+      {
+        "nombre": "1 unidad",
+        "g": 1.5
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Nuts, cashew nuts, raw",
+    "fuente_url": "https://tools.myfooddata.com/print/170162/100g",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pistachos",
+    "sinonimos": [],
+    "categoria": "grasa",
+    "per100": {
+      "k": 560,
+      "p": 20.16,
+      "c": 27.17,
+      "g": 45.32,
+      "fib": 10.6,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 puñado",
+        "g": 28
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Nuts, pistachio nuts, raw",
+    "fuente_url": "https://tools.myfooddata.com/print/170184/100g",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Avellanas",
+    "sinonimos": [
+      "avellana europea"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 628,
+      "p": 14.95,
+      "c": 16.7,
+      "g": 60.75,
+      "fib": 9.7,
+      "na": 0
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 puñado",
+        "g": 28
+      },
+      {
+        "nombre": "1 unidad",
+        "g": 1.5
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Nuts, hazelnuts or filberts",
+    "fuente_url": "https://tools.myfooddata.com/print/170581/100g",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Semillas de chía",
+    "sinonimos": [
+      "chía"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 486,
+      "p": 16.54,
+      "c": 42.12,
+      "g": 30.74,
+      "fib": 34.4,
+      "na": 16
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 12
+      },
+      {
+        "nombre": "1 cucharadita",
+        "g": 4
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Seeds, chia seeds, dried",
+    "fuente_url": "https://tools.myfooddata.com/print/170554/100g",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Semillas de linaza",
+    "sinonimos": [
+      "linaza",
+      "lino"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 534,
+      "p": 18.29,
+      "c": 28.88,
+      "g": 42.16,
+      "fib": 27.3,
+      "na": 30
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 10
+      },
+      {
+        "nombre": "1 cucharadita",
+        "g": 3.5
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Seeds, flaxseed",
+    "fuente_url": "https://getfoodfacts.com/food/seeds-flaxseed-169414",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Semillas de maravilla",
+    "sinonimos": [
+      "pepitas de girasol",
+      "semillas de girasol"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 584,
+      "p": 20.78,
+      "c": 20.0,
+      "g": 51.46,
+      "fib": 8.6,
+      "na": 9
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 9
+      },
+      {
+        "nombre": "1 puñado",
+        "g": 28
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Seeds, sunflower seed kernels, dried",
+    "fuente_url": "https://getfoodfacts.com/food/seeds-sunflower-seed-kernels-dried-170562",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Semillas de zapallo",
+    "sinonimos": [
+      "pepitas",
+      "pepas de zapallo"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 559,
+      "p": 30.23,
+      "c": 10.71,
+      "g": 49.05,
+      "fib": 6.0,
+      "na": 7
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 9
+      },
+      {
+        "nombre": "1 puñado",
+        "g": 28
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Seeds, pumpkin and squash seed kernels, dried",
+    "fuente_url": "https://getfoodfacts.com/food/seeds-pumpkin-and-squash-seed-kernels-dried-170556",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Aceitunas negras",
+    "sinonimos": [
+      "aceituna negra"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 116,
+      "p": 0.84,
+      "c": 6.04,
+      "g": 10.9,
+      "fib": 1.6,
+      "na": 735
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad",
+        "g": 4
+      },
+      {
+        "nombre": "5 unidades",
+        "g": 20
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Olives, ripe, canned (small-extra large)",
+    "fuente_url": "https://getfoodfacts.com/food/olives-ripe-canned-small-extra-large-169094",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Aceitunas verdes",
+    "sinonimos": [
+      "aceituna verde"
+    ],
+    "categoria": "grasa",
+    "per100": {
+      "k": 145,
+      "p": 1.0,
+      "c": 3.84,
+      "g": 15.32,
+      "fib": 3.3,
+      "na": 1556
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 unidad",
+        "g": 4
+      },
+      {
+        "nombre": "5 unidades",
+        "g": 20
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy): Olives, pickled, canned or bottled, green",
+    "fuente_url": "https://www.recipal.com/ingredients/2376-nutrition-facts-calories-protein-carbs-fat-olives-pickled-canned-or-bottled-green",
+    "marca": null,
+    "verificado": true
+  }
+]

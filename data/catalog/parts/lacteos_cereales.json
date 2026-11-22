@@ -1,0 +1,2041 @@
+[
+  {
+    "nombre": "Huevo entero",
+    "sinonimos": [
+      "huevo",
+      "huevo de gallina"
+    ],
+    "categoria": "huevo",
+    "per100": {
+      "k": 143,
+      "p": 12.6,
+      "c": 0.7,
+      "g": 9.5,
+      "fib": 0,
+      "na": 142
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 155,
+          "p": 12.6,
+          "c": 1.1,
+          "g": 10.6,
+          "fib": 0,
+          "na": 124
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/egg/7865",
+        "verificado": true
+      },
+      {
+        "metodo": "frito",
+        "per100": {
+          "k": 196,
+          "p": 13.6,
+          "c": 0.8,
+          "g": 14.8,
+          "fib": 0,
+          "na": 207
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/egg/1726",
+        "verificado": true
+      },
+      {
+        "metodo": "plancha",
+        "per100": {
+          "k": 149,
+          "p": 10.0,
+          "c": 1.6,
+          "g": 11.0,
+          "fib": 0,
+          "na": 145
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/egg/3109",
+        "verificado": true
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 huevo mediano",
+        "g": 50,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 huevo grande",
+        "g": 60,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/egg/1416",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Clara de huevo",
+    "sinonimos": [
+      "clara"
+    ],
+    "categoria": "huevo",
+    "per100": {
+      "k": 52,
+      "p": 10.9,
+      "c": 0.7,
+      "g": 0.2,
+      "fib": 0,
+      "na": 166
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 55,
+          "p": 10.9,
+          "c": 0.7,
+          "g": 0.2,
+          "fib": 0,
+          "na": 169
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://fdc.nal.usda.gov/food-search?query=egg white cooked hard-boiled",
+        "verificado": false
+      }
+    ],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 clara",
+        "g": 33,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/egg/1074",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Yema de huevo",
+    "sinonimos": [
+      "yema"
+    ],
+    "categoria": "huevo",
+    "per100": {
+      "k": 322,
+      "p": 15.9,
+      "c": 3.6,
+      "g": 26.5,
+      "fib": 0,
+      "na": 48
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 yema",
+        "g": 17,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/egg/7629",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Leche entera",
+    "sinonimos": [
+      "leche",
+      "leche líquida entera"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 61,
+      "p": 3.2,
+      "c": 4.8,
+      "g": 3.3,
+      "fib": 0,
+      "na": 43
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 244
+      },
+      {
+        "nombre": "1 vaso",
+        "g": 200
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/milk/3651",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Leche semidescremada",
+    "sinonimos": [
+      "leche semi",
+      "leche 2%"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 50,
+      "p": 3.3,
+      "c": 4.8,
+      "g": 1.9,
+      "fib": 0,
+      "na": 47
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 244
+      },
+      {
+        "nombre": "1 vaso",
+        "g": 200
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/milk/5770",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Leche descremada",
+    "sinonimos": [
+      "leche light",
+      "leche sin grasa"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 34,
+      "p": 3.4,
+      "c": 5.0,
+      "g": 0.1,
+      "fib": 0,
+      "na": 42
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 245
+      },
+      {
+        "nombre": "1 vaso",
+        "g": 200
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/milk-nonfat-fluid-with-added-vitamin-a-and-vitamin-d.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Leche en polvo entera",
+    "sinonimos": [
+      "leche en polvo"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 496,
+      "p": 26.3,
+      "c": 38.4,
+      "g": 26.7,
+      "fib": 0,
+      "na": 371
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 cucharada sopera",
+        "g": 8
+      },
+      {
+        "nombre": "1 medida",
+        "g": 25
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/milk/2138",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Leche en polvo descremada",
+    "sinonimos": [
+      "leche en polvo light"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 362,
+      "p": 36.2,
+      "c": 52.0,
+      "g": 0.8,
+      "fib": 0,
+      "na": 535
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 cucharada sopera",
+        "g": 8
+      },
+      {
+        "nombre": "1 medida",
+        "g": 25
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://fdc.nal.usda.gov/food-search?query=milk dry nonfat",
+    "marca": null,
+    "verificado": false
+  },
+  {
+    "nombre": "Yogur natural",
+    "sinonimos": [
+      "yogurt natural",
+      "yoghurt natural"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 61,
+      "p": 3.5,
+      "c": 4.7,
+      "g": 3.3,
+      "fib": 0,
+      "na": 46
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 pote",
+        "g": 125
+      },
+      {
+        "nombre": "1 taza",
+        "g": 245
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://recipal.com/ingredients/179-nutrition-facts-calories-protein-carbs-fat-yogurt-plain-whole-milk-8-grams-protein-per-8-ounce",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Yogur natural descremado",
+    "sinonimos": [
+      "yogurt descremado",
+      "yogur light natural"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 56,
+      "p": 5.7,
+      "c": 7.7,
+      "g": 0.2,
+      "fib": 0,
+      "na": 77
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 pote",
+        "g": 125
+      },
+      {
+        "nombre": "1 taza",
+        "g": 245
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/yogurt/4579",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Yogur batido de frutas",
+    "sinonimos": [
+      "yogurt batido",
+      "yogur de frutilla",
+      "yogur sabor fruta"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 102,
+      "p": 4.4,
+      "c": 19.0,
+      "g": 1.1,
+      "fib": 0,
+      "na": 52
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 pote",
+        "g": 125
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/yogurt/5344",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Yogur griego natural",
+    "sinonimos": [
+      "yogurt griego"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 95,
+      "p": 8.8,
+      "c": 4.8,
+      "g": 4.4,
+      "fib": 0,
+      "na": 34
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 pote",
+        "g": 150
+      },
+      {
+        "nombre": "1 taza",
+        "g": 245
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/yogurt-greek-plain-whole-milk.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Yogur griego descremado",
+    "sinonimos": [
+      "yogurt griego light",
+      "yogur griego 0%"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 59,
+      "p": 10.2,
+      "c": 3.6,
+      "g": 0.4,
+      "fib": 0,
+      "na": 36
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 pote",
+        "g": 150
+      },
+      {
+        "nombre": "1 taza",
+        "g": 245
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/yogurt-greek-plain-nonfat.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Queso fresco",
+    "sinonimos": [
+      "queso fresco",
+      "quesillo"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 299,
+      "p": 18.1,
+      "c": 3.0,
+      "g": 23.8,
+      "fib": 0,
+      "na": null
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 rebanada",
+        "g": 30
+      },
+      {
+        "nombre": "1 porción",
+        "g": 50
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://fdc.nal.usda.gov/food-search?query=cheese fresco queso fresco",
+    "marca": null,
+    "verificado": false
+  },
+  {
+    "nombre": "Queso gauda",
+    "sinonimos": [
+      "gouda",
+      "queso mantecoso",
+      "queso laminado"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 356,
+      "p": 24.9,
+      "c": 2.2,
+      "g": 27.4,
+      "fib": 0,
+      "na": 819
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 laminado",
+        "g": 20
+      },
+      {
+        "nombre": "1 porción",
+        "g": 30
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/gouda/1963",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Queso cheddar",
+    "sinonimos": [
+      "cheddar"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 403,
+      "p": 22.9,
+      "c": 3.4,
+      "g": 33.3,
+      "fib": 0,
+      "na": 653
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 laminado",
+        "g": 20
+      },
+      {
+        "nombre": "1 porción",
+        "g": 30
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://tools.myfooddata.com/nutrition-facts/173414/100g",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Queso mozzarella",
+    "sinonimos": [
+      "mozzarella",
+      "queso para pizza"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 300,
+      "p": 22.2,
+      "c": 2.2,
+      "g": 22.4,
+      "fib": 0,
+      "na": 627
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 laminado",
+        "g": 20
+      },
+      {
+        "nombre": "1 porción",
+        "g": 30
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/mozzarella/1063",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Queso crema",
+    "sinonimos": [
+      "queso filadelfia",
+      "cream cheese"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 337,
+      "p": 5.8,
+      "c": 4.6,
+      "g": 33.5,
+      "fib": 0,
+      "na": 368
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 15
+      },
+      {
+        "nombre": "1 porción",
+        "g": 30
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/cheese-cream.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Ricota",
+    "sinonimos": [
+      "ricotta",
+      "requesón"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 174,
+      "p": 11.3,
+      "c": 3.0,
+      "g": 13.0,
+      "fib": 0,
+      "na": 84
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1/2 taza",
+        "g": 124
+      },
+      {
+        "nombre": "1 porción",
+        "g": 50
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/ricotta/3742",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Ricota semidescremada",
+    "sinonimos": [
+      "ricotta light"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 138,
+      "p": 11.4,
+      "c": 5.1,
+      "g": 7.9,
+      "fib": 0,
+      "na": 125
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1/2 taza",
+        "g": 124
+      },
+      {
+        "nombre": "1 porción",
+        "g": 50
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/ricotta/1121",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Queso cottage",
+    "sinonimos": [
+      "cottage",
+      "queso cottage cremoso"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 98,
+      "p": 11.1,
+      "c": 3.4,
+      "g": 4.3,
+      "fib": 0,
+      "na": 364
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1/2 taza",
+        "g": 113
+      },
+      {
+        "nombre": "1 pote",
+        "g": 150
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/cottage/5367",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Crema de leche",
+    "sinonimos": [
+      "crema",
+      "crema para batir"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 340,
+      "p": 2.8,
+      "c": 2.8,
+      "g": 36.1,
+      "fib": 0,
+      "na": 38
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 15
+      }
+    ],
+    "seccion_compra": "lacteos",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://fdc.nal.usda.gov/food-search?query=cream fluid heavy whipping",
+    "marca": null,
+    "verificado": false
+  },
+  {
+    "nombre": "Leche condensada",
+    "sinonimos": [
+      "leche condensada azucarada"
+    ],
+    "categoria": "lacteo",
+    "per100": {
+      "k": 326,
+      "p": 8.3,
+      "c": 55.0,
+      "g": 9.2,
+      "fib": 0,
+      "na": 106
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 20
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/milk-canned-condensed-sweetened.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Arroz blanco",
+    "sinonimos": [
+      "arroz",
+      "arroz grado 1",
+      "arroz grado 2",
+      "arroz grano largo"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 365,
+      "p": 7.1,
+      "c": 80.0,
+      "g": 0.7,
+      "fib": 1.3,
+      "na": 5
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 130,
+          "p": 2.7,
+          "c": 28.2,
+          "g": 0.3,
+          "fib": 0.4,
+          "na": 1
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/rice/4194",
+        "verificado": true
+      }
+    ],
+    "rend": 2.6,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocido",
+        "g": 160,
+        "estado": "cocido"
+      },
+      {
+        "nombre": "1 porción cocido",
+        "g": 150,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/rice/3536",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Arroz integral",
+    "sinonimos": [
+      "arroz integral grano largo"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 370,
+      "p": 7.9,
+      "c": 77.2,
+      "g": 2.9,
+      "fib": 3.5,
+      "na": 7
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 111,
+          "p": 2.6,
+          "c": 23.0,
+          "g": 0.9,
+          "fib": 1.6,
+          "na": 4
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/rice/1049",
+        "verificado": true
+      }
+    ],
+    "rend": 2.5,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocido",
+        "g": 195,
+        "estado": "cocido"
+      },
+      {
+        "nombre": "1 porción cocido",
+        "g": 150,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/rice/3883",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Fideos secos",
+    "sinonimos": [
+      "tallarines",
+      "espirales",
+      "spaghetti",
+      "pasta",
+      "corbatas",
+      "tirabuzón"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 371,
+      "p": 13.0,
+      "c": 74.7,
+      "g": 1.5,
+      "fib": 3.2,
+      "na": 6
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 158,
+          "p": 5.8,
+          "c": 30.9,
+          "g": 0.9,
+          "fib": 1.8,
+          "na": 1
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/macaroni/2221",
+        "verificado": true
+      }
+    ],
+    "rend": 2.3,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocido",
+        "g": 140,
+        "estado": "cocido"
+      },
+      {
+        "nombre": "1 porción cocido",
+        "g": 200,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/macaroni/4119",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Quinoa",
+    "sinonimos": [
+      "quinua"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 368,
+      "p": 14.1,
+      "c": 64.2,
+      "g": 6.1,
+      "fib": 7.0,
+      "na": 5
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 120,
+          "p": 4.4,
+          "c": 21.3,
+          "g": 1.9,
+          "fib": 2.8,
+          "na": 7
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/quinoa/6247",
+        "verificado": true
+      }
+    ],
+    "rend": 2.7,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocida",
+        "g": 185,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/quinoa/7032",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Avena",
+    "sinonimos": [
+      "avena en hojuelas",
+      "hojuelas de avena",
+      "avena arrollada",
+      "oats"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 389,
+      "p": 16.9,
+      "c": 66.3,
+      "g": 6.9,
+      "fib": 10.6,
+      "na": 2
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 71,
+          "p": 2.5,
+          "c": 12.0,
+          "g": 1.5,
+          "fib": 1.7,
+          "na": 4
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://recipal.com/ingredients/1928-nutrition-facts-calories-protein-carbs-fat-cereals-oats-regular-and-quick-and-instant-unenriched-cooked-with-water-includes-boiling-and-microwaving-without-salt",
+        "verificado": true
+      }
+    ],
+    "rend": 5.5,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 cucharada sopera",
+        "g": 8,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "4 cucharadas",
+        "g": 30,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1/2 taza",
+        "g": 40,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/oats/6249",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Harina de trigo",
+    "sinonimos": [
+      "harina blanca",
+      "harina sin polvos"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 364,
+      "p": 10.3,
+      "c": 76.3,
+      "g": 1.0,
+      "fib": 2.7,
+      "na": 2
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 8,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza",
+        "g": 125,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/wheat-flour/4720",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Harina integral",
+    "sinonimos": [
+      "harina de trigo integral"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 370,
+      "p": 15.1,
+      "c": 71.2,
+      "g": 2.7,
+      "fib": 10.6,
+      "na": 3
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 8,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza",
+        "g": 120,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/wheat-flour-whole-grain.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Sémola",
+    "sinonimos": [
+      "semolina"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 360,
+      "p": 12.7,
+      "c": 72.8,
+      "g": 1.1,
+      "fib": 3.9,
+      "na": 1
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 10,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza",
+        "g": 167,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/semolina/3024",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Cuscús",
+    "sinonimos": [
+      "couscous",
+      "cous cous"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 376,
+      "p": 12.8,
+      "c": 77.4,
+      "g": 0.6,
+      "fib": 5.0,
+      "na": 10
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 112,
+          "p": 3.8,
+          "c": 23.2,
+          "g": 0.2,
+          "fib": 1.4,
+          "na": 5
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/couscous/5730",
+        "verificado": true
+      }
+    ],
+    "rend": 3.3,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocido",
+        "g": 157,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/couscous/8012",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Bulgur",
+    "sinonimos": [
+      "trigo burgol"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 342,
+      "p": 12.3,
+      "c": 75.9,
+      "g": 1.3,
+      "fib": 12.5,
+      "na": 17
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 83,
+          "p": 3.1,
+          "c": 18.6,
+          "g": 0.2,
+          "fib": 4.5,
+          "na": 5
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/bulgur/5400",
+        "verificado": true
+      }
+    ],
+    "rend": 4.1,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocido",
+        "g": 182,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/bulgur/362",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Cebada perlada",
+    "sinonimos": [
+      "cebada"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 352,
+      "p": 9.9,
+      "c": 77.7,
+      "g": 1.2,
+      "fib": 15.6,
+      "na": 9
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 123,
+          "p": 2.3,
+          "c": 28.2,
+          "g": 0.4,
+          "fib": 3.8,
+          "na": 3
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/barley-pearled-cooked.html",
+        "verificado": true
+      }
+    ],
+    "rend": 2.9,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocida",
+        "g": 157,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://foodstruct.com/food/barley-pearled-raw",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Trigo sarraceno",
+    "sinonimos": [
+      "alforfón",
+      "buckwheat"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 343,
+      "p": 13.3,
+      "c": 71.5,
+      "g": 3.4,
+      "fib": 10.0,
+      "na": 1
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 92,
+          "p": 3.4,
+          "c": 19.9,
+          "g": 0.6,
+          "fib": 2.7,
+          "na": 4
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/buckwheat-groats/7961",
+        "verificado": true
+      }
+    ],
+    "rend": 3.7,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocida",
+        "g": 168,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/buckwheat/4843",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Maicena",
+    "sinonimos": [
+      "almidón de maíz",
+      "fécula de maíz"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 381,
+      "p": 0.3,
+      "c": 91.3,
+      "g": 0.1,
+      "fib": 0.9,
+      "na": 9
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 8,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/cornstarch.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Harina de maíz",
+    "sinonimos": [
+      "polenta",
+      "harina de choclo"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 361,
+      "p": 8.1,
+      "c": 76.9,
+      "g": 3.6,
+      "fib": 7.3,
+      "na": 35
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 cucharada",
+        "g": 9,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 taza",
+        "g": 122,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://fdc.nal.usda.gov/food-search?query=cornmeal whole-grain yellow",
+    "marca": null,
+    "verificado": false
+  },
+  {
+    "nombre": "Cereal de maíz tostado",
+    "sinonimos": [
+      "corn flakes",
+      "copos de maíz",
+      "cereal de desayuno"
+    ],
+    "categoria": "cereal",
+    "per100": {
+      "k": 357,
+      "p": 7.5,
+      "c": 84.1,
+      "g": 0.4,
+      "fib": 3.3,
+      "na": 729
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 taza",
+        "g": 28,
+        "estado": "crudo"
+      },
+      {
+        "nombre": "1 porción",
+        "g": 30,
+        "estado": "crudo"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://fdc.nal.usda.gov/food-search?query=cereals ready-to-eat corn flakes",
+    "marca": null,
+    "verificado": false
+  },
+  {
+    "nombre": "Marraqueta",
+    "sinonimos": [
+      "pan batido",
+      "pan francés",
+      "pan francés chileno",
+      "marraqueta"
+    ],
+    "categoria": "pan",
+    "per100": {
+      "k": 289,
+      "p": 9.6,
+      "c": 55.7,
+      "g": 3.0,
+      "fib": 2.4,
+      "na": 681
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 marraqueta",
+        "g": 100
+      },
+      {
+        "nombre": "1/2 marraqueta",
+        "g": 50
+      }
+    ],
+    "seccion_compra": "panaderia",
+    "fuente": "USDA FoodData Central (SR Legacy), pan francés usado como equivalente de marraqueta",
+    "fuente_url": "https://fdc.nal.usda.gov/food-search?query=bread french or vienna",
+    "marca": null,
+    "verificado": false
+  },
+  {
+    "nombre": "Pan de molde blanco",
+    "sinonimos": [
+      "pan de molde",
+      "pan lactal",
+      "pan blanco rebanado"
+    ],
+    "categoria": "pan",
+    "per100": {
+      "k": 266,
+      "p": 8.9,
+      "c": 50.6,
+      "g": 3.3,
+      "fib": 2.3,
+      "na": 491
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 rebanada",
+        "g": 28
+      },
+      {
+        "nombre": "2 rebanadas",
+        "g": 56
+      }
+    ],
+    "seccion_compra": "panaderia",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/bread/6098",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pan de molde integral",
+    "sinonimos": [
+      "pan integral",
+      "pan de molde integral"
+    ],
+    "categoria": "pan",
+    "per100": {
+      "k": 252,
+      "p": 12.5,
+      "c": 42.7,
+      "g": 3.5,
+      "fib": 6.0,
+      "na": 450
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 rebanada",
+        "g": 28
+      },
+      {
+        "nombre": "2 rebanadas",
+        "g": 56
+      }
+    ],
+    "seccion_compra": "panaderia",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/bread/2127",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pan pita",
+    "sinonimos": [
+      "pan árabe",
+      "pan arabe",
+      "pan pita blanco"
+    ],
+    "categoria": "pan",
+    "per100": {
+      "k": 275,
+      "p": 9.1,
+      "c": 55.7,
+      "g": 1.2,
+      "fib": 2.2,
+      "na": 536
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 pan pita",
+        "g": 60
+      }
+    ],
+    "seccion_compra": "panaderia",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/bread-pita-white-enriched.html",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Pan de hamburguesa",
+    "sinonimos": [
+      "pan de completo",
+      "pan de hot dog",
+      "pan de hot-dog",
+      "pan para completo"
+    ],
+    "categoria": "pan",
+    "per100": {
+      "k": 279,
+      "p": 9.6,
+      "c": 50.5,
+      "g": 4.0,
+      "fib": 2.4,
+      "na": 500
+    },
+    "variantes": [],
+    "rend": null,
+    "listo": true,
+    "porciones": [
+      {
+        "nombre": "1 pan de completo",
+        "g": 45
+      },
+      {
+        "nombre": "1 pan de hamburguesa",
+        "g": 55
+      }
+    ],
+    "seccion_compra": "panaderia",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/rolls/2676",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Porotos negros",
+    "sinonimos": [
+      "frijoles negros"
+    ],
+    "categoria": "legumbre",
+    "per100": {
+      "k": 341,
+      "p": 21.6,
+      "c": 62.4,
+      "g": 1.4,
+      "fib": 15.5,
+      "na": 5
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 132,
+          "p": 8.9,
+          "c": 23.7,
+          "g": 0.5,
+          "fib": 8.7,
+          "na": 1
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/beans/390",
+        "verificado": true
+      }
+    ],
+    "rend": 2.3,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocidos",
+        "g": 172,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/beans/7453",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Porotos blancos",
+    "sinonimos": [
+      "alubias",
+      "porotos alubia",
+      "frijoles blancos"
+    ],
+    "categoria": "legumbre",
+    "per100": {
+      "k": 333,
+      "p": 23.4,
+      "c": 60.3,
+      "g": 0.9,
+      "fib": 15.2,
+      "na": 16
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 139,
+          "p": 9.7,
+          "c": 25.1,
+          "g": 0.4,
+          "fib": 6.3,
+          "na": 6
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/beans/7297",
+        "verificado": true
+      }
+    ],
+    "rend": 2.4,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocidos",
+        "g": 179,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/beans/6368",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Porotos hallados",
+    "sinonimos": [
+      "porotos pintos",
+      "frijoles pintos",
+      "porotos tortola"
+    ],
+    "categoria": "legumbre",
+    "per100": {
+      "k": 347,
+      "p": 21.4,
+      "c": 62.6,
+      "g": 1.2,
+      "fib": 15.5,
+      "na": 12
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 143,
+          "p": 9.0,
+          "c": 26.2,
+          "g": 0.7,
+          "fib": 9.0,
+          "na": 1
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/beans/2933",
+        "verificado": true
+      }
+    ],
+    "rend": 2.4,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocidos",
+        "g": 171,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy), poroto pinto usado como equivalente de poroto hallado",
+    "fuente_url": "https://happyforks.com/food/beans/6972",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Porotos rojos",
+    "sinonimos": [
+      "porotos coscorrón",
+      "frijoles rojos",
+      "kidney"
+    ],
+    "categoria": "legumbre",
+    "per100": {
+      "k": 333,
+      "p": 23.6,
+      "c": 60.0,
+      "g": 0.8,
+      "fib": 24.9,
+      "na": 24
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 127,
+          "p": 8.7,
+          "c": 22.8,
+          "g": 0.5,
+          "fib": 6.4,
+          "na": 2
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/beans/2312",
+        "verificado": true
+      }
+    ],
+    "rend": 2.4,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocidos",
+        "g": 177,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://fdc.nal.usda.gov/food-search?query=beans kidney red mature raw",
+    "marca": null,
+    "verificado": false
+  },
+  {
+    "nombre": "Lentejas",
+    "sinonimos": [
+      "lenteja",
+      "lentejas verdes"
+    ],
+    "categoria": "legumbre",
+    "per100": {
+      "k": 352,
+      "p": 24.6,
+      "c": 63.4,
+      "g": 1.1,
+      "fib": 10.7,
+      "na": 6
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 116,
+          "p": 9.0,
+          "c": 20.1,
+          "g": 0.4,
+          "fib": 7.9,
+          "na": 2
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/lentils/3115",
+        "verificado": true
+      }
+    ],
+    "rend": 2.3,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocidas",
+        "g": 198,
+        "estado": "cocido"
+      },
+      {
+        "nombre": "1 plato cocidas",
+        "g": 250,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/lentils/7966",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Garbanzos",
+    "sinonimos": [
+      "garbanzo"
+    ],
+    "categoria": "legumbre",
+    "per100": {
+      "k": 378,
+      "p": 20.5,
+      "c": 63.0,
+      "g": 6.0,
+      "fib": 12.2,
+      "na": 24
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 164,
+          "p": 8.9,
+          "c": 27.4,
+          "g": 2.6,
+          "fib": 7.6,
+          "na": 7
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/chickpeas/1831",
+        "verificado": true
+      }
+    ],
+    "rend": 2.3,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocidos",
+        "g": 164,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/chickpeas/6601",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Arvejas secas",
+    "sinonimos": [
+      "arvejas partidas",
+      "guisantes secos"
+    ],
+    "categoria": "legumbre",
+    "per100": {
+      "k": 352,
+      "p": 23.8,
+      "c": 63.7,
+      "g": 1.2,
+      "fib": 25.5,
+      "na": 15
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 118,
+          "p": 8.3,
+          "c": 21.1,
+          "g": 0.4,
+          "fib": 8.3,
+          "na": 2
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://veganpeace.com/nutrient_information/nutrient_content_tables/display_tables/legumes/100g_legumes5.htm",
+        "verificado": true
+      }
+    ],
+    "rend": 2.3,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocidas",
+        "g": 196,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/peas/148",
+    "marca": null,
+    "verificado": true
+  },
+  {
+    "nombre": "Porotos de soya",
+    "sinonimos": [
+      "soya",
+      "soja",
+      "edamame seco"
+    ],
+    "categoria": "legumbre",
+    "per100": {
+      "k": 446,
+      "p": 36.5,
+      "c": 30.2,
+      "g": 19.9,
+      "fib": 9.3,
+      "na": 2
+    },
+    "variantes": [
+      {
+        "metodo": "hervido",
+        "per100": {
+          "k": 173,
+          "p": 16.6,
+          "c": 9.9,
+          "g": 9.0,
+          "fib": 6.0,
+          "na": 1
+        },
+        "origen": "medido",
+        "fuente": "USDA FoodData Central (SR Legacy)",
+        "fuente_url": "https://happyforks.com/food/soybeans/6442",
+        "verificado": true
+      }
+    ],
+    "rend": 2.3,
+    "listo": false,
+    "porciones": [
+      {
+        "nombre": "1 taza cocidos",
+        "g": 172,
+        "estado": "cocido"
+      }
+    ],
+    "seccion_compra": "almacen",
+    "fuente": "USDA FoodData Central (SR Legacy)",
+    "fuente_url": "https://happyforks.com/food/soybeans/750",
+    "marca": null,
+    "verificado": true
+  }
+]

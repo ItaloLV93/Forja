@@ -139,6 +139,7 @@ export function createApi() {
     },
     training: Object.fromEntries(['ejercicios', 'guardarEjercicio', 'borrarEjercicio', 'rutinas', 'guardarRutina', 'borrarRutina', 'sesiones', 'guardarSesion', 'borrarSesion', 'ultimaSerie']
       .map((m) => [m, (...a) => interna.training[m](...a)])),
+    supplements: Object.fromEntries(['list', 'save', 'remove', 'registro', 'marcar'].map((m) => [m, (...a) => interna.supplements[m](...a)])),
     backup: {
       exportJson: () => interna.backup.exportJson(),
       importJson: (obj) => interna.backup.importJson(obj),

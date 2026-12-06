@@ -3,6 +3,7 @@
 import { recetaValida } from './receta.js';
 import { IDS_COMIDA_PLAN, entradasDePlan } from './plan.js';
 import { IDS_GRUPO, IDS_EQUIPO } from './entreno.js';
+import { MAX_SUPLEMENTOS, MAX_DIAS_SUPL } from './suplementos.js';
 
 const KEY = 'forja:local:v1';
 const USER = { id: 'local', email: null };
@@ -22,7 +23,7 @@ export function withIds(rows) {
 
 const copy = (x) => (x == null ? x : structuredClone(x));
 
-const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures', 'plan', 'compras', 'ejercicios', 'rutinas', 'sesiones'];
+const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures', 'plan', 'compras', 'ejercicios', 'rutinas', 'sesiones', 'suplementos', 'supl_reg'];
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_FILAS = 200000;
 const MAX_PROGRESO = 20000; // pesos y medidas: máximo de registros (uno por día)
@@ -236,6 +237,32 @@ export function validarSesion(s) {
   return row;
 }
 
+// Suplemento: { id: 'u-...', nombre (1-40), dosis texto libre (0-40) }.
+export function validarSuplemento(x) {
+  if (!esObjeto(x)) throw new Error('Suplemento no válido.');
+  const nombre = typeof x.nombre === 'string' ? x.nombre.trim() : '';
+  if (!nombre) throw new Error('Ingresa el nombre del suplemento.');
+  if (nombre.length > 40) throw new Error('El nombre puede tener hasta 40 caracteres.');
+  const dosis = x.dosis == null ? '' : x.dosis;
+  if (typeof dosis !== 'string' || dosis.trim().length > 40) throw new Error('La dosis puede tener hasta 40 caracteres.');
+  return { nombre, dosis: dosis.trim() };
+}
+// Registro { fecha: [ids] }; solo conserva ids de suplementos definidos.
+function validarSuplReg(reg, ids, malo) {
+  if (reg === undefined) return {};
+  if (!esObjeto(reg)) throw malo();
+  const fechas = Object.keys(reg);
+  if (fechas.length > MAX_DIAS_SUPL) throw new Error('El respaldo es demasiado grande.');
+  const out = {};
+  for (const f of fechas) {
+    const l = reg[f];
+    if (!fechaValida(f) || !Array.isArray(l) || l.length > MAX_SUPLEMENTOS || !l.every((i) => typeof i === 'string')) throw malo();
+    const ok = [...new Set(l)].filter((i) => ids.has(i));
+    if (ok.length) out[f] = ok;
+  }
+  return out;
+}
+
 // Lista con ids de un prefijo dado, sin repetidos, validada con `validar`; lanza `malo` si algo no cuadra.
 function validarLista(lista, prefijo, max, validar, malo) {
   if (lista === undefined) return [];
@@ -263,6 +290,8 @@ function seriePorFecha(filas, validar, vacio) {
   return [...m.values()].sort(porFecha);
 }
 
+export const esCuota = (e) => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+
 function defaultStorage() {
   try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
 }
@@ -274,7 +303,7 @@ async function defaultLoadSeed() {
 }
 
 export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultLoadSeed, now = () => new Date() } = {}) {
-  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [], plan: {}, compras: { checks: {}, precios: {} }, ejercicios: [], rutinas: [], sesiones: [] };
+  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [], plan: {}, compras: { checks: {}, precios: {} }, ejercicios: [], rutinas: [], sesiones: [], suplementos: [], supl_reg: {} };
   const read = () => {
     try {
       const raw = storage && storage.getItem(KEY);
@@ -282,8 +311,11 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
     } catch { return { ...mem }; }
   };
   const write = (d) => {
+    try { if (storage) storage.setItem(KEY, JSON.stringify(d)); } catch (e) {
+      // Cuota llena: no se guarda y se avisa. Otros fallos (modo privado): queda en memoria.
+      if (esCuota(e)) throw new Error('No hay espacio para guardar en este dispositivo. Exporta un respaldo (Perfil > Respaldo) y libera espacio.');
+    }
     Object.assign(mem, d);
-    try { if (storage) storage.setItem(KEY, JSON.stringify(d)); } catch { /* cuota o modo privado: queda en memoria */ }
   };
   let catalog = null;
   const getCatalog = async () => (catalog ||= withIds(await loadSeed()));
@@ -582,6 +614,53 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         return copy(mejor);
       },
     },
+    supplements: {
+      list: async () => copy(read().suplementos || []),
+      save: async (x) => {
+        const v = validarSuplemento(x);
+        const d = read();
+        const lista = d.suplementos || [];
+        const i = esObjeto(x) && typeof x.id === 'string' ? lista.findIndex((y) => y.id === x.id) : -1;
+        let row;
+        if (i >= 0) { row = { id: x.id, ...v }; d.suplementos = lista.map((y, j) => (j === i ? row : y)); } else {
+          if (lista.length >= MAX_SUPLEMENTOS) throw new Error(`Puedes tener hasta ${MAX_SUPLEMENTOS} suplementos.`);
+          d.seq = (d.seq || 0) + 1;
+          row = { id: `u-${now().getTime().toString(36)}${d.seq}`, ...v };
+          d.suplementos = [...lista, row];
+        }
+        write(d);
+        return copy(row);
+      },
+      remove: async (id) => {
+        const d = read();
+        d.suplementos = (d.suplementos || []).filter((x) => x.id !== id);
+        const reg = {};
+        for (const [f, l] of Object.entries(d.supl_reg || {})) { const r = l.filter((i) => i !== id); if (r.length) reg[f] = r; }
+        d.supl_reg = reg;
+        write(d);
+      },
+      // { fecha: [ids tomados] } entre dos fechas (inclusive).
+      registro: async (desde, hasta) => {
+        const out = {};
+        for (const [f, l] of Object.entries(read().supl_reg || {})) if (enRango(desde, hasta)({ fecha: f })) out[f] = l;
+        return copy(out);
+      },
+      marcar: async (fecha, id, tomado) => {
+        if (!fechaValida(fecha)) throw new Error('La fecha no es válida.');
+        const d = read();
+        if (!(d.suplementos || []).some((x) => x.id === id)) throw new Error('No encontramos ese suplemento.');
+        const reg = { ...(d.supl_reg || {}) };
+        const dia = new Set(reg[fecha] || []);
+        if (tomado) dia.add(id); else dia.delete(id);
+        if (dia.size) {
+          if (!reg[fecha] && Object.keys(reg).length >= MAX_DIAS_SUPL) throw new Error('Hay demasiados días de suplementos guardados.');
+          reg[fecha] = [...dia];
+        } else delete reg[fecha];
+        d.supl_reg = reg;
+        write(d);
+        return !!tomado;
+      },
+    },
     backup: {
       exportJson: async () => {
         const d = read();
@@ -614,7 +693,9 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         const ejercicios = validarLista(data.ejercicios, 'x-', MAX_EJERCICIOS, validarEjercicio, malo);
         const rutinas = validarLista(data.rutinas, 'r-', MAX_RUTINAS, validarRutina, malo);
         const sesiones = validarLista(data.sesiones, 's-', MAX_SESIONES, validarSesion, malo).sort(porFecha);
-        write({ profile, diary, water, seq, foods, favs, weights, measures, plan, compras, ejercicios, rutinas, sesiones });
+        const suplementos = validarLista(data.suplementos, 'u-', MAX_SUPLEMENTOS, validarSuplemento, malo);
+        const supl_reg = validarSuplReg(data.supl_reg, new Set(suplementos.map((x) => x.id)), malo);
+        write({ profile, diary, water, seq, foods, favs, weights, measures, plan, compras, ejercicios, rutinas, sesiones, suplementos, supl_reg });
         return { diario: diary.length, alimentos: foods.length, pesos: weights.length, medidas: measures.length };
       },
     },

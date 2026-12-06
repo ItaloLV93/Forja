@@ -344,3 +344,17 @@ details .field { margin-top: 8px; }
 .ent-eje { fill: var(--muted); font-size: 11px; }
 .ent-discos { display: flex; flex-direction: column; gap: 8px; }
 .ent-retomar { border-color: var(--ember); }
+
+/* Suplementos */
+.card.supl, .supl-config { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; }
+.supl-lista, .supl-cfg-lista { list-style: none; margin: 0; padding: 0; }
+.supl-item { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.supl-item input { width: 24px; height: 24px; min-height: 24px; flex: none; accent-color: var(--ember); }
+.supl-nombre { overflow-wrap: anywhere; }
+.supl-dosis { margin-left: auto; }
+.supl-nota { font-size: 13px; margin: 0; }
+.supl-cfg-item { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); }
+.supl-cfg-item .supl-nombre { flex: 1; }
+.supl-cfg-item .link { min-height: 44px; padding: 0 6px; }
+#supl-slot { margin-top: 16px; }
+#supl-form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }

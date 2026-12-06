@@ -2,6 +2,7 @@
 import { mountLogin } from './ui/login.js';
 import { mountOnboarding } from './ui/onboarding.js';
 import { mountRespaldo } from './ui/respaldo.js';
+import { mountSuplementosPerfil } from './ui/suplementos.js';
 import { mountHoy } from './ui/hoy.js';
 import { mountProgreso } from './ui/progreso.js';
 import { mountComer } from './ui/addfood.js';
@@ -21,7 +22,7 @@ const views = {
       api: ctx.api, profile: ctx.profile,
       onSaved: (p) => { ctx.setProfile(p); },
     });
-    if (ctx.api.local && ctx.profile) mountRespaldo(el, { api: ctx.api });
+    if (ctx.api.local && ctx.profile) { mountSuplementosPerfil(el, { api: ctx.api }); mountRespaldo(el, { api: ctx.api }); }
     el.insertAdjacentHTML('beforeend', linkInstalar());
   },
   instalar: (el) => mountInstalar(el),

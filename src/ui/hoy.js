@@ -2,6 +2,7 @@
 import { esc } from './html.js';
 import { state } from './state.js';
 import { todayCL, addDays, diaCorto } from '../lib/dates.js';
+import { mountSuplementosHoy } from './suplementos.js';
 import { cargarDatos, referenciaMantenimiento, parseNum, fmtN } from './progreso.js';
 import { promedioSemana, alertas as calcAlertas, limpiarPesos } from '../lib/coach.js';
 import { COMIDAS, tituloDia, diaActivo, diaGuardado, sumarMacros, escalaDisco, chipMetodo, metaVasos, ML_VASO } from '../lib/diario.js';
@@ -129,6 +130,7 @@ export function mountHoy(el, ctx) {
       <button class="btn icon" type="button" id="dia-next" aria-label="Día siguiente"${dia >= hoy ? ' disabled' : ''}>›</button>
     </header>
     ${api.local && api.weights ? '<section class="card tira" id="hoy-tira" hidden></section><div id="hoy-alerta"></div>' : ''}
+    ${api.local && api.supplements ? '<section class="card supl" id="hoy-supl" hidden></section>' : ''}
     <div id="hoy-body"><p class="muted">Cargando…</p></div>
   </section>`;
   const body = el.querySelector('#hoy-body');
@@ -207,6 +209,7 @@ export function mountHoy(el, ctx) {
     }
   });
 
+  mountSuplementosHoy(el.querySelector('#hoy-supl'), { api, dia, hoy, alive });
   if (api.local && api.weights) cargarTira();
   async function cargarTira() {
     const tira = el.querySelector('#hoy-tira');

@@ -2,6 +2,7 @@
 // (sin cuenta ni servidor). Sirve para usar Forja solo, hasta que se configure Supabase.
 import { recetaValida } from './receta.js';
 import { IDS_COMIDA_PLAN, entradasDePlan } from './plan.js';
+import { IDS_GRUPO, IDS_EQUIPO } from './entreno.js';
 
 const KEY = 'forja:local:v1';
 const USER = { id: 'local', email: null };
@@ -21,7 +22,7 @@ export function withIds(rows) {
 
 const copy = (x) => (x == null ? x : structuredClone(x));
 
-const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures', 'plan', 'compras'];
+const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures', 'plan', 'compras', 'ejercicios', 'rutinas', 'sesiones'];
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_FILAS = 200000;
 const MAX_PROGRESO = 20000; // pesos y medidas: máximo de registros (uno por día)
@@ -30,6 +31,11 @@ export const MAX_ITEMS_COMIDA = 30;
 export const MAX_GRAMOS_PLAN = 5000;
 const MAX_MARCAS = 20000; // lista de compras: marcas y precios
 const MAX_PRECIO_KG = 1000000;
+export const MAX_EJERCICIOS = 500; // ejercicios propios
+export const MAX_RUTINAS = 200;
+export const MAX_SESIONES = 20000;
+export const MAX_EJ_RUTINA = 40;
+export const MAX_SERIES_SESION = 300;
 const PROHIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);
 export const CAMPOS_MEDIDA = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'cuello'];
 const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite'];
@@ -163,6 +169,86 @@ function validarCompras(c, malo) {
 }
 const claveValida = (k) => typeof k === 'string' && k.length > 0 && k.length <= 160 && !PROHIBIDAS.has(k);
 
+const entero = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
+const idSeguro = (id) => typeof id === 'string' && id.length > 0 && id.length <= 80 && /^[a-z0-9-]+$/.test(id);
+
+// Ejercicio propio: { id: 'x-...', nombre (1-60), grupo, equipo }.
+export function validarEjercicio(e) {
+  if (!esObjeto(e)) throw new Error('Ejercicio no válido.');
+  const nombre = typeof e.nombre === 'string' ? e.nombre.trim() : '';
+  if (!nombre) throw new Error('Ingresa el nombre del ejercicio.');
+  if (nombre.length > 60) throw new Error('El nombre puede tener hasta 60 caracteres.');
+  if (!IDS_GRUPO.includes(e.grupo)) throw new Error('El grupo muscular no es válido.');
+  if (!IDS_EQUIPO.includes(e.equipo)) throw new Error('El equipo no es válido.');
+  return { nombre, grupo: e.grupo, equipo: e.equipo };
+}
+
+// Rutina: { nombre (1-60), ejercicios: [{ ejercicio_id, series 1-20, repMin, repMax (1-100), descansoSeg 0-900 }] }.
+export function validarRutina(r) {
+  if (!esObjeto(r)) throw new Error('Rutina no válida.');
+  const nombre = typeof r.nombre === 'string' ? r.nombre.trim() : '';
+  if (!nombre) throw new Error('Ingresa el nombre de la rutina.');
+  if (nombre.length > 60) throw new Error('El nombre puede tener hasta 60 caracteres.');
+  if (!Array.isArray(r.ejercicios)) throw new Error('Los ejercicios de la rutina no son válidos.');
+  if (r.ejercicios.length > MAX_EJ_RUTINA) throw new Error(`Una rutina puede tener hasta ${MAX_EJ_RUTINA} ejercicios.`);
+  const ejercicios = r.ejercicios.map((x) => {
+    if (!esObjeto(x) || !idSeguro(x.ejercicio_id)) throw new Error('Falta el ejercicio.');
+    if (!entero(x.series, 1, 20)) throw new Error('Las series deben ser un entero entre 1 y 20.');
+    if (!entero(x.repMin, 1, 100) || !entero(x.repMax, 1, 100) || x.repMax < x.repMin) throw new Error('Las repeticiones deben estar entre 1 y 100, y el máximo no puede ser menor al mínimo.');
+    if (!entero(x.descansoSeg, 0, 900)) throw new Error('El descanso debe estar entre 0 y 900 segundos.');
+    return { ejercicio_id: x.ejercicio_id, series: x.series, repMin: x.repMin, repMax: x.repMax, descansoSeg: x.descansoSeg };
+  });
+  return { nombre, ejercicios };
+}
+
+// Sesión: { fecha, rutina_id?, series: [{ ejercicio_id, kg 0-1000, reps 1-1000, rpe? 1-10, hecha_ts }], notas? (500), duracionSeg? }.
+export function validarSesion(s) {
+  if (!esObjeto(s)) throw new Error('Sesión no válida.');
+  if (!fechaValida(s.fecha)) throw new Error('La fecha no es válida.');
+  if (!Array.isArray(s.series)) throw new Error('Las series no son válidas.');
+  if (s.series.length > MAX_SERIES_SESION) throw new Error(`Una sesión puede tener hasta ${MAX_SERIES_SESION} series.`);
+  const series = s.series.map((x) => {
+    if (!esObjeto(x) || !idSeguro(x.ejercicio_id)) throw new Error('Falta el ejercicio de una serie.');
+    if (!numOk(x.kg) || x.kg < 0 || x.kg > 1000) throw new Error('Los kg deben estar entre 0 y 1000.');
+    if (!entero(x.reps, 1, 1000)) throw new Error('Las repeticiones deben ser un entero entre 1 y 1000.');
+    const row = { ejercicio_id: x.ejercicio_id, kg: Math.round(x.kg * 100) / 100, reps: x.reps };
+    if (x.rpe != null) {
+      if (!numOk(x.rpe) || x.rpe < 1 || x.rpe > 10) throw new Error('El RPE debe estar entre 1 y 10.');
+      row.rpe = x.rpe;
+    }
+    if (!Number.isSafeInteger(x.hecha_ts) || x.hecha_ts < 0) throw new Error('La hora de la serie no es válida.');
+    row.hecha_ts = x.hecha_ts;
+    return row;
+  });
+  const row = { fecha: s.fecha, series };
+  if (s.rutina_id != null && s.rutina_id !== '') {
+    if (!idSeguro(s.rutina_id)) throw new Error('La rutina no es válida.');
+    row.rutina_id = s.rutina_id;
+  }
+  if (s.notas != null && s.notas !== '') {
+    if (typeof s.notas !== 'string' || s.notas.trim().length > 500) throw new Error('Las notas pueden tener hasta 500 caracteres.');
+    if (s.notas.trim()) row.notas = s.notas.trim();
+  }
+  if (s.duracionSeg != null) {
+    if (!entero(s.duracionSeg, 0, 86400)) throw new Error('La duración no es válida.');
+    row.duracionSeg = s.duracionSeg;
+  }
+  return row;
+}
+
+// Lista con ids de un prefijo dado, sin repetidos, validada con `validar`; lanza `malo` si algo no cuadra.
+function validarLista(lista, prefijo, max, validar, malo) {
+  if (lista === undefined) return [];
+  if (!Array.isArray(lista)) throw malo();
+  if (lista.length > max) throw new Error('El respaldo es demasiado grande.');
+  const vistos = new Set();
+  return lista.map((x) => {
+    if (!esObjeto(x) || typeof x.id !== 'string' || !x.id.startsWith(prefijo) || !idSeguro(x.id) || vistos.has(x.id)) throw malo();
+    vistos.add(x.id);
+    try { return { id: x.id, ...validar(x) }; } catch { throw malo(); }
+  });
+}
+
 const porFecha = (a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
 const enRango = (desde, hasta) => (r) => (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta);
 
@@ -188,7 +274,7 @@ async function defaultLoadSeed() {
 }
 
 export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultLoadSeed, now = () => new Date() } = {}) {
-  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [], plan: {}, compras: { checks: {}, precios: {} } };
+  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [], plan: {}, compras: { checks: {}, precios: {} }, ejercicios: [], rutinas: [], sesiones: [] };
   const read = () => {
     try {
       const raw = storage && storage.getItem(KEY);
@@ -423,6 +509,79 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         return precios[foodId] || 0;
       },
     },
+    training: {
+      ejercicios: async () => copy(read().ejercicios || []),
+      guardarEjercicio: async (e) => {
+        const v = validarEjercicio(e);
+        const d = read();
+        const lista = d.ejercicios || [];
+        const i = esObjeto(e) && typeof e.id === 'string' ? lista.findIndex((x) => x.id === e.id) : -1;
+        let row;
+        if (i >= 0) { row = { id: e.id, ...v }; d.ejercicios = lista.map((x, j) => (j === i ? row : x)); } else {
+          if (lista.length >= MAX_EJERCICIOS) throw new Error('Hay demasiados ejercicios propios.');
+          const usados = new Set(lista.map((x) => x.id));
+          const base = `x-${slug(v.nombre) || 'ejercicio'}`;
+          let id = base;
+          for (let n = 2; usados.has(id); n++) id = `${base}-${n}`;
+          row = { id, ...v };
+          d.ejercicios = [...lista, row];
+        }
+        write(d);
+        return copy(row);
+      },
+      borrarEjercicio: async (id) => {
+        if (typeof id !== 'string' || !id.startsWith('x-')) throw new Error('Solo se pueden borrar ejercicios propios.');
+        const d = read();
+        d.ejercicios = (d.ejercicios || []).filter((x) => x.id !== id);
+        d.rutinas = (d.rutinas || []).map((r) => ({ ...r, ejercicios: r.ejercicios.filter((x) => x.ejercicio_id !== id) }));
+        write(d);
+      },
+      rutinas: async () => copy(read().rutinas || []),
+      guardarRutina: async (r) => {
+        const v = validarRutina(r);
+        const d = read();
+        const lista = d.rutinas || [];
+        const i = esObjeto(r) && typeof r.id === 'string' ? lista.findIndex((x) => x.id === r.id) : -1;
+        let row;
+        if (i >= 0) { row = { id: r.id, ...v }; d.rutinas = lista.map((x, j) => (j === i ? row : x)); } else {
+          if (lista.length >= MAX_RUTINAS) throw new Error('Hay demasiadas rutinas.');
+          d.seq = (d.seq || 0) + 1;
+          row = { id: `r-${now().getTime().toString(36)}${d.seq}`, ...v };
+          d.rutinas = [...lista, row];
+        }
+        write(d);
+        return copy(row);
+      },
+      borrarRutina: async (id) => { const d = read(); d.rutinas = (d.rutinas || []).filter((x) => x.id !== id); write(d); },
+      sesiones: async (desde, hasta) => copy((read().sesiones || []).filter(enRango(desde, hasta)).sort((a, b) => porFecha(a, b) || (a.id < b.id ? -1 : 1))),
+      guardarSesion: async (s) => {
+        const v = validarSesion(s);
+        const d = read();
+        const lista = d.sesiones || [];
+        const i = esObjeto(s) && typeof s.id === 'string' ? lista.findIndex((x) => x.id === s.id) : -1;
+        let row;
+        if (i >= 0) { row = { id: s.id, ...v }; d.sesiones = lista.map((x, j) => (j === i ? row : x)); } else {
+          if (lista.length >= MAX_SESIONES) throw new Error('Hay demasiadas sesiones guardadas.');
+          d.seq = (d.seq || 0) + 1;
+          row = { id: `s-${now().getTime().toString(36)}${d.seq}`, ...v };
+          d.sesiones = [...lista, row];
+        }
+        write(d);
+        return copy(row);
+      },
+      borrarSesion: async (id) => { const d = read(); d.sesiones = (d.sesiones || []).filter((x) => x.id !== id); write(d); },
+      // Última serie registrada del ejercicio (la de mayor fecha y hora), con la fecha de su sesión.
+      ultimaSerie: async (ejercicioId) => {
+        let mejor = null;
+        for (const ses of read().sesiones || []) {
+          for (const x of ses.series) {
+            if (x.ejercicio_id !== ejercicioId) continue;
+            if (!mejor || ses.fecha > mejor.fecha || (ses.fecha === mejor.fecha && x.hecha_ts >= mejor.hecha_ts)) mejor = { ...x, fecha: ses.fecha };
+          }
+        }
+        return copy(mejor);
+      },
+    },
     backup: {
       exportJson: async () => {
         const d = read();
@@ -452,7 +611,10 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         const measures = seriePorFecha(medidasIn, validarMedida, malo);
         const plan = validarPlan(data.plan === undefined ? {} : data.plan, malo);
         const compras = validarCompras(data.compras === undefined ? {} : data.compras, malo);
-        write({ profile, diary, water, seq, foods, favs, weights, measures, plan, compras });
+        const ejercicios = validarLista(data.ejercicios, 'x-', MAX_EJERCICIOS, validarEjercicio, malo);
+        const rutinas = validarLista(data.rutinas, 'r-', MAX_RUTINAS, validarRutina, malo);
+        const sesiones = validarLista(data.sesiones, 's-', MAX_SESIONES, validarSesion, malo).sort(porFecha);
+        write({ profile, diary, water, seq, foods, favs, weights, measures, plan, compras, ejercicios, rutinas, sesiones });
         return { diario: diary.length, alimentos: foods.length, pesos: weights.length, medidas: measures.length };
       },
     },

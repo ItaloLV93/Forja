@@ -301,3 +301,46 @@ details .field { margin-top: 8px; }
 .compra-costo { min-width: 72px; }
 .compra-total { margin: 12px 0 8px; font-size: 18px; }
 .plan-texto { width: 100%; min-height: 160px; margin-top: 8px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; }
+
+/* ---- Entreno ---- */
+.entreno { display: flex; flex-direction: column; gap: 12px; }
+.entreno h2, .entreno h3 { margin: 0 0 6px; }
+.entreno h3 { font-family: var(--font-cond); font-size: 22px; text-transform: uppercase; letter-spacing: .02em; }
+.ent-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ent-lista > li:not(.card) { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 44px; border-top: 1px solid var(--line); padding-top: 6px; }
+.ent-lista > li:not(.card):first-child { border-top: 0; padding-top: 0; }
+.ent-rutina { display: flex; flex-direction: column; gap: 8px; }
+.ent-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+.ent-acc .btn { flex: 1; min-width: 120px; }
+.ent-campo { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 14px; }
+.ent-campo input, .ent-campo select, .ent-campo textarea, .ent-campos input { width: 100%; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); }
+.ent-campos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.ent-campos label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 14px; }
+.ent-fila { display: flex; flex-direction: column; gap: 8px; }
+.ent-fila-top { display: flex; flex-direction: column; }
+.ent-busca { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.ent-busca input, .ent-busca select { flex: 1; min-width: 140px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); }
+.ent-propio { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ent-propio summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--steel); }
+.ent-barra { display: flex; justify-content: space-between; align-items: baseline; }
+.ent-reloj { font-family: var(--font-cond); font-size: 24px; font-weight: 700; }
+.ent-actual { display: flex; flex-direction: column; gap: 10px; }
+.ent-sug { margin: 0; color: var(--amber); font-size: 14px; }
+.ent-steppers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.ent-step label { display: block; color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+.ent-step > div { display: flex; align-items: center; gap: 4px; }
+.ent-step input { flex: 1; min-width: 0; width: 100%; text-align: center; font-size: 22px; font-weight: 700; padding: 8px 4px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); }
+.btn.ent-grande { min-height: 64px; font-size: 24px; width: 100%; }
+.ent-completo { margin: 0; color: var(--ember); font-weight: 600; }
+.ent-descanso { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; border: 1px solid var(--steel); border-radius: 24px; background: var(--surface); }
+.ent-descanso b { font-family: var(--font-cond); font-size: 56px; line-height: 1; color: var(--steel); }
+.ent-descanso.listo { border-color: var(--ember); }
+.ent-descanso.listo b { color: var(--ember); }
+.ent-descanso .ent-acc { width: 100%; }
+.ent-prog { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+.ent-grafico { width: 100%; height: auto; }
+.ent-linea { fill: none; stroke: var(--ember); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ent-pt { fill: var(--amber); }
+.ent-eje { fill: var(--muted); font-size: 11px; }
+.ent-discos { display: flex; flex-direction: column; gap: 8px; }
+.ent-retomar { border-color: var(--ember); }

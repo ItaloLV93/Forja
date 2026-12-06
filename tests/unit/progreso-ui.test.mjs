@@ -108,7 +108,7 @@ test('tira de Hoy: 7 días con estado, peso de hoy y solo 1 alerta de atención'
 test('navegación: máximo 5 entradas y Semana registrada', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   const rutas = [...html.matchAll(/<a href="#(\w+)" data-route/g)].map((m) => m[1]);
-  assert.deepEqual(rutas, ['hoy', 'comer', 'semana', 'perfil']);
+  assert.deepEqual(rutas, ['hoy', 'comer', 'semana', 'entreno', 'perfil']);
   assert.ok(rutas.length <= 5);
   const app = readFileSync(new URL('../../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /semana: \(el, ctx\) => mountProgreso/);

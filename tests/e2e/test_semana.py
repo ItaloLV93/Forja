@@ -73,11 +73,11 @@ def test_fake_no_muestra_semana(page):
     assert page.errors == []
 
 
-def test_nav_tiene_semana_entre_cuatro_y_cinco_entradas(page):
+def test_nav_tiene_cinco_entradas_con_semana_y_entreno(page):
     sembrar(page, perfil())
     ir(page, "hoy")
     rutas = page.eval_on_selector_all(".nav a", "els => els.map(e => e.dataset.route)")
-    assert rutas == ["hoy", "comer", "semana", "perfil"]
+    assert rutas == ["hoy", "comer", "semana", "entreno", "perfil"]
     page.click('.nav a[data-route="semana"]')
     page.wait_for_function("document.querySelector('#app h1').textContent === 'Semana'")
     assert page.get_attribute('.nav a[data-route="semana"]', "aria-current") == "page"

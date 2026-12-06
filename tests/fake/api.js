@@ -137,6 +137,8 @@ export function createApi() {
       getPrecios: () => interna.shopping.getPrecios(),
       setPrecio: (id, p) => interna.shopping.setPrecio(id, p),
     },
+    training: Object.fromEntries(['ejercicios', 'guardarEjercicio', 'borrarEjercicio', 'rutinas', 'guardarRutina', 'borrarRutina', 'sesiones', 'guardarSesion', 'borrarSesion', 'ultimaSerie']
+      .map((m) => [m, (...a) => interna.training[m](...a)])),
     backup: {
       exportJson: () => interna.backup.exportJson(),
       importJson: (obj) => interna.backup.importJson(obj),

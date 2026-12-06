@@ -72,11 +72,11 @@ def test_fake_no_ofrece_plan(page):
     assert page.errors == []
 
 
-def test_menu_sigue_con_cuatro_entradas_y_semana_enlaza_al_plan(page, chromium_only):
+def test_menu_tiene_cinco_entradas_y_semana_enlaza_al_plan(page, chromium_only):
     sembrar(page)
     page.goto(f"{page.base_url}/index.html#semana")
     page.wait_for_selector("#sem-plan")
-    assert page.eval_on_selector_all(".nav a", "els => els.map(e => e.dataset.route)") == ["hoy", "comer", "semana", "perfil"]
+    assert page.eval_on_selector_all(".nav a", "els => els.map(e => e.dataset.route)") == ["hoy", "comer", "semana", "entreno", "perfil"]
     page.click("#sem-plan")
     page.wait_for_selector("#plan-body .plan-dia")
     assert page.text_content("#app h1") == "Plan"

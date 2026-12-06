@@ -272,7 +272,7 @@ test('navegación: Plan está registrado como ruta pero no suma una entrada al m
   assert.match(app, /plan: \(el, ctx\) => mountPlan/);
   assert.match(app, /NAV_DE = \{ plan: 'semana' \}/);
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-  assert.deepEqual([...html.matchAll(/<a href="#(\w+)" data-route/g)].map((m) => m[1]), ['hoy', 'comer', 'semana', 'perfil']);
+  assert.deepEqual([...html.matchAll(/<a href="#(\w+)" data-route/g)].map((m) => m[1]), ['hoy', 'comer', 'semana', 'entreno', 'perfil']);
   const sw = readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
   assert.ok(sw.includes("'./src/ui/plan.js'") && sw.includes("'./src/lib/plan.js'"));
 });

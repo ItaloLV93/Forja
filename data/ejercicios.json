@@ -1,0 +1,562 @@
+{
+ "ejercicios": [
+  {
+   "id": "b-press-banca-plano",
+   "nombre": "Press banca plano",
+   "grupo": "pecho",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-press-banca-inclinado",
+   "nombre": "Press banca inclinado",
+   "grupo": "pecho",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-press-plano-con-mancuernas",
+   "nombre": "Press plano con mancuernas",
+   "grupo": "pecho",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-press-inclinado-con-mancuernas",
+   "nombre": "Press inclinado con mancuernas",
+   "grupo": "pecho",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-aperturas-con-mancuernas",
+   "nombre": "Aperturas con mancuernas",
+   "grupo": "pecho",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-press-de-pecho-en-maquina",
+   "nombre": "Press de pecho en máquina",
+   "grupo": "pecho",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-peck-deck",
+   "nombre": "Peck deck",
+   "grupo": "pecho",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-cruce-de-poleas",
+   "nombre": "Cruce de poleas",
+   "grupo": "pecho",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-fondos-en-paralelas",
+   "nombre": "Fondos en paralelas",
+   "grupo": "pecho",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-flexiones-de-brazos",
+   "nombre": "Flexiones de brazos",
+   "grupo": "pecho",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-dominadas",
+   "nombre": "Dominadas",
+   "grupo": "espalda",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-jalon-al-pecho",
+   "nombre": "Jalón al pecho",
+   "grupo": "espalda",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-jalon-con-agarre-cerrado",
+   "nombre": "Jalón con agarre cerrado",
+   "grupo": "espalda",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-remo-con-barra",
+   "nombre": "Remo con barra",
+   "grupo": "espalda",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-remo-con-mancuerna",
+   "nombre": "Remo con mancuerna",
+   "grupo": "espalda",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-remo-en-polea-baja",
+   "nombre": "Remo en polea baja",
+   "grupo": "espalda",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-remo-en-maquina",
+   "nombre": "Remo en máquina",
+   "grupo": "espalda",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-remo-en-t",
+   "nombre": "Remo en T",
+   "grupo": "espalda",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-peso-muerto",
+   "nombre": "Peso muerto",
+   "grupo": "espalda",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-pullover-en-polea",
+   "nombre": "Pullover en polea",
+   "grupo": "espalda",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-hiperextensiones",
+   "nombre": "Hiperextensiones",
+   "grupo": "espalda",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-press-militar-con-barra",
+   "nombre": "Press militar con barra",
+   "grupo": "hombros",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-press-de-hombros-con-mancuernas",
+   "nombre": "Press de hombros con mancuernas",
+   "grupo": "hombros",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-press-de-hombros-en-maquina",
+   "nombre": "Press de hombros en máquina",
+   "grupo": "hombros",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-elevaciones-laterales-con-mancuernas",
+   "nombre": "Elevaciones laterales con mancuernas",
+   "grupo": "hombros",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-elevaciones-laterales-en-polea",
+   "nombre": "Elevaciones laterales en polea",
+   "grupo": "hombros",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-pajaros-con-mancuernas",
+   "nombre": "Pájaros con mancuernas",
+   "grupo": "hombros",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-pajaros-en-peck-deck",
+   "nombre": "Pájaros en peck deck",
+   "grupo": "hombros",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-face-pull",
+   "nombre": "Face pull",
+   "grupo": "hombros",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-encogimientos-con-mancuernas",
+   "nombre": "Encogimientos con mancuernas",
+   "grupo": "hombros",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-curl-con-barra",
+   "nombre": "Curl con barra",
+   "grupo": "biceps",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-curl-alterno-con-mancuernas",
+   "nombre": "Curl alterno con mancuernas",
+   "grupo": "biceps",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-curl-martillo",
+   "nombre": "Curl martillo",
+   "grupo": "biceps",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-curl-predicador-en-maquina",
+   "nombre": "Curl predicador en máquina",
+   "grupo": "biceps",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-curl-en-polea-baja",
+   "nombre": "Curl en polea baja",
+   "grupo": "biceps",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-curl-inclinado-con-mancuernas",
+   "nombre": "Curl inclinado con mancuernas",
+   "grupo": "biceps",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-press-frances-con-barra",
+   "nombre": "Press francés con barra",
+   "grupo": "triceps",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-extension-de-triceps-en-polea",
+   "nombre": "Extensión de tríceps en polea",
+   "grupo": "triceps",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-extension-de-triceps-con-cuerda",
+   "nombre": "Extensión de tríceps con cuerda",
+   "grupo": "triceps",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-extension-sobre-la-cabeza-con-mancuerna",
+   "nombre": "Extensión sobre la cabeza con mancuerna",
+   "grupo": "triceps",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-fondos-entre-bancos",
+   "nombre": "Fondos entre bancos",
+   "grupo": "triceps",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-press-banca-agarre-cerrado",
+   "nombre": "Press banca agarre cerrado",
+   "grupo": "triceps",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-sentadilla-con-barra",
+   "nombre": "Sentadilla con barra",
+   "grupo": "piernas",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-prensa-de-piernas",
+   "nombre": "Prensa de piernas",
+   "grupo": "piernas",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-extension-de-cuadriceps",
+   "nombre": "Extensión de cuádriceps",
+   "grupo": "piernas",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-curl-femoral-tumbado",
+   "nombre": "Curl femoral tumbado",
+   "grupo": "piernas",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-curl-femoral-sentado",
+   "nombre": "Curl femoral sentado",
+   "grupo": "piernas",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-sentadilla-bulgara",
+   "nombre": "Sentadilla búlgara",
+   "grupo": "piernas",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-zancadas-con-mancuernas",
+   "nombre": "Zancadas con mancuernas",
+   "grupo": "piernas",
+   "equipo": "mancuernas"
+  },
+  {
+   "id": "b-peso-muerto-rumano",
+   "nombre": "Peso muerto rumano",
+   "grupo": "piernas",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-sentadilla-hack",
+   "nombre": "Sentadilla hack",
+   "grupo": "piernas",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-elevacion-de-talones-de-pie",
+   "nombre": "Elevación de talones de pie",
+   "grupo": "piernas",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-elevacion-de-talones-sentado",
+   "nombre": "Elevación de talones sentado",
+   "grupo": "piernas",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-hip-thrust-con-barra",
+   "nombre": "Hip thrust con barra",
+   "grupo": "gluteos",
+   "equipo": "barra"
+  },
+  {
+   "id": "b-hip-thrust-en-maquina",
+   "nombre": "Hip thrust en máquina",
+   "grupo": "gluteos",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-patada-de-gluteo-en-polea",
+   "nombre": "Patada de glúteo en polea",
+   "grupo": "gluteos",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-abduccion-de-cadera-en-maquina",
+   "nombre": "Abducción de cadera en máquina",
+   "grupo": "gluteos",
+   "equipo": "maquina"
+  },
+  {
+   "id": "b-puente-de-gluteos",
+   "nombre": "Puente de glúteos",
+   "grupo": "gluteos",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-plancha",
+   "nombre": "Plancha",
+   "grupo": "core",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-crunch-en-polea",
+   "nombre": "Crunch en polea",
+   "grupo": "core",
+   "equipo": "polea"
+  },
+  {
+   "id": "b-elevacion-de-piernas-colgado",
+   "nombre": "Elevación de piernas colgado",
+   "grupo": "core",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-abdominales-crunch",
+   "nombre": "Abdominales crunch",
+   "grupo": "core",
+   "equipo": "peso_corporal"
+  },
+  {
+   "id": "b-rueda-abdominal",
+   "nombre": "Rueda abdominal",
+   "grupo": "core",
+   "equipo": "otro"
+  },
+  {
+   "id": "b-giro-ruso",
+   "nombre": "Giro ruso",
+   "grupo": "core",
+   "equipo": "otro"
+  }
+ ],
+ "plantillas": [
+  {
+   "id": "p-espalda-biceps",
+   "nombre": "Espalda y bíceps",
+   "ejercicios": [
+    {
+     "ejercicio_id": "b-jalon-al-pecho",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 90
+    },
+    {
+     "ejercicio_id": "b-remo-con-barra",
+     "series": 3,
+     "repMin": 6,
+     "repMax": 10,
+     "descansoSeg": 120
+    },
+    {
+     "ejercicio_id": "b-remo-en-polea-baja",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 90
+    },
+    {
+     "ejercicio_id": "b-remo-con-mancuerna",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 90
+    },
+    {
+     "ejercicio_id": "b-face-pull",
+     "series": 3,
+     "repMin": 12,
+     "repMax": 15,
+     "descansoSeg": 60
+    },
+    {
+     "ejercicio_id": "b-curl-con-barra",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 90
+    },
+    {
+     "ejercicio_id": "b-curl-martillo",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 60
+    },
+    {
+     "ejercicio_id": "b-curl-en-polea-baja",
+     "series": 2,
+     "repMin": 10,
+     "repMax": 15,
+     "descansoSeg": 60
+    }
+   ]
+  },
+  {
+   "id": "p-piernas",
+   "nombre": "Piernas",
+   "ejercicios": [
+    {
+     "ejercicio_id": "b-sentadilla-con-barra",
+     "series": 4,
+     "repMin": 5,
+     "repMax": 8,
+     "descansoSeg": 150
+    },
+    {
+     "ejercicio_id": "b-prensa-de-piernas",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 120
+    },
+    {
+     "ejercicio_id": "b-peso-muerto-rumano",
+     "series": 3,
+     "repMin": 6,
+     "repMax": 10,
+     "descansoSeg": 120
+    },
+    {
+     "ejercicio_id": "b-extension-de-cuadriceps",
+     "series": 3,
+     "repMin": 10,
+     "repMax": 15,
+     "descansoSeg": 75
+    },
+    {
+     "ejercicio_id": "b-curl-femoral-tumbado",
+     "series": 3,
+     "repMin": 10,
+     "repMax": 15,
+     "descansoSeg": 75
+    },
+    {
+     "ejercicio_id": "b-hip-thrust-con-barra",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 90
+    },
+    {
+     "ejercicio_id": "b-elevacion-de-talones-de-pie",
+     "series": 4,
+     "repMin": 10,
+     "repMax": 15,
+     "descansoSeg": 60
+    }
+   ]
+  },
+  {
+   "id": "p-pecho-triceps-hombros",
+   "nombre": "Pecho, tríceps y hombros",
+   "ejercicios": [
+    {
+     "ejercicio_id": "b-press-banca-plano",
+     "series": 4,
+     "repMin": 5,
+     "repMax": 8,
+     "descansoSeg": 150
+    },
+    {
+     "ejercicio_id": "b-press-inclinado-con-mancuernas",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 90
+    },
+    {
+     "ejercicio_id": "b-cruce-de-poleas",
+     "series": 3,
+     "repMin": 10,
+     "repMax": 15,
+     "descansoSeg": 60
+    },
+    {
+     "ejercicio_id": "b-press-de-hombros-con-mancuernas",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 90
+    },
+    {
+     "ejercicio_id": "b-elevaciones-laterales-con-mancuernas",
+     "series": 3,
+     "repMin": 12,
+     "repMax": 15,
+     "descansoSeg": 60
+    },
+    {
+     "ejercicio_id": "b-extension-de-triceps-en-polea",
+     "series": 3,
+     "repMin": 10,
+     "repMax": 15,
+     "descansoSeg": 60
+    },
+    {
+     "ejercicio_id": "b-press-frances-con-barra",
+     "series": 3,
+     "repMin": 8,
+     "repMax": 12,
+     "descansoSeg": 75
+    }
+   ]
+  }
+ ]
+}

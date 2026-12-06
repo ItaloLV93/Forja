@@ -44,3 +44,11 @@ test('onboardingView: botón de cerrar sesión solo con perfil y fuera del modo 
   assert.ok(!onboardingView({ nombre: 'x' }, { local: true }).includes('id="salir"'));
   assert.ok(!onboardingView(null).includes('id="salir"'));
 });
+
+test('resultadoHtml: estrella y chip Propio solo con opts.fav, todo escapado', () => {
+  const sin = resultadoHtml({ id: 'c-x', nombre: 'X', per100: { k: 10 } });
+  assert.ok(!sin.includes('class="fav"') && !sin.includes('Propio'));
+  const con = resultadoHtml({ id: 'c-x', nombre: MAL, per100: { k: 10 } }, { fav: true });
+  assert.ok(con.includes('aria-pressed="true"') && con.includes('Propio') && !con.includes('<img'));
+  assert.ok(!resultadoHtml({ id: 'otro', nombre: 'Y' }, { fav: false }).includes('Propio'));
+});

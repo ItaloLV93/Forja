@@ -1,5 +1,17 @@
 # Cómo dejar Forja funcionando en tu celular
 
+## Modo personal (sin cuenta ni servidor)
+
+Si solo la vas a usar tú, no necesitas Supabase: deja `src/config.js` sin datos de conexión, publica la página (paso 1) y salta a la sección 7 para instalarla. Todo se guarda en el teléfono.
+
+- **iPhone (Safari):** **Compartir** > **Añadir a pantalla de inicio** (en algunos iPhone dice **Agregar**) > **Añadir**.
+- **Android (Chrome):** menú **⋮** > **Instalar app**.
+- **Importante:** los datos viven solo en este teléfono. Si borras los datos del navegador, desinstalas la app o cambias de teléfono, se pierden. Entra a **Perfil > Respaldo** y toca **Exportar mis datos** con frecuencia (por ejemplo cada semana) y guarda el archivo en la nube o envíatelo.
+- Las **fotos de progreso no van en el respaldo**: quedan solo en este dispositivo.
+- Para recuperar tus datos: **Perfil > Respaldo > Importar respaldo**.
+
+---
+
 Guía paso a paso, sin necesidad de saber programar. Haz los pasos 1 a 6 desde un computador (el archivo `seed.sql` es muy largo para pegarlo bien desde el celular). En cada punto donde dice **"mándale a Claude un pantallazo"**, sácale una foto a la pantalla y envíasela, así revisamos juntos que vas bien.
 
 ---

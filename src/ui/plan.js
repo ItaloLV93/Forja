@@ -1,0 +1,324 @@
+// Vista "Plan" (solo modo personal): plan semanal de comidas, "Completar semana" y lista de compras.
+// Cuelga de Semana: no tiene entrada propia en el menú (se llega desde Semana o desde Comer).
+import { esc } from './html.js';
+import { state } from './state.js';
+import { fmtN, parseNum } from './progreso.js';
+import { todayCL, addDays, fmtCL } from '../lib/dates.js';
+import { tituloDia, chipMetodo, usadosDe } from '../lib/diario.js';
+import {
+  COMIDAS_PLAN, inicioSemana, diasSemana, totalDia, totalComida, mapaCatalogo, completarSemana, listaCompras, listaComprasTexto, fmtCLP, fmtCantidad,
+} from '../lib/plan.js';
+
+const r0 = (x) => Math.round(Number(x) || 0);
+const NOMBRE = Object.fromEntries(COMIDAS_PLAN);
+const metasDe = (p) => (p && p.metas) || { k: 0, p: 0, c: 0, g: 0 };
+const tituloFecha = (f, hoy) => (f === hoy ? `Hoy ${fmtCL(f).slice(0, 5)}` : tituloDia(f, hoy).replace(/-\d{4}$/, ''));
+export const rangoSemana = (inicio) => `${fmtCL(inicio)} al ${fmtCL(addDays(inicio, 6))}`;
+
+function itemHtml(it, i) {
+  const chip = chipMetodo({ metodo: it.metodo, pesado_como: it.estado === 'crudo' ? 'crudo' : 'preparado' });
+  return `<li class="plan-item" data-i="${i}"><span class="plan-item-n">${esc(it.nombre)}</span>
+    <span class="plan-item-m muted">${esc(fmtN(it.gramos))} g${chip ? ` · ${esc(chip)}` : ''}</span>
+    <button type="button" class="del" data-quitar="${i}" aria-label="Quitar ${esc(it.nombre)}">×</button></li>`;
+}
+
+export function diaHtml({ fecha, hoy, dia, catalogo, metas, dias }) {
+  const tot = totalDia(dia, catalogo);
+  const pct = metas.k > 0 ? Math.min(100, Math.round((tot.k / metas.k) * 100)) : 0;
+  const vacio = !Object.values(dia || {}).some((l) => l && l.length);
+  const pasado = fecha > hoy;
+  const comidas = COMIDAS_PLAN.map(([id, nombre]) => {
+    const items = (dia && dia[id]) || [];
+    const k = r0(totalComida(items, catalogo).k);
+    return `<div class="plan-comida" data-comida="${id}">
+      <div class="plan-comida-head"><h3>${nombre}</h3><span class="muted">${k} kcal</span></div>
+      ${items.length ? `<ul class="plan-items">${items.map(itemHtml).join('')}</ul>` : ''}
+      <div class="plan-acciones"><button type="button" class="btn" data-agregar="${id}">Agregar</button>
+        ${items.length ? `<button type="button" class="btn" data-diario="${id}"${pasado ? ' disabled' : ''}>Al diario</button>` : ''}</div>
+    </div>`;
+  }).join('');
+  const otros = dias.filter((f) => f !== fecha);
+  return `<section class="card plan-dia" data-fecha="${esc(fecha)}" aria-label="${esc(tituloFecha(fecha, hoy))}">
+    <div class="plan-dia-head"><h2>${esc(tituloFecha(fecha, hoy))}</h2>
+      <span class="plan-total" data-k="${tot.k}" data-p="${tot.p}">${r0(tot.k)} / ${r0(metas.k)} kcal · P ${r0(tot.p)} / ${r0(metas.p)} g</span></div>
+    <div class="plan-meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    ${comidas}
+    <div class="plan-dia-acc">
+      ${vacio ? '' : `<div class="plan-copiar"><label class="sr" for="cp-${esc(fecha)}">Copiar día a</label>
+        <select id="cp-${esc(fecha)}" data-copiar-sel>${otros.map((f) => `<option value="${esc(f)}">${esc(tituloFecha(f, hoy))}</option>`).join('')}</select>
+        <button type="button" class="btn" data-copiar>Copiar día</button></div>
+      <div class="plan-acciones"><button type="button" class="btn" data-diario-dia${pasado ? ' disabled' : ''}>Pasar al diario</button>
+        <button type="button" class="btn peligro" data-vaciar>Vaciar día</button></div>`}
+    </div>
+  </section>`;
+}
+
+export function propuestaHtml(res, { hoy, metas, catalogo }) {
+  const conCambios = res.dias.filter((d) => d.agregados > 0);
+  const avisos = res.avisos.map((a) => `<p class="muted">${esc(a)}</p>`).join('');
+  if (!conCambios.length) {
+    return `<section class="card plan-propuesta" id="propuesta"><h2>Completar semana</h2>
+      <p class="muted">No hay huecos que completar con tus alimentos favoritos y usados.</p>${avisos}
+      <button type="button" class="btn" data-descartar-todo>Cerrar</button></section>`;
+  }
+  const dias = conCambios.map((d) => {
+    const comidas = COMIDAS_PLAN.filter(([id]) => d.comidas[id]).map(([id, nombre]) => `<div class="plan-prop-comida"><h3>${nombre}</h3>
+      <ul class="plan-items">${d.comidas[id].map((it, i) => itemHtml(it, i).replace(/<button[\s\S]*?<\/button>/, '')).join('')}</ul></div>`).join('');
+    return `<div class="plan-prop-dia" data-fecha="${esc(d.fecha)}"><div class="plan-dia-head"><h3>${esc(tituloFecha(d.fecha, hoy))}</h3>
+        <span class="plan-total">${r0(d.total.k)} / ${r0(metas.k)} kcal · P ${r0(d.total.p)} / ${r0(metas.p)} g</span></div>
+      <p class="muted">${d.cumple ? 'Queda dentro de ±5 % de tus metas.' : 'Queda cerca de tus metas, pero fuera de ±5 %.'}</p>
+      ${comidas}
+      <div class="plan-acciones"><button type="button" class="btn primary" data-aceptar="${esc(d.fecha)}">Aceptar</button>
+        <button type="button" class="btn" data-descartar="${esc(d.fecha)}">Descartar</button></div></div>`;
+  }).join('');
+  return `<section class="card plan-propuesta" id="propuesta"><h2>Propuesta</h2>
+    <p class="muted">Revisa cada día: aceptas o descartas. Nada se guarda hasta que aceptes.</p>${avisos}${dias}
+    <div class="plan-acciones"><button type="button" class="btn" data-aceptar-todo>Aceptar todos</button>
+      <button type="button" class="btn" data-descartar-todo>Descartar todo</button></div></section>`;
+}
+
+export function listaHtml(lista, checks, { compartir } = {}) {
+  if (!lista.secciones.length) {
+    return `<section class="card" id="compras"><h2>Lista de compras</h2>
+      <p class="muted" id="compras-vacia">Aún no hay nada en el plan de esta semana. Arma tus comidas y aquí aparece lo que debes comprar.</p></section>`;
+  }
+  const secs = lista.secciones.map((s) => `<h3 class="compra-sec">${esc(s.nombre)}</h3><ul class="compra-lista">${s.items.map((it) => `
+    <li class="compra-item${checks[it.clave] ? ' hecho' : ''}" data-food="${esc(it.food_id)}">
+      <label class="compra-check"><input type="checkbox" data-clave="${esc(it.clave)}"${checks[it.clave] ? ' checked' : ''}>
+        <span class="compra-n">${esc(it.nombre)}</span><span class="compra-g">${esc(fmtCantidad(it.gramos))}</span></label>
+      <div class="compra-precio"><label class="sr" for="pr-${esc(it.food_id)}">Precio por kg de ${esc(it.nombre)}</label>
+        <input id="pr-${esc(it.food_id)}" data-precio="${esc(it.food_id)}" inputmode="numeric" autocomplete="off" placeholder="$ por kg" value="${it.precio ? esc(it.precio) : ''}">
+        <span class="compra-costo muted" data-costo="${esc(it.food_id)}">${it.costo ? esc(fmtCLP(it.costo)) : ''}</span></div>
+    </li>`).join('')}</ul>`).join('');
+  return `<section class="card" id="compras"><h2>Lista de compras</h2>
+    <p class="muted">Todo en peso crudo, sumado por alimento y redondeado a 10 g.</p>${secs}
+    <p class="compra-total" id="compra-total">${totalTxt(lista)}</p>
+    <div class="plan-acciones"><button type="button" class="btn primary" id="copiar-lista">Copiar lista</button>
+      ${compartir ? '<button type="button" class="btn" id="compartir-lista">Compartir</button>' : ''}</div>
+    <p class="err" id="compras-msg" role="status"></p>
+    <textarea id="copiar-respaldo" class="plan-texto" readonly hidden aria-label="Lista de compras en texto"></textarea></section>`;
+}
+const totalTxt = (l) => (l.total != null ? `Total estimado: <b>${esc(fmtCLP(l.total))}</b>${l.sinPrecio ? ` <span class="muted">(${l.sinPrecio} sin precio)</span>` : ''}` : '<span class="muted">Ingresa precios por kg para ver un total estimado.</span>');
+
+async function copiarTexto(texto, respaldo) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(texto); return true; }
+  } catch { /* cae al respaldo */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = texto; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (ok) return true;
+  } catch { /* sin permiso: se muestra el texto */ }
+  if (respaldo) { respaldo.value = texto; respaldo.hidden = false; respaldo.focus(); respaldo.select(); }
+  return false;
+}
+
+export function mountPlan(el, ctx) {
+  const { api } = ctx;
+  const alive = ctx.alive || (() => true);
+  if (!api.local || !api.plan || !api.shopping) {
+    el.innerHTML = '<section class="msg"><h1>Plan</h1><p>Esta sección está disponible en el modo personal de Forja.</p></section>';
+    return;
+  }
+  const hoy = todayCL();
+  const st = {
+    inicio: (state.plan && state.plan.inicio) || inicioSemana(hoy), tab: (state.plan && state.plan.tab) || 'plan',
+    plan: {}, catalogo: new Map(), favs: [], usados: new Map(), metas: metasDe(ctx.profile), checks: {}, precios: {}, propuesta: null, listo: false,
+  };
+  const guardarNav = () => { state.plan = { inicio: st.inicio, tab: st.tab }; };
+  guardarNav();
+  el.innerHTML = `<section class="plan"><h1>Plan</h1>
+    <a class="link" href="#semana">Volver a Semana</a>
+    <header class="dia-nav plan-nav">
+      <button class="btn icon" type="button" id="sem-prev" aria-label="Semana anterior">‹</button>
+      <h2 id="sem-titulo"></h2>
+      <button class="btn icon" type="button" id="sem-next" aria-label="Semana siguiente">›</button>
+    </header>
+    <div class="seg plan-tabs" role="tablist" aria-label="Secciones del plan">
+      <button type="button" class="btn" role="tab" id="tab-plan" data-tab="plan">Plan</button>
+      <button type="button" class="btn" role="tab" id="tab-compras" data-tab="compras">Lista de compras</button></div>
+    <p class="err" id="plan-err" role="alert"></p>
+    <p class="muted" id="plan-msg" role="status"></p>
+    <div id="plan-body"><p class="muted">Cargando…</p></div>
+  </section>`;
+  const $ = (s) => el.querySelector(s);
+  const body = $('#plan-body');
+  const fechas = () => diasSemana(st.inicio);
+  const falla = (e) => { $('#plan-err').textContent = e && e.message ? e.message : 'Algo falló, intenta de nuevo.'; };
+  const dice = (t) => { $('#plan-msg').textContent = t || ''; };
+  const limpiar = () => { $('#plan-err').textContent = ''; dice(''); };
+
+  function listaActual() {
+    return listaCompras({ plan: st.plan, catalogo: st.catalogo, desde: st.inicio, hasta: addDays(st.inicio, 6), precios: st.precios });
+  }
+
+  function pintar() {
+    $('#sem-titulo').textContent = rangoSemana(st.inicio);
+    for (const t of el.querySelectorAll('[data-tab]')) { const on = t.dataset.tab === st.tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    if (!st.listo) return;
+    if (st.tab === 'compras') {
+      body.innerHTML = listaHtml(listaActual(), st.checks, { compartir: typeof navigator !== 'undefined' && typeof navigator.share === 'function' });
+      return;
+    }
+    const dias = fechas();
+    const hayHoy = dias.some((f) => f >= hoy);
+    body.innerHTML = `<div class="plan-herr"><button type="button" class="btn" id="completar"${hayHoy ? '' : ' disabled'}>Completar semana</button></div>
+      <div id="propuesta-box">${st.propuesta ? propuestaHtml(st.propuesta, { hoy, metas: st.metas, catalogo: st.catalogo }) : ''}</div>
+      ${dias.map((f) => diaHtml({ fecha: f, hoy, dia: st.plan[f] || {}, catalogo: st.catalogo, metas: st.metas, dias })).join('')}`;
+  }
+
+  async function cargarPlan() {
+    st.plan = (await api.plan.get(st.inicio, addDays(st.inicio, 6))) || {};
+  }
+  async function irSemana(inicio) {
+    st.inicio = inicio; st.propuesta = null; guardarNav(); limpiar();
+    try { await cargarPlan(); } catch (e) { if (alive()) falla(e); return; }
+    if (alive()) pintar();
+  }
+  async function guardarComida(fecha, comida, items) {
+    await api.plan.set(fecha, comida, items);
+    const dia = { ...(st.plan[fecha] || {}) };
+    if (items.length) dia[comida] = items; else delete dia[comida];
+    if (Object.keys(dia).length) st.plan[fecha] = dia; else delete st.plan[fecha];
+  }
+
+  $('#sem-prev').addEventListener('click', () => irSemana(addDays(st.inicio, -7)));
+  $('#sem-next').addEventListener('click', () => irSemana(addDays(st.inicio, 7)));
+  el.querySelector('.plan-tabs').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-tab]');
+    if (!b) return;
+    st.tab = b.dataset.tab; guardarNav(); limpiar(); pintar();
+  });
+
+  // Doble toque para acciones que reemplazan o borran.
+  const timers = new WeakMap();
+  function confirmar(btn, aviso) {
+    if (btn.dataset.confirmar === '1') { clearTimeout(timers.get(btn)); return true; }
+    const antes = btn.textContent;
+    btn.dataset.confirmar = '1'; btn.textContent = aviso;
+    timers.set(btn, setTimeout(() => { if (btn.isConnected) { btn.dataset.confirmar = ''; btn.textContent = antes; } }, 4000));
+    return false;
+  }
+
+  async function aplicarDiario(fecha, comida) {
+    const r = await api.plan.aplicarAlDiario(fecha, comida);
+    const n = r.agregadas;
+    dice(n ? `Se pasaron ${n} ${n === 1 ? 'ítem' : 'ítems'} al diario de ${tituloFecha(fecha, hoy).toLowerCase()}.${r.omitidas ? ` ${r.omitidas} se omitieron porque el alimento ya no existe.` : ''}` : 'No había nada que pasar al diario.');
+  }
+
+  async function aceptar(fecha) {
+    const d = st.propuesta && st.propuesta.dias.find((x) => x.fecha === fecha);
+    if (!d) return;
+    for (const [comida, items] of Object.entries(d.comidas)) await guardarComida(fecha, comida, [...((st.plan[fecha] || {})[comida] || []), ...items]);
+    st.propuesta.dias = st.propuesta.dias.filter((x) => x.fecha !== fecha);
+    if (!st.propuesta.dias.some((x) => x.agregados > 0)) st.propuesta = null;
+  }
+
+  body.addEventListener('click', async (ev) => {
+    const t = ev.target.closest('button');
+    if (!t || !body.contains(t)) return;
+    const card = t.closest('[data-fecha]');
+    const fecha = card ? card.dataset.fecha : null;
+    limpiar();
+    try {
+      if (t.id === 'completar') {
+        const m = st.metas;
+        if (!(m.k > 0) || !(m.p > 0)) { falla({ message: 'Para completar la semana necesito tus metas de calorías y proteína. Revísalas en Perfil.' }); return; }
+        const futuras = fechas().filter((f) => f >= hoy);
+        st.propuesta = completarSemana({ fechas: futuras, metas: m, plan: st.plan, favoritos: st.favs, usados: st.usados, catalogo: st.catalogo });
+        pintar();
+        const box = $('#propuesta'); if (box) box.scrollIntoView({ block: 'start' });
+      } else if (t.dataset.aceptar !== undefined) {
+        await aceptar(t.dataset.aceptar); pintar();
+      } else if (t.dataset.descartar !== undefined) {
+        st.propuesta.dias = st.propuesta.dias.filter((x) => x.fecha !== t.dataset.descartar);
+        if (!st.propuesta.dias.some((x) => x.agregados > 0)) st.propuesta = null;
+        pintar();
+      } else if (t.dataset.aceptarTodo !== undefined) {
+        for (const d of [...st.propuesta.dias]) if (d.agregados > 0) await aceptar(d.fecha);
+        st.propuesta = null; pintar();
+      } else if (t.dataset.descartarTodo !== undefined) {
+        st.propuesta = null; pintar();
+      } else if (t.dataset.agregar) {
+        state.comer = { fecha, comida: t.dataset.agregar, plan: true };
+        guardarNav();
+        location.hash = 'comer';
+      } else if (t.dataset.quitar !== undefined) {
+        const comida = t.closest('[data-comida]').dataset.comida;
+        const items = ((st.plan[fecha] || {})[comida] || []).filter((_, i) => String(i) !== t.dataset.quitar);
+        await guardarComida(fecha, comida, items); pintar();
+      } else if (t.dataset.copiar !== undefined) {
+        const destino = card.querySelector('[data-copiar-sel]').value;
+        if ((st.plan[destino] && Object.keys(st.plan[destino]).length) && !confirmar(t, 'Reemplaza el día. Toca otra vez')) return;
+        await api.plan.copiarDia(fecha, destino);
+        await cargarPlan(); pintar();
+        dice(`Se copió el día a ${tituloFecha(destino, hoy).toLowerCase()}.`);
+      } else if (t.dataset.vaciar !== undefined) {
+        if (!confirmar(t, 'Toca otra vez para vaciar')) return;
+        await api.plan.clear(fecha);
+        delete st.plan[fecha]; pintar();
+      } else if (t.dataset.diario !== undefined) {
+        await aplicarDiario(fecha, t.dataset.diario);
+      } else if (t.dataset.diarioDia !== undefined) {
+        await aplicarDiario(fecha);
+      } else if (t.id === 'copiar-lista') {
+        const texto = listaComprasTexto(listaActual(), { rango: rangoSemana(st.inicio) });
+        const ok = await copiarTexto(texto, $('#copiar-respaldo'));
+        $('#compras-msg').textContent = ok ? 'Lista copiada.' : 'No se pudo copiar automáticamente: copia el texto de abajo.';
+        $('#compras-msg').classList.toggle('ok', ok);
+      } else if (t.id === 'compartir-lista') {
+        try {
+          await navigator.share({ title: 'Lista de compras', text: listaComprasTexto(listaActual(), { rango: rangoSemana(st.inicio) }) });
+        } catch (e) { if (!e || e.name !== 'AbortError') $('#compras-msg').textContent = 'No se pudo compartir.'; }
+      }
+    } catch (e) { if (alive()) falla(e); }
+  });
+
+  body.addEventListener('change', async (ev) => {
+    const t = ev.target;
+    try {
+      if (t.matches && t.matches('input[data-clave]')) {
+        await api.shopping.setCheck(t.dataset.clave, t.checked);
+        if (t.checked) st.checks[t.dataset.clave] = true; else delete st.checks[t.dataset.clave];
+        t.closest('.compra-item').classList.toggle('hecho', t.checked);
+      } else if (t.matches && t.matches('input[data-precio]')) {
+        const raw = t.value.trim().replace(/[$.\s]/g, '');
+        const n = raw === '' ? 0 : parseNum(raw);
+        if (!Number.isFinite(n)) { $('#plan-err').textContent = 'Ingresa el precio como número, por ejemplo 4500.'; return; }
+        $('#plan-err').textContent = '';
+        await api.shopping.setPrecio(t.dataset.precio, n > 0 ? n : null);
+        if (n > 0) st.precios[t.dataset.precio] = Math.round(n); else delete st.precios[t.dataset.precio];
+        const lista = listaActual();
+        for (const s of lista.secciones) for (const it of s.items) {
+          const c = body.querySelector(`[data-costo="${CSS.escape(it.food_id)}"]`);
+          if (c) c.textContent = it.costo ? fmtCLP(it.costo) : '';
+        }
+        $('#compra-total').innerHTML = totalTxt(lista);
+      }
+    } catch (e) { if (alive()) falla(e); }
+  });
+
+  Promise.all([
+    api.plan.get(st.inicio, addDays(st.inicio, 6)), api.foods.catalog(), api.foods.favoritos().catch(() => []),
+    api.diary.range(addDays(hoy, -28), hoy).catch(() => []), api.profile.get().catch(() => null),
+    api.shopping.getChecks(), api.shopping.getPrecios(),
+  ]).then(([plan, cat, favs, rec, perfil, checks, precios]) => {
+    if (!alive()) return;
+    st.plan = plan || {};
+    st.catalogo = mapaCatalogo(cat || []);
+    st.favs = favs || [];
+    st.usados = usadosDe(rec || []);
+    st.metas = metasDe(perfil || ctx.profile);
+    st.checks = checks || {};
+    st.precios = precios || {};
+    st.listo = true;
+    pintar();
+  }).catch((e) => {
+    if (!alive()) return;
+    body.innerHTML = `<p class="err" role="alert">${esc(e && e.message ? e.message : 'No pudimos cargar el plan.')}</p>`;
+  });
+  pintar();
+}

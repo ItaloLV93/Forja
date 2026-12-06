@@ -197,6 +197,7 @@ export function mountProgreso(el, ctx) {
   }
   const hoy = todayCL();
   el.innerHTML = `<section class="semana"><h1>Semana</h1>
+    <a class="card enlace-plan" href="#plan" id="sem-plan"><h2>Plan semanal</h2><p class="muted">Arma tus comidas de la semana y obtén la lista de compras.</p><span class="link-txt">Abrir Plan</span></a>
     <p class="err" id="sem-err" role="alert"></p>
     <div id="sem-alertas"></div>
     <section class="card" id="sem-promedio"><p class="muted">Cargando…</p></section>

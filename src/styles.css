@@ -259,3 +259,45 @@ details .field { margin-top: 8px; }
 .esc-cam[hidden] { display: none; }
 .esc-cam video { display: block; width: 100%; max-height: 40dvh; object-fit: cover; }
 .esc-nombre { margin: 0 0 4px; font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
+
+/* ---- Plan semanal y lista de compras ---- */
+.card.enlace-plan { display: block; color: var(--text); text-decoration: none; }
+.card.enlace-plan p { margin: 0 0 8px; }
+.plan { display: flex; flex-direction: column; gap: 12px; }
+.plan-nav h2 { font-size: 20px; margin: 0; text-align: center; flex: 1; }
+.plan-tabs { gap: 8px; }
+.plan-tabs .btn { flex: 1; }
+.plan-tabs .btn[aria-selected="true"] { border-color: var(--ember); color: var(--ember); }
+.plan-herr .btn { width: 100%; }
+.plan-dia, .plan-propuesta { display: flex; flex-direction: column; gap: 10px; }
+.plan-dia-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.plan-dia-head h2, .plan-dia-head h3 { margin: 0; }
+.plan-total { font-size: 14px; color: var(--muted); }
+.plan-meter { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.plan-meter i { display: block; height: 100%; background: var(--ember); border-radius: 8px; }
+.plan-comida, .plan-prop-dia { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.plan-comida-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.plan-comida-head h3, .plan-prop-comida h3 { margin: 0; font-size: 18px; font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .02em; }
+.plan-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.plan-item { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; min-height: 44px; border-top: 1px solid var(--line); }
+.plan-item:first-child { border-top: 0; }
+.plan-item-n { overflow-wrap: anywhere; }
+.plan-item-m { grid-column: 1; font-size: 14px; }
+.plan-item .del { grid-column: 2; grid-row: 1 / span 2; }
+.plan-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.plan-acciones .btn { flex: 1; min-width: 120px; }
+.plan-copiar { display: flex; gap: 8px; align-items: center; }
+.plan-copiar select { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); }
+.compra-sec { margin: 12px 0 4px; font-family: var(--font-cond); font-size: 20px; text-transform: uppercase; letter-spacing: .02em; }
+.compra-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.compra-item { border-top: 1px solid var(--line); padding: 4px 0; display: flex; flex-direction: column; gap: 4px; }
+.compra-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.compra-check input { width: 44px; height: 44px; min-height: 44px; margin: 0; flex: none; accent-color: var(--ember); }
+.compra-n { flex: 1; overflow-wrap: anywhere; }
+.compra-g { font-weight: 600; white-space: nowrap; }
+.compra-item.hecho .compra-n, .compra-item.hecho .compra-g { text-decoration: line-through; color: var(--muted); }
+.compra-precio { display: flex; align-items: center; gap: 8px; padding-left: 56px; }
+.compra-precio input { max-width: 140px; }
+.compra-costo { min-width: 72px; }
+.compra-total { margin: 12px 0 8px; font-size: 18px; }
+.plan-texto { width: 100%; min-height: 160px; margin-top: 8px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; }

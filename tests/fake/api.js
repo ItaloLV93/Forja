@@ -3,6 +3,7 @@
 // ?fake=1&perfil=1 siembra además un perfil; ?fake=1&sesion=0 arranca sin sesión (pantalla de ingreso).
 import { ApiError } from '../../src/lib/api.js';
 import { createLocalApi } from '../../src/lib/local.js';
+import { entradasDePlan } from '../../src/lib/plan.js';
 export { ApiError };
 const copy = (x) => (x == null ? x : structuredClone(x));
 
@@ -65,7 +66,7 @@ export function createApi() {
   const signIn = () => { session = { user: USER }; emit(); return copy(session); };
   const needSession = () => { if (!session) throw new ApiError('auth', 'Sin sesión'); };
 
-  return {
+  const api = {
     auth: {
       google: async () => { signIn(); },
       sendCode: async () => { fallar('auth.sendCode'); },
@@ -118,6 +119,24 @@ export function createApi() {
       upsert: (m) => interna.measures.upsert(m),
       remove: (f) => interna.measures.remove(f),
     },
+    plan: {
+      get: (d, h) => interna.plan.get(d, h),
+      set: (f, c, items) => interna.plan.set(f, c, items),
+      clear: (f, c) => interna.plan.clear(f, c),
+      copiarDia: (o, d) => interna.plan.copiarDia(o, d),
+      aplicarAlDiario: async (fecha, comida) => {
+        const dia = (await interna.plan.get(fecha, fecha))[fecha] || {};
+        const { entradas, omitidas } = entradasDePlan({ fecha, comida: comida || null, dia, catalogo: await api.foods.catalog() });
+        for (const e of entradas) await api.diary.add(e);
+        return { agregadas: entradas.length, omitidas };
+      },
+    },
+    shopping: {
+      getChecks: () => interna.shopping.getChecks(),
+      setCheck: (k, v) => interna.shopping.setCheck(k, v),
+      getPrecios: () => interna.shopping.getPrecios(),
+      setPrecio: (id, p) => interna.shopping.setPrecio(id, p),
+    },
     backup: {
       exportJson: () => interna.backup.exportJson(),
       importJson: (obj) => interna.backup.importJson(obj),
@@ -133,4 +152,5 @@ export function createApi() {
       },
     },
   };
+  return api;
 }

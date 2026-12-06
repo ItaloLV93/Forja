@@ -6,12 +6,13 @@ import { searchFoods } from '../lib/search.js';
 import { abrirCrear } from './crear.js';
 import { abrirEscaner } from './escaner.js';
 import { todayCL, addDays } from '../lib/dates.js';
+import { COMIDAS_PLAN, inicioSemana } from '../lib/plan.js';
 import {
   COMIDAS, comidaPorHora, tituloDia, diaActivo, diaGuardado, parseGramos, usadosDe, metodoInicial, conAceite, etiquetaOrigen, MAX_GRAMOS,
   pesadoInicial, pesadoDePorcion,
 } from '../lib/diario.js';
 
-const NOMBRE_COMIDA = Object.fromEntries(COMIDAS);
+const NOMBRE_COMIDA = Object.fromEntries([...COMIDAS, ...COMIDAS_PLAN]);
 const ACEITES = [['nada', 'Nada'], ['cdta', '1 cdta'], ['cda', '1 cda']];
 const MAX_RES = 30;
 const fmtN = (n) => { const x = Number(n); return Number.isFinite(x) ? String(Math.round(x * 10) / 10).replace('.', ',') : '0'; };
@@ -55,15 +56,19 @@ export function mountComer(el, ctx) {
   // fecha null = hoy; se resuelve recién al guardar (por si pasa la medianoche).
   const destino = state.comer || { fecha: null, comida: comidaPorHora() };
   state.comer = null;
+  // Modo plan (solo personal): el mismo buscador y hoja, pero el ítem se guarda en el plan semanal.
+  const modoPlan = !!(destino.plan && api.local && api.plan && destino.fecha);
+  const comidasSel = modoPlan ? COMIDAS_PLAN : COMIDAS;
   const fechaElegida = destino.fecha;
   let { comida } = destino;
-  if (!NOMBRE_COMIDA[comida]) comida = comidaPorHora();
+  if (!comidasSel.some(([id]) => id === comida)) comida = modoPlan ? 'almuerzo' : comidaPorHora();
 
   el.innerHTML = `<section class="comer">
-    <h1>Comer</h1>
+    <h1>${modoPlan ? 'Agregar al plan' : 'Comer'}</h1>
+    ${modoPlan ? '<a class="link" href="#plan" id="volver-plan">Volver al plan</a>' : ''}
     <div class="comer-dest"><label for="comida-sel">Agregar a</label>
-      <select id="comida-sel">${COMIDAS.map(([id, n]) => `<option value="${id}"${id === comida ? ' selected' : ''}>${n}</option>`).join('')}</select>
-      <span class="muted">${esc(tituloDia(diaActivo(fechaElegida), hoy))}</span></div>
+      <select id="comida-sel">${comidasSel.map(([id, n]) => `<option value="${id}"${id === comida ? ' selected' : ''}>${n}</option>`).join('')}</select>
+      <span class="muted">${esc(tituloDia(modoPlan ? fechaElegida : diaActivo(fechaElegida), hoy))}</span></div>
     ${api.local ? `<div class="comer-crear"><button type="button" class="btn" id="crear-alimento">Crear alimento</button>
       <button type="button" class="btn" id="crear-receta">Crear receta</button>
       <button type="button" class="btn" id="escanear">Escanear código</button></div>` : ''}
@@ -83,7 +88,7 @@ export function mountComer(el, ctx) {
   $('#comida-sel').addEventListener('change', (ev) => {
     comida = ev.target.value;
     const b = sheet.querySelector('#agregar');
-    if (b) b.textContent = `Agregar a ${NOMBRE_COMIDA[comida]}`;
+    if (b) b.textContent = `${modoPlan ? 'Agregar al plan de' : 'Agregar a'} ${NOMBRE_COMIDA[comida]}`;
   });
   input.focus();
 
@@ -252,7 +257,7 @@ export function mountComer(el, ctx) {
         `<button type="button" class="chip" data-g="${esc(p.g)}"${pesadoDePorcion(p) ? ` data-pesado="${pesadoDePorcion(p)}"` : ''}>${esc(p.nombre)} (${esc(fmtN(p.g))} g)</button>`).join('')}</div>` : ''}
       <div class="preview-box" aria-live="polite"><p id="preview" class="preview"></p><p id="origen" class="origen muted"></p></div>
       <p class="err" id="e-agregar" role="alert"></p>
-      <button type="button" class="btn primary" id="agregar" disabled>Agregar a ${esc(NOMBRE_COMIDA[comida])}</button>
+      <button type="button" class="btn primary" id="agregar" disabled>${modoPlan ? 'Agregar al plan de' : 'Agregar a'} ${esc(NOMBRE_COMIDA[comida])}</button>
       ${modoLocal && esPropio(food) ? `<div class="sheet-acciones"><button type="button" class="btn" id="editar">Editar</button>
         <button type="button" class="btn peligro" id="eliminar">Eliminar</button></div>` : ''}`;
     sheet.hidden = false; backdrop.hidden = false;
@@ -339,9 +344,15 @@ export function mountComer(el, ctx) {
     const err = sheet.querySelector('#e-agregar');
     guardando = true; btn.disabled = true; err.textContent = '';
     const { food, metodo, pesado } = s;
-    const fecha = diaActivo(fechaElegida);
+    const fecha = modoPlan ? fechaElegida : diaActivo(fechaElegida);
     try {
-      await api.diary.add({
+      if (modoPlan) {
+        const dia = ((await api.plan.get(fecha, fecha)) || {})[fecha] || {};
+        const item = { food_id: food.id, nombre: food.nombre, gramos: r.g, estado: metodo === 'crudo' || r.pesadoComo === 'crudo' ? 'crudo' : 'cocido' };
+        if (metodo !== 'crudo') item.metodo = metodo;
+        if (r.aceite !== 'nada') item.aceite = r.aceite;
+        await api.plan.set(fecha, comida, [...(dia[comida] || []), item]);
+      } else await api.diary.add({
         fecha, comida, food_id: food.id, nombre: food.nombre, metodo, pesado_como: r.pesadoComo,
         gramos: r.g, aceite: r.aceite, macros: { k: r.m.k, p: r.m.p, c: r.m.c, g: r.m.g }, origen: r.m.origen,
       });
@@ -349,7 +360,7 @@ export function mountComer(el, ctx) {
       guardando = false;
       if (!alive()) return;
       btn.disabled = false;
-      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : 'Algo falló, intenta de nuevo.';
+      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : modoPlan && e && e.message ? e.message : 'Algo falló, intenta de nuevo.';
       return;
     }
     const prof = ctx.profile;
@@ -363,6 +374,7 @@ export function mountComer(el, ctx) {
     }
     guardando = false;
     if (!alive()) return;
+    if (modoPlan) { state.plan = { inicio: inicioSemana(fecha) }; location.hash = 'plan'; return; }
     state.dia = diaGuardado(fecha);
     location.hash = 'hoy';
   }

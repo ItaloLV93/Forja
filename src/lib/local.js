@@ -1,6 +1,7 @@
 // Modo personal: misma superficie que src/lib/api.js, pero todo se guarda en este dispositivo
 // (sin cuenta ni servidor). Sirve para usar Forja solo, hasta que se configure Supabase.
 import { recetaValida } from './receta.js';
+import { IDS_COMIDA_PLAN, entradasDePlan } from './plan.js';
 
 const KEY = 'forja:local:v1';
 const USER = { id: 'local', email: null };
@@ -20,10 +21,16 @@ export function withIds(rows) {
 
 const copy = (x) => (x == null ? x : structuredClone(x));
 
-const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures'];
+const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures', 'plan', 'compras'];
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_FILAS = 200000;
 const MAX_PROGRESO = 20000; // pesos y medidas: máximo de registros (uno por día)
+export const MAX_DIAS_PLAN = 800; // días con plan guardados
+export const MAX_ITEMS_COMIDA = 30;
+export const MAX_GRAMOS_PLAN = 5000;
+const MAX_MARCAS = 20000; // lista de compras: marcas y precios
+const MAX_PRECIO_KG = 1000000;
+const PROHIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);
 export const CAMPOS_MEDIDA = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'cuello'];
 const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite'];
 const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'codigo', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra', 'receta'];
@@ -90,6 +97,72 @@ export function validarMedida(m) {
   return row;
 }
 
+// Ítem del plan: { food_id, nombre, gramos (0-5000), estado crudo|cocido, metodo?, aceite? }.
+export function validarItemPlan(it) {
+  if (!esObjeto(it)) throw new Error('Ítem del plan no válido.');
+  if (typeof it.food_id !== 'string' || !it.food_id || it.food_id.length > 80) throw new Error('Falta el alimento.');
+  const nombre = typeof it.nombre === 'string' ? it.nombre.trim() : '';
+  if (!nombre || nombre.length > 80) throw new Error('El nombre del alimento no es válido.');
+  if (!numOk(it.gramos) || it.gramos <= 0 || it.gramos > MAX_GRAMOS_PLAN) throw new Error(`Los gramos deben estar entre 1 y ${MAX_GRAMOS_PLAN}.`);
+  const estado = it.estado === undefined ? 'crudo' : it.estado;
+  if (estado !== 'crudo' && estado !== 'cocido') throw new Error('El estado debe ser crudo o cocido.');
+  const row = { food_id: it.food_id, nombre, gramos: Math.round(it.gramos * 10) / 10, estado };
+  if (it.metodo != null && it.metodo !== '') {
+    if (typeof it.metodo !== 'string' || !/^[a-z_]{1,20}$/.test(it.metodo)) throw new Error('El método no es válido.');
+    if (it.metodo !== 'crudo') row.metodo = it.metodo;
+  }
+  if (it.aceite != null && it.aceite !== 'nada') {
+    if (it.aceite !== 'cdta' && it.aceite !== 'cda') throw new Error('El aceite no es válido.');
+    row.aceite = it.aceite;
+  }
+  return row;
+}
+function validarComida(comida) {
+  if (!IDS_COMIDA_PLAN.includes(comida)) throw new Error('La comida no es válida.');
+}
+function validarItems(items) {
+  if (!Array.isArray(items)) throw new Error('Los ítems del plan no son válidos.');
+  if (items.length > MAX_ITEMS_COMIDA) throw new Error(`Una comida puede tener hasta ${MAX_ITEMS_COMIDA} ítems.`);
+  return items.map(validarItemPlan);
+}
+// Plan completo { fecha: { comida: [item] } }; las comidas vacías se descartan.
+function validarPlan(plan, malo) {
+  if (!esObjeto(plan)) throw malo();
+  const out = {};
+  const fechas = Object.keys(plan);
+  if (fechas.length > MAX_DIAS_PLAN) throw new Error('El respaldo es demasiado grande.');
+  for (const f of fechas) {
+    if (!fechaValida(f) || !esObjeto(plan[f])) throw malo();
+    const dia = {};
+    for (const c of Object.keys(plan[f])) {
+      if (!IDS_COMIDA_PLAN.includes(c)) throw malo();
+      try { const items = validarItems(plan[f][c]); if (items.length) dia[c] = items; } catch { throw malo(); }
+    }
+    if (Object.keys(dia).length) out[f] = dia;
+  }
+  return out;
+}
+// Lista de compras: { checks: { clave: true }, precios: { food_id: CLP por kg } }.
+function validarCompras(c, malo) {
+  if (!esObjeto(c)) throw malo();
+  const checks = {};
+  const precios = {};
+  const ch = c.checks === undefined ? {} : c.checks;
+  const pr = c.precios === undefined ? {} : c.precios;
+  if (!esObjeto(ch) || !esObjeto(pr)) throw malo();
+  if (Object.keys(ch).length > MAX_MARCAS || Object.keys(pr).length > MAX_MARCAS) throw new Error('El respaldo es demasiado grande.');
+  for (const [k, v] of Object.entries(ch)) {
+    if (!claveValida(k) || typeof v !== 'boolean') throw malo();
+    if (v) checks[k] = true;
+  }
+  for (const [k, v] of Object.entries(pr)) {
+    if (!claveValida(k) || !numOk(v) || v < 0 || v > MAX_PRECIO_KG) throw malo();
+    if (v > 0) precios[k] = Math.round(v);
+  }
+  return { checks, precios };
+}
+const claveValida = (k) => typeof k === 'string' && k.length > 0 && k.length <= 160 && !PROHIBIDAS.has(k);
+
 const porFecha = (a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
 const enRango = (desde, hasta) => (r) => (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta);
 
@@ -115,7 +188,7 @@ async function defaultLoadSeed() {
 }
 
 export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultLoadSeed, now = () => new Date() } = {}) {
-  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [] };
+  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [], plan: {}, compras: { checks: {}, precios: {} } };
   const read = () => {
     try {
       const raw = storage && storage.getItem(KEY);
@@ -133,7 +206,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
   const todos = async () => [...(await getCatalog()), ...propios()];
   const idPropio = (id) => typeof id === 'string' && id.startsWith('c-');
 
-  return {
+  const api = {
     local: true,
     auth: {
       google: async () => {},
@@ -259,6 +332,97 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
       },
       remove: async (fecha) => { const d = read(); d.measures = (d.measures || []).filter((x) => x.fecha !== fecha); write(d); },
     },
+    plan: {
+      get: async (desde, hasta) => {
+        const out = {};
+        for (const [f, dia] of Object.entries(read().plan || {})) if (enRango(desde, hasta)({ fecha: f })) out[f] = dia;
+        return copy(out);
+      },
+      set: async (fecha, comida, items) => {
+        if (!fechaValida(fecha)) throw new Error('La fecha no es válida.');
+        validarComida(comida);
+        const nuevos = validarItems(items);
+        const d = read();
+        const plan = { ...(d.plan || {}) };
+        const dia = { ...(plan[fecha] || {}) };
+        if (nuevos.length) dia[comida] = nuevos; else delete dia[comida];
+        if (Object.keys(dia).length) {
+          if (!plan[fecha] && Object.keys(plan).length >= MAX_DIAS_PLAN) throw new Error('Hay demasiados días en el plan.');
+          plan[fecha] = dia;
+        } else delete plan[fecha];
+        d.plan = plan;
+        write(d);
+        return copy(nuevos);
+      },
+      clear: async (fecha, comida) => {
+        if (!fechaValida(fecha)) throw new Error('La fecha no es válida.');
+        if (comida !== undefined && comida !== null) validarComida(comida);
+        const d = read();
+        const plan = { ...(d.plan || {}) };
+        if (comida == null) delete plan[fecha];
+        else if (plan[fecha]) {
+          const dia = { ...plan[fecha] };
+          delete dia[comida];
+          if (Object.keys(dia).length) plan[fecha] = dia; else delete plan[fecha];
+        }
+        d.plan = plan;
+        write(d);
+      },
+      copiarDia: async (origen, destino) => {
+        if (!fechaValida(origen) || !fechaValida(destino)) throw new Error('La fecha no es válida.');
+        const d = read();
+        const plan = { ...(d.plan || {}) };
+        const src = plan[origen];
+        if (!src || !Object.keys(src).length) throw new Error('El día de origen no tiene comidas para copiar.');
+        if (origen === destino) return copy(src);
+        if (!plan[destino] && Object.keys(plan).length >= MAX_DIAS_PLAN) throw new Error('Hay demasiados días en el plan.');
+        plan[destino] = copy(src);
+        d.plan = plan;
+        write(d);
+        return copy(plan[destino]);
+      },
+      // Agrega al diario las entradas del plan (misma forma que diary.add); devuelve cuántas y cuántas se omitieron.
+      aplicarAlDiario: async (fecha, comida) => {
+        if (!fechaValida(fecha)) throw new Error('La fecha no es válida.');
+        if (comida !== undefined && comida !== null) validarComida(comida);
+        const dia = (read().plan || {})[fecha] || {};
+        const { entradas, omitidas } = entradasDePlan({ fecha, comida: comida || null, dia, catalogo: await todos() });
+        const filas = [];
+        for (const e of entradas) filas.push(await api.diary.add(e));
+        return { agregadas: filas.length, omitidas };
+      },
+    },
+    shopping: {
+      getChecks: async () => copy((read().compras || {}).checks || {}),
+      setCheck: async (clave, marcado) => {
+        if (!claveValida(clave)) throw new Error('La marca no es válida.');
+        const d = read();
+        const c = d.compras || {};
+        const checks = { ...(c.checks || {}) };
+        if (marcado) {
+          if (!checks[clave] && Object.keys(checks).length >= MAX_MARCAS) throw new Error('Hay demasiadas marcas guardadas.');
+          checks[clave] = true;
+        } else delete checks[clave];
+        d.compras = { ...c, checks };
+        write(d);
+        return !!marcado;
+      },
+      getPrecios: async () => copy((read().compras || {}).precios || {}),
+      setPrecio: async (foodId, clpPorKg) => {
+        if (!claveValida(foodId)) throw new Error('El alimento no es válido.');
+        if (clpPorKg !== null && clpPorKg !== undefined && (!numOk(clpPorKg) || clpPorKg < 0 || clpPorKg > MAX_PRECIO_KG)) throw new Error(`El precio debe estar entre 0 y ${MAX_PRECIO_KG} por kg.`);
+        const d = read();
+        const c = d.compras || {};
+        const precios = { ...(c.precios || {}) };
+        if (clpPorKg > 0) {
+          if (!precios[foodId] && Object.keys(precios).length >= MAX_MARCAS) throw new Error('Hay demasiados precios guardados.');
+          precios[foodId] = Math.round(clpPorKg);
+        } else delete precios[foodId];
+        d.compras = { ...c, precios };
+        write(d);
+        return precios[foodId] || 0;
+      },
+    },
     backup: {
       exportJson: async () => {
         const d = read();
@@ -286,9 +450,12 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         if (!favs.every((x) => typeof x === 'string') || !Object.values(water).every(numOk)) throw malo();
         const weights = seriePorFecha(pesosIn, validarPeso, malo);
         const measures = seriePorFecha(medidasIn, validarMedida, malo);
-        write({ profile, diary, water, seq, foods, favs, weights, measures });
+        const plan = validarPlan(data.plan === undefined ? {} : data.plan, malo);
+        const compras = validarCompras(data.compras === undefined ? {} : data.compras, malo);
+        write({ profile, diary, water, seq, foods, favs, weights, measures, plan, compras });
         return { diario: diary.length, alimentos: foods.length, pesos: weights.length, medidas: measures.length };
       },
     },
   };
+  return api;
 }

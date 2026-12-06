@@ -5,6 +5,7 @@ import { mountRespaldo } from './ui/respaldo.js';
 import { mountHoy } from './ui/hoy.js';
 import { mountProgreso } from './ui/progreso.js';
 import { mountComer } from './ui/addfood.js';
+import { mountPlan } from './ui/plan.js';
 import { fakePermitido } from './lib/api.js';
 import { offlineBanner, captureInstallPrompt, registerServiceWorker, mountInstalar, linkInstalar } from './ui/install.js';
 
@@ -12,6 +13,7 @@ const views = {
   hoy: (el, ctx) => mountHoy(el, ctx),
   comer: (el, ctx) => mountComer(el, ctx),
   semana: (el, ctx) => mountProgreso(el, ctx),
+  plan: (el, ctx) => mountPlan(el, ctx),
   perfil: (el, ctx) => {
     mountOnboarding(el, {
       api: ctx.api, profile: ctx.profile,
@@ -48,7 +50,10 @@ function showNav(on) {
   if (nav) nav.hidden = !on;
 }
 
+// Plan cuelga de Semana (no tiene entrada propia en el menú): mientras se usa, Semana queda marcada.
+const NAV_DE = { plan: 'semana' };
 function markNav(route) {
+  route = NAV_DE[route] || route;
   document.querySelectorAll('.nav a').forEach((a) => {
     if (a.dataset.route === route) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

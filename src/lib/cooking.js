@@ -29,14 +29,20 @@ export function labelMetodo(id, food) {
   return m ? m.label : id;
 }
 
+// Alimento propio con rendimiento propio (crudo -> cocido): se ofrece "hervido / cocido" aunque la categoría no lo tenga.
+const rendPropio = (food) => !!(food && typeof food.id === 'string' && food.id.startsWith('c-') && Number(food.rend) > 0);
+
 export function methodsFor(categoria, food) {
   if (esListo(food)) return ['crudo'];
   const tabla = YIELDS[categoria] || {};
-  return ['crudo', ...METHODS.map((m) => m.id).filter((id) => id !== 'crudo' && id in tabla)];
+  const ids = METHODS.map((m) => m.id).filter((id) => id !== 'crudo' && id in tabla);
+  if (rendPropio(food) && !ids.includes('hervido')) ids.unshift('hervido');
+  return ['crudo', ...ids];
 }
 
 function factor(food, metodo) {
   const base = (YIELDS[food.categoria] || {})[metodo];
+  if (metodo === 'hervido' && rendPropio(food)) return { ...(base || {}), rend: Number(food.rend) };
   if (food.categoria === 'cereal' && metodo === 'hervido') {
     return { ...(base || {}), rend: food.rend ?? base?.rend ?? REND_CEREAL };
   }

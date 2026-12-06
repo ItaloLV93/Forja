@@ -167,3 +167,30 @@ details .field { margin-top: 8px; }
 .respaldo .btn { display: flex; align-items: center; justify-content: center; }
 .respaldo .resp-resumen { display: flex; flex-direction: column; gap: 12px; }
 .respaldo .resp-resumen[hidden] { display: none; }
+
+/* ---- Crear alimento / receta (modo personal) ---- */
+.comer-crear { display: flex; gap: 8px; }
+.comer-crear .btn { flex: 1; }
+.res-item { display: flex; align-items: stretch; gap: 6px; }
+.res-item .result { flex: 1; min-width: 0; }
+.res-titulo { font-family: var(--font-cond); font-weight: 700; font-size: 18px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 2px 0; }
+.fav { flex: none; width: 44px; min-width: 44px; min-height: 44px; align-self: center; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 12px; }
+.fav svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.fav[aria-pressed="true"] { color: var(--amber); }
+.fav[aria-pressed="true"] svg { fill: currentColor; }
+.chip-sm.propio { background: transparent; border-color: var(--ember); color: var(--amber); }
+.sheet select { width: 100%; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); }
+.field-t { font-weight: 600; font-size: 14px; }
+.crear-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.crear-lista { display: flex; flex-direction: column; gap: 8px; }
+.crear-fila { display: flex; align-items: center; gap: 6px; }
+.crear-fila input { min-width: 0; }
+.crear-fila input[data-f="g"] { width: 84px; flex: none; }
+.crear-fila select { width: auto; flex: none; }
+.ing-nombre { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.aviso { margin: 0; font-size: 14px; color: var(--amber); }
+.aviso:empty { display: none; }
+.sheet-acciones { display: flex; gap: 8px; }
+.sheet-acciones .btn { flex: 1; }
+.btn.peligro { border-color: var(--danger); color: var(--danger); }
+[hidden] { display: none !important; }

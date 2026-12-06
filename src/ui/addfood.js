@@ -3,6 +3,7 @@ import { esc } from './html.js';
 import { state } from './state.js';
 import { methodsFor, per100For, entryMacros, labelMetodo, esListo } from '../lib/cooking.js';
 import { searchFoods } from '../lib/search.js';
+import { abrirCrear } from './crear.js';
 import { todayCL, addDays } from '../lib/dates.js';
 import {
   COMIDAS, comidaPorHora, tituloDia, diaActivo, diaGuardado, parseGramos, usadosDe, metodoInicial, conAceite, etiquetaOrigen, MAX_GRAMOS,
@@ -33,10 +34,17 @@ export function opcionesHtml(food, s) {
   return h;
 }
 
-export function resultadoHtml(f) {
+const ESTRELLA = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/></svg>';
+export const esPropio = (f) => !!(f && typeof f.id === 'string' && f.id.startsWith('c-'));
+
+// opts.fav: undefined = sin estrella ni chip (modo con cuenta); true/false = estado del favorito (modo personal).
+export function resultadoHtml(f, opts = {}) {
   const k = f.per100 && Number.isFinite(Number(f.per100.k)) ? Math.round(f.per100.k) : null;
   const sub = [f.marca, k != null ? `${k} kcal / 100 g` : ''].filter(Boolean).join(' · ');
-  return `<li><button type="button" class="result" data-id="${esc(f.id)}"><span class="result-nombre">${esc(f.nombre)}</span>${sub ? `<span class="muted">${esc(sub)}</span>` : ''}</button></li>`;
+  const propio = opts.fav !== undefined && esPropio(f);
+  const subHtml = sub || propio ? `<span class="muted">${propio ? '<span class="chip-sm propio">Propio</span> ' : ''}${esc(sub)}</span>` : '';
+  const star = opts.fav === undefined ? '' : `<button type="button" class="fav" data-fav="${esc(f.id)}" aria-pressed="${opts.fav ? 'true' : 'false'}" aria-label="Favorito: ${esc(f.nombre)}">${ESTRELLA}</button>`;
+  return `<li class="res-item"><button type="button" class="result" data-id="${esc(f.id)}"><span class="result-nombre">${esc(f.nombre)}</span>${subHtml}</button>${star}</li>`;
 }
 
 export function mountComer(el, ctx) {
@@ -55,6 +63,8 @@ export function mountComer(el, ctx) {
     <div class="comer-dest"><label for="comida-sel">Agregar a</label>
       <select id="comida-sel">${COMIDAS.map(([id, n]) => `<option value="${id}"${id === comida ? ' selected' : ''}>${n}</option>`).join('')}</select>
       <span class="muted">${esc(tituloDia(diaActivo(fechaElegida), hoy))}</span></div>
+    ${api.local ? `<div class="comer-crear"><button type="button" class="btn" id="crear-alimento">Crear alimento</button>
+      <button type="button" class="btn" id="crear-receta">Crear receta</button></div>` : ''}
     <input id="buscar" type="search" placeholder="Busca un alimento" aria-label="Buscar alimento" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
     <p class="muted" id="estado-busqueda" aria-live="polite">Cargando catálogo…</p>
     <ul class="resultados" id="resultados"></ul>
@@ -78,7 +88,10 @@ export function mountComer(el, ctx) {
   let catalogo = [];
   let recientes = [];
   let usados = new Map();
+  let favs = new Set();
   let listo = false;
+  const modoLocal = !!api.local;
+  const optsRes = (f) => (modoLocal ? { fav: favs.has(f.id) } : {});
 
   function buscar() {
     if (!listo) return;
@@ -87,15 +100,36 @@ export function mountComer(el, ctx) {
     if (q.trim()) {
       res = searchFoods(q, catalogo, { usados }).slice(0, MAX_RES);
       estado.textContent = res.length ? '' : 'Sin resultados. Prueba con otra palabra.';
+    } else if (modoLocal) {
+      const fav = catalogo.filter((f) => favs.has(f.id));
+      const rec = [...usados.entries()].sort((a, b) => b[1] - a[1])
+        .map(([id]) => catalogo.find((f) => f.id === id)).filter((f) => f && !favs.has(f.id)).slice(0, 10);
+      estado.textContent = fav.length || rec.length ? '' : 'Escribe para buscar.';
+      const bloque = (t, l) => (l.length ? `<li class="res-titulo" role="presentation">${t}</li>${l.map((f) => resultadoHtml(f, optsRes(f))).join('')}` : '');
+      lista.innerHTML = bloque('Favoritos', fav) + bloque('Usados recientemente', rec);
+      return;
     } else {
       res = [...usados.entries()].sort((a, b) => b[1] - a[1])
         .map(([id]) => catalogo.find((f) => f.id === id)).filter(Boolean).slice(0, 10);
       estado.textContent = res.length ? 'Usados recientemente' : 'Escribe para buscar.';
     }
-    lista.innerHTML = res.map(resultadoHtml).join('');
+    lista.innerHTML = res.map((f) => resultadoHtml(f, optsRes(f))).join('');
   }
   input.addEventListener('input', buscar);
-  lista.addEventListener('click', (ev) => {
+  lista.addEventListener('click', async (ev) => {
+    const st = ev.target.closest('button.fav');
+    if (st) {
+      const id = st.dataset.fav;
+      try {
+        const quedo = await api.foods.toggleFavorito(id);
+        if (!alive()) return;
+        if (quedo) favs.add(id); else favs.delete(id);
+        buscar();
+        const nuevo = [...lista.querySelectorAll('button.fav')].find((x) => x.dataset.fav === id);
+        if (nuevo) nuevo.focus({ preventScroll: true });
+      } catch (e) { console.error(e); }
+      return;
+    }
     const b = ev.target.closest('button.result');
     if (!b) return;
     const f = catalogo.find((x) => String(x.id) === b.dataset.id);
@@ -126,6 +160,56 @@ export function mountComer(el, ctx) {
   backdrop.addEventListener('click', cerrar);
   sheet.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrar(); });
 
+  // ---- crear / editar alimentos y recetas propios (solo modo personal) ----
+  async function recargarCatalogo() {
+    catalogo = (await api.foods.catalog()) || [];
+    favs = new Set(await api.foods.favoritos());
+    buscar();
+  }
+  function abrirFormulario(tipo, food, boton) {
+    s = null;
+    opener = boton || null;
+    sheet.hidden = false; backdrop.hidden = false;
+    bloquear();
+    abrirCrear(sheet, {
+      tipo, api, catalogo, food,
+      onCerrar: cerrar,
+      onGuardado: async (guardado) => {
+        await recargarCatalogo();
+        if (!alive()) return;
+        const f = catalogo.find((x) => x.id === guardado.id) || guardado;
+        cerrar();
+        abrir(f);
+      },
+    });
+  }
+  if (modoLocal) {
+    $('#crear-alimento').addEventListener('click', (ev) => abrirFormulario('alimento', null, ev.currentTarget));
+    $('#crear-receta').addEventListener('click', (ev) => abrirFormulario('receta', null, ev.currentTarget));
+  }
+  let confirmaTimer = null;
+  async function eliminarPropio(food, btn) {
+    if (btn.dataset.confirmar !== '1') {
+      btn.dataset.confirmar = '1';
+      btn.textContent = 'Toca otra vez para eliminar';
+      clearTimeout(confirmaTimer);
+      confirmaTimer = setTimeout(() => { if (btn.isConnected) { btn.dataset.confirmar = ''; btn.textContent = 'Eliminar'; } }, 4000);
+      return;
+    }
+    clearTimeout(confirmaTimer);
+    btn.disabled = true;
+    try {
+      await api.foods.removeCustom(food.id);
+      await recargarCatalogo();
+      if (!alive()) return;
+      cerrar();
+    } catch (e) {
+      if (!alive()) return;
+      btn.disabled = false;
+      sheet.querySelector('#e-agregar').textContent = e && e.message ? e.message : 'No se pudo eliminar.';
+    }
+  }
+
   function abrir(food) {
     const prefs = (ctx.profile && ctx.profile.pesado_pref) || {};
     s = {
@@ -144,7 +228,9 @@ export function mountComer(el, ctx) {
         `<button type="button" class="chip" data-g="${esc(p.g)}"${pesadoDePorcion(p) ? ` data-pesado="${pesadoDePorcion(p)}"` : ''}>${esc(p.nombre)} (${esc(fmtN(p.g))} g)</button>`).join('')}</div>` : ''}
       <div class="preview-box" aria-live="polite"><p id="preview" class="preview"></p><p id="origen" class="origen muted"></p></div>
       <p class="err" id="e-agregar" role="alert"></p>
-      <button type="button" class="btn primary" id="agregar" disabled>Agregar a ${esc(NOMBRE_COMIDA[comida])}</button>`;
+      <button type="button" class="btn primary" id="agregar" disabled>Agregar a ${esc(NOMBRE_COMIDA[comida])}</button>
+      ${modoLocal && esPropio(food) ? `<div class="sheet-acciones"><button type="button" class="btn" id="editar">Editar</button>
+        <button type="button" class="btn peligro" id="eliminar">Eliminar</button></div>` : ''}`;
     sheet.hidden = false; backdrop.hidden = false;
     bloquear();
     const gramos = sheet.querySelector('#gramos');
@@ -178,6 +264,11 @@ export function mountComer(el, ctx) {
       preview();
     });
     sheet.querySelector('#agregar').addEventListener('click', agregar);
+    const bEd = sheet.querySelector('#editar');
+    if (bEd) {
+      bEd.addEventListener('click', () => abrirFormulario(food.receta ? 'receta' : 'alimento', food, opener));
+      sheet.querySelector('#eliminar').addEventListener('click', (ev) => eliminarPropio(food, ev.currentTarget));
+    }
     preview();
     sheet.querySelector('#sheet-nombre').focus();
   }
@@ -253,9 +344,11 @@ export function mountComer(el, ctx) {
   }
 
   // ---- carga: catálogo + diario reciente (una vez por visita) ----
-  Promise.all([api.foods.catalog(), api.diary.range(addDays(hoy, -13), hoy).catch(() => [])]).then(([cat, rec]) => {
+  Promise.all([api.foods.catalog(), api.diary.range(addDays(hoy, -13), hoy).catch(() => []),
+    modoLocal ? api.foods.favoritos().catch(() => []) : []]).then(([cat, rec, fv]) => {
     if (!alive()) return;
     catalogo = cat || [];
+    favs = new Set(fv || []);
     recientes = rec || [];
     usados = usadosDe(recientes);
     listo = true;

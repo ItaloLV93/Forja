@@ -1,5 +1,7 @@
 // Modo personal: misma superficie que src/lib/api.js, pero todo se guarda en este dispositivo
 // (sin cuenta ni servidor). Sirve para usar Forja solo, hasta que se configure Supabase.
+import { recetaValida } from './receta.js';
+
 const KEY = 'forja:local:v1';
 const USER = { id: 'local', email: null };
 
@@ -22,7 +24,7 @@ const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs'];
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_FILAS = 200000;
 const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite'];
-const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra'];
+const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra', 'receta'];
 const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const numOk = (n) => typeof n === 'number' && Number.isFinite(n);
 
@@ -33,6 +35,7 @@ function validarAlimento(f) {
   const nombre = String(f.nombre == null ? '' : f.nombre).trim();
   if (!nombre) throw new Error('Ingresa el nombre del alimento.');
   if (nombre.length > 80) throw new Error('El nombre puede tener hasta 80 caracteres.');
+  if (f.receta != null && !recetaValida(f.receta)) throw new Error('La receta no es válida.');
   const p = f.per100;
   if (!esObjeto(p)) throw new Error('Faltan los valores por 100 g.');
   const per100 = {};
@@ -105,7 +108,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         let id = base;
         for (let n = 2; usados.has(id); n++) id = `${base}-${n}`;
         const row = {
-          sinonimos: [], categoria: null, variantes: [], rend: null, porciones: [], listo: false, seccion_compra: 'almacen', marca: null, barcode: null,
+          sinonimos: [], categoria: null, variantes: [], rend: null, porciones: [], listo: false, seccion_compra: 'almacen', marca: null, barcode: null, receta: null,
           ...Object.fromEntries(EDITABLES_ALIMENTO.filter((k) => food[k] !== undefined).map((k) => [k, food[k]])),
           id, nombre, per100, visibilidad: 'privado', fuente: 'Propio', fuente_url: null, verificado: false,
         };
@@ -196,7 +199,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         if (diary.length > MAX_FILAS || foods.length > MAX_FILAS || favs.length > MAX_FILAS) throw grande();
         if (!numOk(seq)) throw malo();
         if (!diary.every((e) => esObjeto(e) && typeof e.id === 'string' && typeof e.fecha === 'string' && typeof e.created_at === 'string')) throw malo();
-        if (!foods.every((f) => esObjeto(f) && idPropio(f.id) && typeof f.nombre === 'string' && esObjeto(f.per100))) throw malo();
+        if (!foods.every((f) => esObjeto(f) && idPropio(f.id) && typeof f.nombre === 'string' && esObjeto(f.per100) && (f.receta == null || recetaValida(f.receta)))) throw malo();
         if (!favs.every((x) => typeof x === 'string') || !Object.values(water).every(numOk)) throw malo();
         write({ profile, diary, water, seq, foods, favs });
         return { diario: diary.length, alimentos: foods.length };

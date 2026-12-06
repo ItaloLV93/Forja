@@ -1,6 +1,6 @@
 // Service worker de Forja. Todas las rutas son relativas (GitHub Pages sirve bajo /forja/).
 // VERSION la actualiza `node scripts/bump_sw_version.mjs` antes de cada despliegue.
-const VERSION = 'forja-20261122-193516';
+const VERSION = 'forja-20261206-005732';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const ESM_CACHE = `${VERSION}-esm`;
@@ -15,6 +15,8 @@ const SHELL = [
   './src/lib/api.js',
   './src/lib/cooking.js',
   './src/lib/dates.js',
+  './src/lib/local.js',
+  './data/catalog/seed.json',
   './src/lib/diario.js',
   './src/lib/nutrition.js',
   './src/lib/search.js',

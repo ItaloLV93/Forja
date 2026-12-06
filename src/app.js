@@ -87,6 +87,9 @@ async function loadApi() {
   const fake = new URLSearchParams(location.search).get('fake') === '1' && fakePermitido(location.hostname);
   try {
     if (fake) return (await import('../tests/fake/api.js')).createApi();
+    // Sin configuración de Supabase: modo personal, los datos quedan en este dispositivo.
+    const cfg = await import('./config.js');
+    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON) return (await import('./lib/local.js')).createLocalApi();
     return await (await import('./lib/api.js')).default();
   } catch (e) {
     if (fake) throw e;

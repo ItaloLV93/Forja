@@ -57,7 +57,7 @@ export function onboardingView(profile) {
     </div>
     <p class="err" id="e-form" role="alert"></p>
     <button class="btn primary" type="submit">Guardar</button>
-    ${profile ? '<button class="btn" id="salir" type="button">Cerrar sesión</button>' : ''}
+    ${profile && !api.local ? '<button class="btn" id="salir" type="button">Cerrar sesión</button>' : ''}
   </form></section>`;
 }
 

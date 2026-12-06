@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   e1RM, progresion, volumenSesion, volumenSemanalPorGrupo, recordPersonal, prsNuevos, serieE1rm, calcularDiscos, formatoDuracion, incrementoPorEquipo,
-  IDS_GRUPO, IDS_EQUIPO,
+  IDS_GRUPO, IDS_EQUIPO, resumenSesion, reemplazarEjercicioEnSesion, reemplazarEnRutina, candidatosReemplazo,
 } from '../../src/lib/entreno.js';
 import { graficoE1rmSvg, textoDiscos, leerSesionActual, CLAVE_SESION } from '../../src/ui/entreno.js';
 
@@ -134,4 +134,53 @@ test('sesión en curso: lectura robusta', () => {
   const s = leerSesionActual(mk(JSON.stringify(ok)));
   assert.equal(s.idx, 0); assert.equal(s.series.length, 1);
   assert.equal(CLAVE_SESION, 'forja:entreno:actual:v1');
+});
+
+const sr = (ej, kg, reps, ts, rpe) => ({ ejercicio_id: ej, kg, reps, hecha_ts: ts, ...(rpe != null ? { rpe } : {}) });
+
+test('resumenSesion: todas las series por ejercicio, volumen, RPE y récord por serie', () => {
+  const a = { id: 's-a', fecha: '2026-01-05', series: [sr('x', 50, 10, 1), sr('x', 50, 10, 2)] };
+  const b = { id: 's-b', fecha: '2026-01-12', notas: 'ok', duracionSeg: 3000, series: [sr('x', 50, 10, 5), sr('y', 20, 10, 4), sr('x', 60, 10, 6, 8), sr('x', 60, 12, 7)] };
+  const r = resumenSesion(b, [a, b]);
+  assert.equal(r.totalSeries, 4); assert.equal(r.volumen, 500 + 200 + 600 + 720); assert.equal(r.notas, 'ok');
+  assert.deepEqual(r.ejercicios.map((g) => g.ejercicio_id), ['y', 'x']);
+  const x = r.ejercicios[1].series;
+  assert.deepEqual(x.map((s) => s.pr), [false, true, true]); // 50x10 no supera lo previo; 60x10 y 60x12 sí
+  assert.equal(x[1].rpe, 8); assert.equal('rpe' in x[0], false);
+  assert.equal(r.ejercicios[0].series[0].pr, false); // y sin historial previo: sin récord
+  // la primera sesión no marca récords (no hay historial previo)
+  assert.ok(resumenSesion(a, [a, b]).ejercicios[0].series.every((s) => !s.pr));
+});
+
+test('resumenSesion: borrar una sesión cambia los récords de las siguientes', () => {
+  const a = { id: 's-a', fecha: '2026-01-05', series: [sr('x', 80, 5, 1)] };
+  const b = { id: 's-b', fecha: '2026-01-12', series: [sr('x', 60, 10, 1)] };
+  const c = { id: 's-c', fecha: '2026-01-19', series: [sr('x', 70, 5, 1)] };
+  assert.equal(resumenSesion(c, [a, b, c]).ejercicios[0].series[0].pr, false);
+  assert.equal(resumenSesion(c, [b, c]).ejercicios[0].series[0].pr, true);
+  assert.equal(recordPersonal([b, c], 'x').pesoMax.kg, 70);
+});
+
+test('reemplazarEjercicioEnSesion: conserva objetivos, no muta y precarga la última serie', () => {
+  const ses = { inicio: 1, idx: 0, plan: [{ ejercicio_id: 'a', series: 4, repMin: 6, repMax: 8, descansoSeg: 120 }, { ejercicio_id: 'b', series: 3, repMin: 8, repMax: 12, descansoSeg: 60 }],
+    series: [{ ix: 0, ejercicio_id: 'a', kg: 40, reps: 8, hecha_ts: 1 }], rest: { fin: 9 }, cur: { clave: '0:1' } };
+  const copia = JSON.stringify(ses);
+  const n = reemplazarEjercicioEnSesion(ses, 0, 'z', { kg: 32.5, reps: 10 });
+  assert.equal(JSON.stringify(ses), copia);
+  assert.deepEqual(n.plan[0], { ejercicio_id: 'z', series: 4, repMin: 6, repMax: 8, descansoSeg: 120, reemplaza: 'a' });
+  assert.equal(n.plan[1].ejercicio_id, 'b'); assert.equal(n.series[0].ejercicio_id, 'a'); assert.equal(n.rest, null);
+  assert.deepEqual([n.cur.clave, n.cur.kg, n.cur.reps], ['0:0', 32.5, 10]);
+  assert.equal(reemplazarEjercicioEnSesion(ses, 0, 'z').cur, null);
+  assert.equal(reemplazarEjercicioEnSesion(ses, 0, 'a'), ses);
+  assert.throws(() => reemplazarEjercicioEnSesion(ses, 5, 'z'));
+});
+
+test('reemplazarEnRutina y candidatosReemplazo', () => {
+  const r = { id: 'r1', nombre: 'R', ejercicios: [{ ejercicio_id: 'a', series: 3, repMin: 8, repMax: 12, descansoSeg: 90 }] };
+  assert.equal(reemplazarEnRutina(r, 'a', 'z').ejercicios[0].ejercicio_id, 'z');
+  assert.equal(r.ejercicios[0].ejercicio_id, 'a');
+  assert.equal(reemplazarEnRutina(r, 'q', 'z'), null);
+  const lib = [{ id: 'p1', nombre: 'Press', grupo: 'pecho' }, { id: 'e1', nombre: 'Remo', grupo: 'espalda' }, { id: 'c-1', nombre: 'Aperturas', grupo: 'pecho' }, { id: 'c-2', nombre: 'Gironda', grupo: 'espalda' }, { id: 'a', nombre: 'Actual', grupo: 'pecho' }];
+  assert.deepEqual(candidatosReemplazo(lib, lib[4]).map((e) => e.id), ['c-1', 'p1', 'c-2', 'e1']);
+  assert.deepEqual(candidatosReemplazo(lib, lib[4], 'APERTURA').map((e) => e.id), ['c-1']);
 });

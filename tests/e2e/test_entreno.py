@@ -234,3 +234,91 @@ def test_editor_de_rutina_agregar_crear_ejercicio_y_guardar(page, chromium_only)
     page.click('[data-act="borrar-rutina"]')
     page.wait_for_selector("#sin-rutinas")
     assert page.errors == []
+
+
+def test_detalle_de_sesion_y_eliminar_con_doble_toque(page, chromium_only):
+    sembrar(page, historial_jalon())
+    ir(page)
+    assert page.locator("#historial .ent-hist").count() == 2
+    page.click('#historial [data-act="ver-ses"] >> nth=0')  # la más reciente
+    page.wait_for_selector("#det-cab")
+    assert "Rutina de prueba" in page.text_content("h1")
+    assert "12/01/2026" in page.text_content("#det-cab") or "12-01-2026" in page.text_content("#det-cab")
+    import re
+    assert re.search(r"\d\d:\d\d", page.text_content("#det-cab"))
+    assert "Volumen total: 2160 kg" in page.text_content("#det-cab")
+    filas = page.locator("#det-ejercicios .ent-det-series li")
+    assert filas.count() == 3
+    assert "60 kg x 12 · RPE 8" in filas.nth(0).text_content()
+    assert "RPE 9" in filas.nth(1).text_content() and "RPE" not in filas.nth(2).text_content()
+    assert page.locator("#det-ejercicios [data-pr]").count() >= 1  # supera lo anterior
+    assert page.eval_on_selector("#det-borrar", "e => e.getBoundingClientRect().height") >= 44
+    page.click("#det-borrar")  # primer toque: solo pide confirmar
+    assert "Confirmar" in page.text_content("#det-borrar")
+    assert page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).sesiones.length") == 2
+    page.click("#det-borrar")
+    page.wait_for_selector("#historial")
+    assert page.locator("#historial .ent-hist").count() == 1
+    assert page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).sesiones.length") == 1
+    # progreso recalculado solo desde la sesión que queda (55 x 10 -> 73,3)
+    page.click('[data-act="progreso"]')
+    page.wait_for_selector("#prog-lista")
+    assert "73,3" in page.text_content("#prog-lista")
+    # el detalle de la sesión que queda ya no marca récord (no tiene historial previo)
+    page.click('[data-act="volver"]')
+    page.click('#historial [data-act="ver-ses"]')
+    page.wait_for_selector("#det-cab")
+    assert page.locator("#det-ejercicios [data-pr]").count() == 0
+    assert page.errors == []
+
+
+def test_volver_con_estilo_de_tema(page, chromium_only):
+    sembrar(page)
+    ir(page)
+    page.click('[data-act="progreso"]')
+    page.wait_for_selector(".volver")
+    est = page.eval_on_selector(".volver", "e => { const c = getComputedStyle(e); return [c.textDecorationLine, c.color, e.getBoundingClientRect().height]; }")
+    assert "underline" not in est[0] and est[2] >= 44
+    assert est[1] != "rgb(0, 0, 238)"
+    assert page.locator(".volver svg[aria-label]").count() == 1
+
+
+def test_reemplazar_ejercicio_en_sesion_y_retomar(page, chromium_only):
+    extra = historial_jalon()
+    extra["sesiones"].append({"id": "s-c", "fecha": "2026-01-14", "series": [serie(40, 8, 1, ej="b-remo-con-barra")]})
+    sembrar(page, extra)
+    ir(page)
+    page.click('.ent-rutina [data-act="empezar"]')
+    page.wait_for_selector("#ses-ej")
+    page.click("#btn-reemplazar")
+    page.wait_for_selector("#rep-res")
+    primero = page.locator("#rep-res li").first.text_content()
+    assert "Espalda" in primero  # mismo grupo primero
+    page.fill("#rep-buscar", "remo con barra")
+    page.click('#rep-res [data-act="elegir-reemplazo"] >> nth=0')
+    page.wait_for_function("document.querySelector('#ses-ej').textContent === 'Remo con barra'")
+    assert page.input_value("#ses-kg") == "40" and page.input_value("#ses-reps") == "8"
+    assert "3 de 3" not in page.text_content(".ent-actual") and "8-12" in page.text_content(".ent-actual")
+    rutina = page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).rutinas[0].ejercicios[0].ejercicio_id")
+    assert rutina == JALON  # la rutina no cambia
+    hecha(page)
+    page.wait_for_selector("#series-hechas li")
+    page.reload()
+    page.wait_for_selector("#retomar")
+    page.click('#retomar [data-act="retomar"]')
+    page.wait_for_selector("#ses-ej")
+    assert page.text_content("#ses-ej") == "Remo con barra"
+    assert page.locator("#series-hechas li").count() == 1
+    # segundo reemplazo guardando el cambio en la rutina
+    page.click("#btn-reemplazar")
+    page.fill("#rep-buscar", "dominadas")
+    page.check("#rep-guardar")
+    page.click('#rep-res [data-act="elegir-reemplazo"] >> nth=0')
+    page.wait_for_function("document.querySelector('#ses-ej').textContent === 'Dominadas'")
+    assert page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).rutinas[0].ejercicios[0].ejercicio_id") == "b-dominadas"
+    assert page.locator("#series-hechas li").count() == 0  # la serie hecha queda con el remo
+    page.click("#terminar")
+    page.wait_for_selector("#resumen")
+    ids = page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).sesiones.slice(-1)[0].series.map(s => s.ejercicio_id)")
+    assert ids == ["b-remo-con-barra"]
+    assert page.errors == []

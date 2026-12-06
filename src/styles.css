@@ -369,3 +369,19 @@ button.entry-edit { min-height: 44px; padding: 0; border: 0; background: none; c
 .tira-peso, .tira-form { padding: 0 8px; }
 .nav a { min-width: 0; padding: 0 2px; font-size: 12px; line-height: 1.1; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---- Reloj de Entreno (cronómetro, cuenta regresiva, intervalos) ---- */
+.ent-reloj-box { display: flex; align-items: center; gap: 10px; }
+.ent-reloj.en-pausa { color: var(--amber); }
+.rj { display: flex; flex-direction: column; gap: 12px; }
+.rj-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rj-tab[aria-selected="true"] { border-color: var(--ember); background: var(--ember); color: var(--on-ember); font-weight: 700; }
+.rj-disp { font-family: var(--font-cond); font-size: 64px; font-weight: 700; line-height: 1; text-align: center; padding: 8px 0; font-variant-numeric: tabular-nums; }
+.rj-disp.listo { color: var(--ember); }
+.rj-fase { margin: 0; text-align: center; font-weight: 600; }
+.rj-op { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.rj-op input[type="checkbox"] { width: 24px; height: 24px; flex: none; }
+.rj-vueltas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rj-vuelta { display: flex; justify-content: space-between; gap: 8px; min-height: 44px; align-items: center; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.rj-vuelta.mejor { color: var(--steel); }
+.rj-vuelta.peor { color: var(--amber); }

@@ -11,7 +11,8 @@ const campoNum = (id, etiqueta, valor, modo = 'decimal') => `<div class="field">
 const cabecera = (titulo) => `<div class="sheet-head"><h2 id="sheet-nombre" tabindex="-1">${esc(titulo)}</h2>
   <button type="button" class="btn icon" id="cerrar" aria-label="Cerrar">×</button></div>`;
 
-export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, onGuardado, onCerrar }) {
+// `food` sin id sirve para precargar valores iniciales; `codigo` (opcional) se guarda con el alimento.
+export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codigo = null, onGuardado, onCerrar }) {
   const $ = (s) => sheet.querySelector(s);
   const editando = !!(food && food.id);
   let guardando = false;
@@ -119,7 +120,7 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, onGua
     $('#c-guardar').addEventListener('click', () => {
       leerPorciones();
       const { errores, valores } = validarFormAlimento({
-        nombre: valor('#c-nombre'), categoria: valor('#c-cat'), ...macros(), cocina, rend: valor('#c-rend'), porciones: porc, seccion: valor('#c-seccion'),
+        nombre: valor('#c-nombre'), categoria: valor('#c-cat'), codigo: (food && food.codigo) || codigo, ...macros(), cocina, rend: valor('#c-rend'), porciones: porc, seccion: valor('#c-seccion'),
       });
       if (!valores) { $('#c-err').textContent = Object.values(errores)[0]; return; }
       guardar(valores);

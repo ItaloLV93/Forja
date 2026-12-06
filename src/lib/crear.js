@@ -67,11 +67,12 @@ export function validarFormAlimento(f) {
     }
     porciones.push({ nombre: pn, g, estado: cocina && p.estado === 'crudo' ? 'crudo' : 'cocido' });
   });
+  const codigo = typeof f.codigo === 'string' && /^\d{1,14}$/.test(f.codigo) ? f.codigo : null;
   const seccion = SECCIONES.some(([id]) => id === f.seccion) ? f.seccion : 'almacen';
   if (Object.keys(errores).length) return { errores, valores: null };
   return {
     errores,
-    valores: { nombre, categoria, per100, rend, listo: !cocina, porciones, seccion_compra: seccion },
+    valores: { nombre, categoria, per100, rend, listo: !cocina, porciones, seccion_compra: seccion, ...(codigo ? { codigo } : {}) },
   };
 }
 

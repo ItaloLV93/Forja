@@ -253,3 +253,9 @@ details .field { margin-top: 8px; }
 .tira-form { display: flex; gap: 8px; }
 .tira-form input { flex: 1; min-width: 0; }
 [hidden] { display: none !important; }
+
+/* ---- Escáner de código de barras ---- */
+.esc-cam { border-radius: 18px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
+.esc-cam[hidden] { display: none; }
+.esc-cam video { display: block; width: 100%; max-height: 40dvh; object-fit: cover; }
+.esc-nombre { margin: 0 0 4px; font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }

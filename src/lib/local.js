@@ -26,8 +26,10 @@ const MAX_FILAS = 200000;
 const MAX_PROGRESO = 20000; // pesos y medidas: máximo de registros (uno por día)
 export const CAMPOS_MEDIDA = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'cuello'];
 const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite'];
-const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra', 'receta'];
+const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'codigo', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra', 'receta'];
 const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+// Código de barras opcional: texto de 1 a 14 dígitos.
+export const codigoValido = (c) => typeof c === 'string' && /^\d{1,14}$/.test(c);
 const numOk = (n) => typeof n === 'number' && Number.isFinite(n);
 
 // Copia por JSON descartando claves que podrían alterar prototipos.
@@ -38,6 +40,7 @@ function validarAlimento(f) {
   if (!nombre) throw new Error('Ingresa el nombre del alimento.');
   if (nombre.length > 80) throw new Error('El nombre puede tener hasta 80 caracteres.');
   if (f.receta != null && !recetaValida(f.receta)) throw new Error('La receta no es válida.');
+  if (f.codigo != null && !codigoValido(f.codigo)) throw new Error('El código de barras no es válido.');
   const p = f.per100;
   if (!esObjeto(p)) throw new Error('Faltan los valores por 100 g.');
   const per100 = {};
@@ -279,7 +282,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         if (diary.length > MAX_FILAS || foods.length > MAX_FILAS || favs.length > MAX_FILAS) throw grande();
         if (!numOk(seq)) throw malo();
         if (!diary.every((e) => esObjeto(e) && typeof e.id === 'string' && typeof e.fecha === 'string' && typeof e.created_at === 'string')) throw malo();
-        if (!foods.every((f) => esObjeto(f) && idPropio(f.id) && typeof f.nombre === 'string' && esObjeto(f.per100) && (f.receta == null || recetaValida(f.receta)))) throw malo();
+        if (!foods.every((f) => esObjeto(f) && idPropio(f.id) && typeof f.nombre === 'string' && esObjeto(f.per100) && (f.receta == null || recetaValida(f.receta)) && (f.codigo == null || codigoValido(f.codigo)))) throw malo();
         if (!favs.every((x) => typeof x === 'string') || !Object.values(water).every(numOk)) throw malo();
         const weights = seriePorFecha(pesosIn, validarPeso, malo);
         const measures = seriePorFecha(medidasIn, validarMedida, malo);

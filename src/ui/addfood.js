@@ -4,6 +4,7 @@ import { state } from './state.js';
 import { methodsFor, per100For, entryMacros, labelMetodo, esListo } from '../lib/cooking.js';
 import { searchFoods } from '../lib/search.js';
 import { abrirCrear } from './crear.js';
+import { abrirEscaner } from './escaner.js';
 import { todayCL, addDays } from '../lib/dates.js';
 import {
   COMIDAS, comidaPorHora, tituloDia, diaActivo, diaGuardado, parseGramos, usadosDe, metodoInicial, conAceite, etiquetaOrigen, MAX_GRAMOS,
@@ -64,7 +65,8 @@ export function mountComer(el, ctx) {
       <select id="comida-sel">${COMIDAS.map(([id, n]) => `<option value="${id}"${id === comida ? ' selected' : ''}>${n}</option>`).join('')}</select>
       <span class="muted">${esc(tituloDia(diaActivo(fechaElegida), hoy))}</span></div>
     ${api.local ? `<div class="comer-crear"><button type="button" class="btn" id="crear-alimento">Crear alimento</button>
-      <button type="button" class="btn" id="crear-receta">Crear receta</button></div>` : ''}
+      <button type="button" class="btn" id="crear-receta">Crear receta</button>
+      <button type="button" class="btn" id="escanear">Escanear código</button></div>` : ''}
     <input id="buscar" type="search" placeholder="Busca un alimento" aria-label="Buscar alimento" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
     <p class="muted" id="estado-busqueda" aria-live="polite">Cargando catálogo…</p>
     <ul class="resultados" id="resultados"></ul>
@@ -151,7 +153,9 @@ export function mountComer(el, ctx) {
     window.removeEventListener('hashchange', desbloquear);
   }
   // Al cerrar no se enfoca el buscador (abriría el teclado): vuelve al resultado que abrió la hoja.
+  let escaner = null;
   function cerrar() {
+    if (escaner) { escaner.detener(); escaner = null; }
     sheet.hidden = true; backdrop.hidden = true; sheet.innerHTML = ''; s = null;
     desbloquear();
     if (opener && opener.isConnected) opener.focus({ preventScroll: true });
@@ -166,13 +170,14 @@ export function mountComer(el, ctx) {
     favs = new Set(await api.foods.favoritos());
     buscar();
   }
-  function abrirFormulario(tipo, food, boton) {
+  function abrirFormulario(tipo, food, boton, codigo = null) {
+    if (escaner) { escaner.detener(); escaner = null; }
     s = null;
     opener = boton || null;
     sheet.hidden = false; backdrop.hidden = false;
     bloquear();
     abrirCrear(sheet, {
-      tipo, api, catalogo, food,
+      tipo, api, catalogo, food, codigo,
       onCerrar: cerrar,
       onGuardado: async (guardado) => {
         await recargarCatalogo();
@@ -183,7 +188,26 @@ export function mountComer(el, ctx) {
       },
     });
   }
+  function abrirEscanerHoja(boton) {
+    s = null;
+    opener = boton || null;
+    sheet.hidden = false; backdrop.hidden = false;
+    bloquear();
+    escaner = abrirEscaner(sheet, {
+      api, catalogo, onCerrar: cerrar,
+      onAbrir: (f) => { cerrar(); abrir(f); },
+      onCrear: (codigo) => abrirFormulario('alimento', { nombre: '', categoria: 'snack', listo: true, per100: {}, porciones: [] }, boton, codigo),
+      onGuardado: async (guardado) => {
+        await recargarCatalogo();
+        if (!alive()) return;
+        const f = catalogo.find((x) => x.id === guardado.id) || guardado;
+        cerrar();
+        abrir(f);
+      },
+    });
+  }
   if (modoLocal) {
+    $('#escanear').addEventListener('click', (ev) => abrirEscanerHoja(ev.currentTarget));
     $('#crear-alimento').addEventListener('click', (ev) => abrirFormulario('alimento', null, ev.currentTarget));
     $('#crear-receta').addEventListener('click', (ev) => abrirFormulario('receta', null, ev.currentTarget));
   }

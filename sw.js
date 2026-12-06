@@ -13,6 +13,7 @@ const SHELL = [
   './src/app.js',
   './src/config.js',
   './src/lib/api.js',
+  './src/lib/barcode.js',
   './src/lib/cooking.js',
   './src/lib/coach.js',
   './src/lib/fotos.js',
@@ -28,6 +29,7 @@ const SHELL = [
   './src/lib/yields.js',
   './src/ui/addfood.js',
   './src/ui/crear.js',
+  './src/ui/escaner.js',
   './src/ui/hoy.js',
   './src/ui/html.js',
   './src/ui/install.js',
@@ -101,6 +103,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname.endsWith('.supabase.co')) return; // solo red: nunca cachear API/auth
+  // El lector ZXing (escáner) y Open Food Facts siempre van por red, sin caché.
+  if (url.hostname === 'esm.sh' && url.pathname.includes('@zxing')) return;
   if (url.hostname === 'esm.sh') { event.respondWith(cacheFirst(req)); return; }
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') { event.respondWith(networkFirstNav(req)); return; }

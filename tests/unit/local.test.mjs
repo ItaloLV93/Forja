@@ -67,3 +67,127 @@ test('sin storage (modo privado) funciona en memoria', async () => {
   await api.profile.save({ nombre: 'X' });
   assert.equal((await api.profile.get()).nombre, 'X');
 });
+
+const mk = (storage = memStorage()) => createLocalApi({ storage, loadSeed: async () => seed, now: () => new Date('2026-12-05T12:00:00Z') });
+const comida = { nombre: 'Pan de campo', per100: { k: 250, p: 8, c: 50, g: 2 } };
+
+test('alimentos propios: crea con valores por defecto e ids únicos', async () => {
+  const api = mk();
+  const a = await api.foods.createCustom(comida);
+  const b = await api.foods.createCustom(comida);
+  const c = await api.foods.createCustom(comida);
+  assert.deepEqual([a.id, b.id, c.id], ['c-pan-de-campo', 'c-pan-de-campo-2', 'c-pan-de-campo-3']);
+  assert.equal(a.visibilidad, 'privado'); assert.equal(a.fuente, 'Propio'); assert.equal(a.verificado, false);
+  assert.equal(a.marca, null); assert.equal(a.barcode, null); assert.equal(a.rend, null); assert.equal(a.listo, false);
+  assert.deepEqual(a.variantes, []); assert.deepEqual(a.porciones, []); assert.equal(a.seccion_compra, 'almacen');
+});
+
+test('alimentos propios: validaciones en español', async () => {
+  const api = mk();
+  await assert.rejects(api.foods.createCustom({ ...comida, nombre: '  ' }), /nombre/);
+  await assert.rejects(api.foods.createCustom({ ...comida, nombre: 'x'.repeat(81) }), /80/);
+  await assert.rejects(api.foods.createCustom({ nombre: 'A' }), /100 g/);
+  await assert.rejects(api.foods.createCustom({ nombre: 'A', per100: { k: 901, p: 0, c: 0, g: 0 } }), /entre 0 y 900/);
+  await assert.rejects(api.foods.createCustom({ nombre: 'A', per100: { k: 1, p: -1, c: 0, g: 0 } }), /entre 0 y 900/);
+  await assert.rejects(api.foods.createCustom({ nombre: 'A', per100: { k: 1, p: 'x', c: 0, g: 0 } }), /número/);
+  assert.equal((await api.foods.catalog()).length, 3);
+});
+
+test('alimentos propios: catalog, byId, update, remove y diario intacto', async () => {
+  const api = mk();
+  const f = await api.foods.createCustom(comida);
+  assert.equal((await api.foods.catalog()).length, 4);
+  assert.equal((await api.foods.byId(f.id)).nombre, 'Pan de campo');
+  const u = await api.foods.updateCustom(f.id, { nombre: 'Pan integral', per100: { k: 240, p: 9, c: 45, g: 3 }, id: 'c-hack', fuente: 'USDA' });
+  assert.equal(u.nombre, 'Pan integral'); assert.equal(u.id, f.id); assert.equal(u.fuente, 'Propio');
+  await assert.rejects(api.foods.updateCustom(f.id, { nombre: '' }), /nombre/);
+  await assert.rejects(api.foods.updateCustom('arroz-blanco', { nombre: 'X' }), /propios/);
+  await assert.rejects(api.foods.removeCustom('arroz-blanco'), /propios/);
+  await api.diary.add({ fecha: '2026-12-05', food_id: f.id, nombre: 'Pan integral', macros: { k: 240 } });
+  await api.foods.toggleFavorito(f.id);
+  await api.foods.removeCustom(f.id);
+  assert.equal(await api.foods.byId(f.id), null);
+  assert.equal((await api.diary.list('2026-12-05')).length, 1);
+  assert.deepEqual(await api.foods.favoritos(), []);
+});
+
+test('favoritos: alterna y persiste', async () => {
+  const storage = memStorage();
+  const api = mk(storage);
+  assert.deepEqual(await api.foods.favoritos(), []);
+  assert.equal(await api.foods.toggleFavorito('atun-en-lata'), true);
+  assert.deepEqual(await mk(storage).foods.favoritos(), ['atun-en-lata']);
+  assert.equal(await api.foods.toggleFavorito('atun-en-lata'), false);
+  assert.deepEqual(await api.foods.favoritos(), []);
+});
+
+test('diary.update: solo claves permitidas y error si no existe', async () => {
+  const api = mk();
+  const e = await api.diary.add({ fecha: '2026-12-05', comida: 'cena', nombre: 'Arroz', gramos: 100, macros: { k: 1 } });
+  const u = await api.diary.update(e.id, { gramos: 150, comida: 'almuerzo', nombre: 'Hack', id: 'zz', user_id: 'otro' });
+  assert.equal(u.gramos, 150); assert.equal(u.comida, 'almuerzo'); assert.equal(u.nombre, 'Arroz'); assert.equal(u.id, e.id); assert.equal(u.user_id, 'local');
+  assert.equal((await api.diary.list('2026-12-05'))[0].gramos, 150);
+  await assert.rejects(api.diary.update('nope', { gramos: 1 }), /No encontramos/);
+});
+
+test('respaldo: exportar e importar ida y vuelta', async () => {
+  const a = mk();
+  await a.profile.save({ nombre: 'Demo' });
+  await a.diary.add({ fecha: '2026-12-05', nombre: 'Arroz' });
+  await a.water.set('2026-12-05', 4);
+  const f = await a.foods.createCustom(comida);
+  await a.foods.toggleFavorito(f.id);
+  const dump = await a.backup.exportJson();
+  assert.equal(dump.app, 'forja'); assert.equal(dump.v, 1); assert.equal(dump.at, '2026-12-05T12:00:00.000Z');
+  const b = mk();
+  const resumen = await b.backup.importJson(JSON.parse(JSON.stringify(dump)));
+  assert.deepEqual(resumen, { diario: 1, alimentos: 1 });
+  assert.deepEqual((await b.backup.exportJson()).data, dump.data);
+  assert.equal((await b.profile.get()).nombre, 'Demo');
+  assert.equal(await b.water.get('2026-12-05'), 4);
+  const d2 = await b.diary.add({ fecha: '2026-12-05' });
+  assert.ok(d2.id);
+});
+
+test('respaldo: importar reemplaza el almacén y descarta claves desconocidas', async () => {
+  const api = mk();
+  await api.diary.add({ fecha: '2026-12-01', nombre: 'Viejo' });
+  await api.backup.importJson({ app: 'forja', v: 1, data: { diary: [], extra: 1 } });
+  assert.equal((await api.diary.range('2000-01-01', '2100-01-01')).length, 0);
+  assert.equal(Object.hasOwn((await api.backup.exportJson()).data, 'extra'), false);
+});
+
+test('respaldo: rechaza archivos inválidos', async () => {
+  const api = mk();
+  await api.diary.add({ fecha: '2026-12-01', nombre: 'Queda' });
+  const malos = [null, 'x', [], {}, { app: 'otra', v: 1, data: {} }, { app: 'forja', v: 2, data: {} }, { app: 'forja', v: 1 },
+    { app: 'forja', v: 1, data: { diary: 'x' } }, { app: 'forja', v: 1, data: { diary: [1] } }, { app: 'forja', v: 1, data: { foods: [{ id: 'arroz', nombre: 'x', per100: {} }] } },
+    { app: 'forja', v: 1, data: { favs: [1] } }, { app: 'forja', v: 1, data: { water: { a: 'x' } } }, { app: 'forja', v: 1, data: { profile: 5 } }];
+  for (const m of malos) await assert.rejects(api.backup.importJson(m), /Este archivo no es un respaldo de Forja\./);
+  const grande = { app: 'forja', v: 1, data: { profile: { x: 'a'.repeat(9 * 1024 * 1024) } } };
+  await assert.rejects(api.backup.importJson(grande), /demasiado grande/);
+  assert.equal((await api.diary.range('2026-12-01', '2026-12-01')).length, 1);
+});
+
+test('respaldo: ignora __proto__ y no contamina prototipos', async () => {
+  const api = mk();
+  const obj = JSON.parse('{"app":"forja","v":1,"data":{"profile":{"nombre":"A","__proto__":{"polluted":1}},"__proto__":{"polluted":2}}}');
+  await api.backup.importJson(obj);
+  assert.equal({}.polluted, undefined);
+  const p = await api.profile.get();
+  assert.equal(p.nombre, 'A');
+  assert.equal(Object.hasOwn(p, '__proto__'), false);
+});
+
+test('compatibilidad: almacén viejo sin campos nuevos sigue funcionando', async () => {
+  const storage = memStorage();
+  storage.setItem('forja:local:v1', JSON.stringify({ profile: { nombre: 'Viejo', id: 'local' }, diary: [{ id: 'l1', fecha: '2026-12-01', created_at: '2026-12-01T10:00:00Z', nombre: 'X' }], water: { '2026-12-01': 2 }, seq: 1 }));
+  const api = mk(storage);
+  assert.equal((await api.foods.catalog()).length, 3);
+  assert.deepEqual(await api.foods.favoritos(), []);
+  const f = await api.foods.createCustom(comida);
+  assert.equal(f.id, 'c-pan-de-campo');
+  const dump = await api.backup.exportJson();
+  assert.equal(dump.data.diary.length, 1); assert.deepEqual(dump.data.favs, []);
+  assert.equal((await api.profile.get()).nombre, 'Viejo');
+});

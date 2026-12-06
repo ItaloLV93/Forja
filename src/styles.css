@@ -358,3 +358,13 @@ details .field { margin-top: 8px; }
 .supl-cfg-item .link { min-height: 44px; padding: 0 6px; }
 #supl-slot { margin-top: 16px; }
 #supl-form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+/* Accesibilidad: foco visible en todo control y objetivos de 44 px en la franja de días */
+:focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
+.nav a:focus-visible { outline-offset: -4px; border-radius: 12px; }
+#app:focus, #app:focus-visible, .sheet-head h2:focus-visible { outline: none; }
+.card.tira { padding: 10px 4px; }
+.tira-dias { grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 1px; }
+.tira-peso, .tira-form { padding: 0 8px; }
+.nav a { min-width: 0; padding: 0 2px; font-size: 12px; line-height: 1.1; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

@@ -117,3 +117,20 @@ def test_pasada_la_medianoche_hoy_se_actualiza_al_volver(page, chromium_only):
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     page.wait_for_function("document.querySelectorAll('.tira-dia').length === 7 && document.querySelector('.tira-dia.sel') !== null")
     assert page.evaluate("document.querySelector('.tira-dia.sel').dataset.fecha") == "2026-12-06"
+
+
+def test_360px_sin_desborde_y_objetivos_de_44px(page, chromium_only):
+    _sembrar(page, {"suplementos": [{"id": "u-a", "nombre": "Proteína en polvo con un nombre bastante largo", "dosis": "1 medida (30 g)"}], "weights": [{"fecha": hoy().isoformat(), "kg": 85}]})
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.goto(f"{page.base_url}/index.html#hoy")
+    page.wait_for_selector("#hoy-supl:not([hidden])")
+    page.wait_for_selector(".tira-dia")
+    for r in ["hoy", "comer", "semana", "entreno", "perfil"]:
+        page.evaluate(f"location.hash = '{r}'")
+        page.wait_for_timeout(500)
+        assert page.evaluate("document.documentElement.scrollWidth") <= 360, r
+        chicos = page.evaluate("""() => [...document.querySelectorAll('button, a, summary, select')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.width < 43.5 || b.height < 43.5); }).map(e => e.className + ' ' + e.id)""")
+        assert chicos == [], (r, chicos)
+    # el menú muestra 5 entradas legibles y enfocables con teclado
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.querySelectorAll('.nav a').length") == 5

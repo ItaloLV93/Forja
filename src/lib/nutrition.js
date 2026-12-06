@@ -33,9 +33,11 @@ export function targets({
   pesoMeta,
   protGkg = 2.0,
   ajustePct = 0,
+  mantenimiento = null, // kcal medidas por la persona (opcional): reemplazan la estimación por actividad
 }) {
   const b = bmr({ sexo, kg, cm, edad });
-  const tdee = b * factorActividad(dias);
+  const manual = Number(mantenimiento);
+  const tdee = Number.isFinite(manual) && manual >= 1000 && manual <= 6000 ? manual : b * factorActividad(dias);
   const kCrudo = Math.max(tdee * ajusteObjetivo(objetivo, ajustePct), PISO[sexo]);
   const k = redondear(kCrudo, 10);
   const p = Math.round(protGkg * pesoMeta);

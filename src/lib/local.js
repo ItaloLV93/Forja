@@ -20,9 +20,11 @@ export function withIds(rows) {
 
 const copy = (x) => (x == null ? x : structuredClone(x));
 
-const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs'];
+const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures'];
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_FILAS = 200000;
+const MAX_PROGRESO = 20000; // pesos y medidas: máximo de registros (uno por día)
+export const CAMPOS_MEDIDA = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'cuello'];
 const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite'];
 const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra', 'receta'];
 const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -48,6 +50,57 @@ function validarAlimento(f) {
   return { nombre, per100 };
 }
 
+export function fechaValida(f) {
+  if (typeof f !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(f)) return false;
+  const [y, m, d] = f.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return y >= 1900 && dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+// Peso: fecha aaaa-mm-dd, kg entre 30 y 400, nota opcional (hasta 200 caracteres).
+export function validarPeso(w) {
+  if (!esObjeto(w)) throw new Error('Peso no válido.');
+  if (!fechaValida(w.fecha)) throw new Error('La fecha no es válida.');
+  if (!numOk(w.kg) || w.kg < 30 || w.kg > 400) throw new Error('El peso debe estar entre 30 y 400 kg.');
+  const row = { fecha: w.fecha, kg: Math.round(w.kg * 100) / 100 };
+  if (w.nota != null && w.nota !== '') {
+    if (typeof w.nota !== 'string') throw new Error('La nota no es válida.');
+    const nota = w.nota.trim();
+    if (nota.length > 200) throw new Error('La nota puede tener hasta 200 caracteres.');
+    if (nota) row.nota = nota;
+  }
+  return row;
+}
+
+// Medidas: fecha y hasta seis medidas en cm (10 a 300), todas opcionales pero con al menos una.
+export function validarMedida(m) {
+  if (!esObjeto(m)) throw new Error('Medida no válida.');
+  if (!fechaValida(m.fecha)) throw new Error('La fecha no es válida.');
+  const row = { fecha: m.fecha };
+  for (const k of CAMPOS_MEDIDA) {
+    const v = m[k];
+    if (v === undefined || v === null || v === '') continue;
+    if (!numOk(v) || v < 10 || v > 300) throw new Error('Las medidas deben estar entre 10 y 300 cm.');
+    row[k] = Math.round(v * 10) / 10;
+  }
+  if (Object.keys(row).length < 2) throw new Error('Ingresa al menos una medida.');
+  return row;
+}
+
+const porFecha = (a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
+const enRango = (desde, hasta) => (r) => (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta);
+
+// Una fila por fecha: el último gana. Valida cada fila con `validar`.
+function seriePorFecha(filas, validar, vacio) {
+  if (!Array.isArray(filas)) throw vacio();
+  if (filas.length > MAX_PROGRESO) throw new Error('El respaldo es demasiado grande.');
+  const m = new Map();
+  for (const f of filas) {
+    try { const r = validar(f); m.set(r.fecha, r); } catch { throw vacio(); }
+  }
+  return [...m.values()].sort(porFecha);
+}
+
 function defaultStorage() {
   try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
 }
@@ -59,7 +112,7 @@ async function defaultLoadSeed() {
 }
 
 export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultLoadSeed, now = () => new Date() } = {}) {
-  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [] };
+  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [] };
   const read = () => {
     try {
       const raw = storage && storage.getItem(KEY);
@@ -177,6 +230,32 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
       get: async (fecha) => read().water[fecha] || 0,
       set: async (fecha, vasos) => { const d = read(); d.water = { ...d.water, [fecha]: vasos }; write(d); return vasos; },
     },
+    weights: {
+      list: async (desde, hasta) => copy((read().weights || []).filter(enRango(desde, hasta)).sort(porFecha)),
+      upsert: async (w) => {
+        const row = validarPeso(w);
+        const d = read();
+        const otros = (d.weights || []).filter((x) => x.fecha !== row.fecha);
+        if (otros.length >= MAX_PROGRESO) throw new Error('Hay demasiados pesos guardados.');
+        d.weights = [...otros, row].sort(porFecha);
+        write(d);
+        return copy(row);
+      },
+      remove: async (fecha) => { const d = read(); d.weights = (d.weights || []).filter((x) => x.fecha !== fecha); write(d); },
+    },
+    measures: {
+      list: async (desde, hasta) => copy((read().measures || []).filter(enRango(desde, hasta)).sort(porFecha)),
+      upsert: async (m) => {
+        const row = validarMedida(m);
+        const d = read();
+        const otros = (d.measures || []).filter((x) => x.fecha !== row.fecha);
+        if (otros.length >= MAX_PROGRESO) throw new Error('Hay demasiadas medidas guardadas.');
+        d.measures = [...otros, row].sort(porFecha);
+        write(d);
+        return copy(row);
+      },
+      remove: async (fecha) => { const d = read(); d.measures = (d.measures || []).filter((x) => x.fecha !== fecha); write(d); },
+    },
     backup: {
       exportJson: async () => {
         const d = read();
@@ -194,6 +273,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
           throw e.message === grande().message ? e : malo();
         }
         const { profile = null, diary = [], water = {}, seq = 0, foods = [], favs = [] } = data;
+        const { weights: pesosIn = [], measures: medidasIn = [] } = data;
         if (profile !== null && !esObjeto(profile)) throw malo();
         if (!Array.isArray(diary) || !Array.isArray(foods) || !Array.isArray(favs) || !esObjeto(water)) throw malo();
         if (diary.length > MAX_FILAS || foods.length > MAX_FILAS || favs.length > MAX_FILAS) throw grande();
@@ -201,8 +281,10 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         if (!diary.every((e) => esObjeto(e) && typeof e.id === 'string' && typeof e.fecha === 'string' && typeof e.created_at === 'string')) throw malo();
         if (!foods.every((f) => esObjeto(f) && idPropio(f.id) && typeof f.nombre === 'string' && esObjeto(f.per100) && (f.receta == null || recetaValida(f.receta)))) throw malo();
         if (!favs.every((x) => typeof x === 'string') || !Object.values(water).every(numOk)) throw malo();
-        write({ profile, diary, water, seq, foods, favs });
-        return { diario: diary.length, alimentos: foods.length };
+        const weights = seriePorFecha(pesosIn, validarPeso, malo);
+        const measures = seriePorFecha(medidasIn, validarMedida, malo);
+        write({ profile, diary, water, seq, foods, favs, weights, measures });
+        return { diario: diary.length, alimentos: foods.length, pesos: weights.length, medidas: measures.length };
       },
     },
   };

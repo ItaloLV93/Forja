@@ -141,7 +141,7 @@ test('respaldo: exportar e importar ida y vuelta', async () => {
   assert.equal(dump.app, 'forja'); assert.equal(dump.v, 1); assert.equal(dump.at, '2026-12-05T12:00:00.000Z');
   const b = mk();
   const resumen = await b.backup.importJson(JSON.parse(JSON.stringify(dump)));
-  assert.deepEqual(resumen, { diario: 1, alimentos: 1 });
+  assert.deepEqual(resumen, { diario: 1, alimentos: 1, pesos: 0, medidas: 0 });
   assert.deepEqual((await b.backup.exportJson()).data, dump.data);
   assert.equal((await b.profile.get()).nombre, 'Demo');
   assert.equal(await b.water.get('2026-12-05'), 4);

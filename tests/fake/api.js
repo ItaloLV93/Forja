@@ -108,6 +108,16 @@ export function createApi() {
       remove: async (id) => { needSession(); const i = diary.findIndex((e) => e.id === id); if (i >= 0) diary.splice(i, 1); },
       range: async (desde, hasta) => { needSession(); return copy(diary.filter((e) => e.fecha >= desde && e.fecha <= hasta)); },
     },
+    weights: {
+      list: (d, h) => interna.weights.list(d, h),
+      upsert: (w) => interna.weights.upsert(w),
+      remove: (f) => interna.weights.remove(f),
+    },
+    measures: {
+      list: (d, h) => interna.measures.list(d, h),
+      upsert: (m) => interna.measures.upsert(m),
+      remove: (f) => interna.measures.remove(f),
+    },
     backup: {
       exportJson: () => interna.backup.exportJson(),
       importJson: (obj) => interna.backup.importJson(obj),

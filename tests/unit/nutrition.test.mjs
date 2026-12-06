@@ -43,3 +43,14 @@ test('c nunca es negativo', () => {
   const t = targets({ sexo: 'm', kg: 50, cm: 155, edad: 30, dias: 2, objetivo: 'bajar', pesoMeta: 150, ajustePct: 40 });
   assert.ok(t.c >= 0);
 });
+
+test('targets usa el mantenimiento medido cuando es razonable', async () => {
+  const { targets } = await import('../../src/lib/nutrition.js');
+  const base = { sexo: 'h', kg: 90, cm: 175, edad: 38, dias: 4, objetivo: 'bajar', pesoMeta: 80, ajustePct: 20 };
+  const estimado = targets(base);
+  const medido = targets({ ...base, mantenimiento: 2500 });
+  assert.equal(medido.tdee, 2500);
+  assert.equal(medido.k, 2000);
+  assert.notEqual(medido.k, estimado.k);
+  for (const malo of [null, undefined, 0, 'x', 500, 9000, NaN]) assert.equal(targets({ ...base, mantenimiento: malo }).k, estimado.k);
+});

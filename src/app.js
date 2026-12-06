@@ -1,6 +1,7 @@
 // Router por hash + montaje + puerta de sesión.
 import { mountLogin } from './ui/login.js';
 import { mountOnboarding } from './ui/onboarding.js';
+import { mountRespaldo } from './ui/respaldo.js';
 import { mountHoy } from './ui/hoy.js';
 import { mountComer } from './ui/addfood.js';
 import { fakePermitido } from './lib/api.js';
@@ -14,6 +15,7 @@ const views = {
       api: ctx.api, profile: ctx.profile,
       onSaved: (p) => { ctx.setProfile(p); },
     });
+    if (ctx.api.local && ctx.profile) mountRespaldo(el, { api: ctx.api });
     el.insertAdjacentHTML('beforeend', linkInstalar());
   },
   instalar: (el) => mountInstalar(el),

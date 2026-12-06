@@ -2,6 +2,7 @@
 // Por defecto arranca con sesión y sin perfil (se muestra el onboarding).
 // ?fake=1&perfil=1 siembra además un perfil; ?fake=1&sesion=0 arranca sin sesión (pantalla de ingreso).
 import { ApiError } from '../../src/lib/api.js';
+import { createLocalApi } from '../../src/lib/local.js';
 export { ApiError };
 const copy = (x) => (x == null ? x : structuredClone(x));
 
@@ -45,6 +46,9 @@ export function createApi() {
   const diary = [];
   const water = new Map();
   let seq = 0;
+  // Instancia interna (almacenamiento en memoria, sin semilla) que aporta alimentos propios, favoritos y respaldo.
+  const kv = new Map();
+  const interna = createLocalApi({ storage: { getItem: (k) => (kv.has(k) ? kv.get(k) : null), setItem: (k, v) => kv.set(k, String(v)) }, loadSeed: async () => [] });
   const fallas = new Map(); // método -> error que lanza una vez, p. ej. 'water.set'
   let demora = 0; // ms de latencia simulada en water.set
   const fallar = (n) => {
@@ -78,8 +82,13 @@ export function createApi() {
       save: async (p) => { needSession(); profile = { ...profile, ...p, id: USER.id }; return copy(profile); },
     },
     foods: {
-      catalog: async () => copy(SEED),
-      byId: async (id) => copy(SEED.find((f) => f.id === id) || null),
+      catalog: async () => [...copy(SEED), ...(await interna.foods.catalog())],
+      byId: async (id) => copy(SEED.find((f) => f.id === id) || null) || interna.foods.byId(id),
+      createCustom: (f) => interna.foods.createCustom(f),
+      updateCustom: (id, patch) => interna.foods.updateCustom(id, patch),
+      removeCustom: (id) => interna.foods.removeCustom(id),
+      favoritos: () => interna.foods.favoritos(),
+      toggleFavorito: (id) => interna.foods.toggleFavorito(id),
     },
     diary: {
       list: async (fecha) => { needSession(); return copy(diary.filter((e) => e.fecha === fecha)); },
@@ -89,8 +98,19 @@ export function createApi() {
         diary.push(copy(row));
         return copy(row);
       },
+      update: async (id, patch) => {
+        needSession();
+        const row = diary.find((e) => e.id === id);
+        if (!row) throw new Error('No encontramos esa entrada del diario.');
+        for (const k of ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite']) if (patch && patch[k] !== undefined) row[k] = copy(patch[k]);
+        return copy(row);
+      },
       remove: async (id) => { needSession(); const i = diary.findIndex((e) => e.id === id); if (i >= 0) diary.splice(i, 1); },
       range: async (desde, hasta) => { needSession(); return copy(diary.filter((e) => e.fecha >= desde && e.fecha <= hasta)); },
+    },
+    backup: {
+      exportJson: () => interna.backup.exportJson(),
+      importJson: (obj) => interna.backup.importJson(obj),
     },
     water: {
       get: async (fecha) => { needSession(); return water.get(fecha) || 0; },

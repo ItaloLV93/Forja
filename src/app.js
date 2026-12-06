@@ -9,6 +9,7 @@ import { mountComer } from './ui/addfood.js';
 import { mountPlan } from './ui/plan.js';
 import { mountEntreno } from './ui/entreno.js';
 import { fakePermitido } from './lib/api.js';
+import { todayCL } from './lib/dates.js';
 import { offlineBanner, captureInstallPrompt, registerServiceWorker, mountInstalar, linkInstalar } from './ui/install.js';
 
 const views = {
@@ -32,12 +33,17 @@ let api = null;
 let profile; // undefined = sin cargar, null = sin perfil
 let seq = 0;
 let mounts = 0;
+let diaRender = null; // día (Santiago) en que se pintó la vista; si cambia con la app abierta, se vuelve a pintar
+let alSalir = []; // limpiezas de la vista montada (listeners, cámara, pantalla activa, URLs)
 
 // ctx.alive() es falso cuando otra vista ya reemplazó a esta (para cargas asíncronas).
 export function mount(viewFn, ctx) {
   const el = document.getElementById('app');
   const id = ++mounts;
-  const out = viewFn(el, { ...(ctx || { api }), alive: () => id === mounts });
+  const previas = alSalir;
+  alSalir = [];
+  for (const f of previas) { try { f(); } catch (e) { console.error(e); } }
+  const out = viewFn(el, { ...(ctx || { api }), alive: () => id === mounts, onLeave: (fn) => { if (id === mounts) alSalir.push(fn); else try { fn(); } catch (e) { console.error(e); } } });
   if (typeof out === 'string') el.innerHTML = out;
   return el;
 }
@@ -66,6 +72,7 @@ function markNav(route) {
 // Decide la ruta según sesión y perfil; sin sesión -> login, sin perfil -> onboarding.
 async function render() {
   const mine = ++seq;
+  diaRender = todayCL();
   const name = location.hash.replace(/^#/, '');
   let session = null;
   try {
@@ -81,7 +88,7 @@ async function render() {
   let route;
   if (!session) route = 'login';
   else if (!profile) route = 'onboarding';
-  else route = views[name] ? name : DEFAULT;
+  else route = Object.hasOwn(views, name) ? name : DEFAULT;
   if (name !== route) history.replaceState(null, '', '#' + route);
   const ctx = { api, session, profile, setProfile: (p) => { profile = p; } };
   if (route === 'login') { showNav(false); mount((el) => mountLogin(el, api), ctx); return; }
@@ -123,6 +130,11 @@ async function start() {
   // Semana (progreso y coach) y Entreno solo existen en el modo personal.
   if (!api.local) document.querySelectorAll('.nav [data-route="semana"], .nav [data-route="entreno"]').forEach((a) => a.remove());
   window.addEventListener('hashchange', render);
+  // Si la app queda abierta pasada la medianoche, "Hoy" y las vistas con fechas se actualizan al volver.
+  // Entreno se omite para no cortar una sesión guiada en curso (la sesión ya queda guardada).
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && diaRender && todayCL() !== diaRender && location.hash !== '#entreno') render();
+  });
   let uid = null;
   api.auth.session().then((s) => { uid = s ? s.user.id : null; }).catch(() => {});
   api.auth.onChange((session) => {

@@ -154,7 +154,7 @@ export function mountHoy(el, ctx) {
   const pintarAgua = () => { q('#agua').innerHTML = aguaHtml(vasos, ctx.profile); };
   const fallo = (msg) => { const p = q('.hoy-err'); if (p) p.textContent = msg; };
   const limpiarFallo = () => fallo('');
-  const msgError = (e) => (e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : 'Algo falló, intenta de nuevo.');
+  const msgError = (e) => (e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : e && e.code === 'quota' ? e.message : 'Algo falló, intenta de nuevo.');
 
   // Agua: una sola escritura a la vez, siempre con el último valor deseado.
   // Si una falla, se descarta lo pendiente y se relee el valor del servidor.

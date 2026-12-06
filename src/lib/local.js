@@ -37,6 +37,7 @@ export const MAX_RUTINAS = 200;
 export const MAX_SESIONES = 20000;
 export const MAX_EJ_RUTINA = 40;
 export const MAX_SERIES_SESION = 300;
+const COMIDAS_DIARIO = ['desayuno', 'almuerzo', 'cena', 'snack'];
 const PROHIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);
 export const CAMPOS_MEDIDA = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'cuello'];
 const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite'];
@@ -48,6 +49,19 @@ const numOk = (n) => typeof n === 'number' && Number.isFinite(n);
 
 // Copia por JSON descartando claves que podrían alterar prototipos.
 const limpio = (x) => JSON.parse(JSON.stringify(x), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
+
+// Entrada de diario importada: deja tipos seguros para dibujarla (texto corto, números finitos, macros en objeto).
+function saneaEntrada(e) {
+  if ('nombre' in e) e.nombre = String(e.nombre == null ? '' : e.nombre).slice(0, 200);
+  if ('gramos' in e && !numOk(e.gramos)) e.gramos = 0;
+  if ('comida' in e && !COMIDAS_DIARIO.includes(e.comida)) e.comida = 'snack';
+  for (const k of ['metodo', 'pesado_como', 'origen', 'aceite']) if (k in e && e[k] != null && typeof e[k] !== 'string') delete e[k];
+  if ('macros' in e) {
+    const m = esObjeto(e.macros) ? e.macros : {};
+    e.macros = {};
+    for (const k of ['k', 'p', 'c', 'g']) e.macros[k] = numOk(m[k]) ? m[k] : 0;
+  }
+}
 
 function validarAlimento(f) {
   const nombre = String(f.nombre == null ? '' : f.nombre).trim();
@@ -290,6 +304,7 @@ function seriePorFecha(filas, validar, vacio) {
   return [...m.values()].sort(porFecha);
 }
 
+export const MSG_CUOTA = 'No hay espacio para guardar en este dispositivo. Exporta un respaldo (Perfil > Respaldo) y libera espacio.';
 export const esCuota = (e) => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
 
 function defaultStorage() {
@@ -313,7 +328,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
   const write = (d) => {
     try { if (storage) storage.setItem(KEY, JSON.stringify(d)); } catch (e) {
       // Cuota llena: no se guarda y se avisa. Otros fallos (modo privado): queda en memoria.
-      if (esCuota(e)) throw new Error('No hay espacio para guardar en este dispositivo. Exporta un respaldo (Perfil > Respaldo) y libera espacio.');
+      if (esCuota(e)) throw Object.assign(new Error(MSG_CUOTA), { code: 'quota' });
     }
     Object.assign(mem, d);
   };
@@ -683,7 +698,8 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         if (!Array.isArray(diary) || !Array.isArray(foods) || !Array.isArray(favs) || !esObjeto(water)) throw malo();
         if (diary.length > MAX_FILAS || foods.length > MAX_FILAS || favs.length > MAX_FILAS) throw grande();
         if (!numOk(seq)) throw malo();
-        if (!diary.every((e) => esObjeto(e) && typeof e.id === 'string' && typeof e.fecha === 'string' && typeof e.created_at === 'string')) throw malo();
+        if (!diary.every((e) => esObjeto(e) && typeof e.id === 'string' && typeof e.created_at === 'string' && fechaValida(e.fecha))) throw malo();
+        for (const e of diary) saneaEntrada(e);
         if (!foods.every((f) => esObjeto(f) && idPropio(f.id) && typeof f.nombre === 'string' && esObjeto(f.per100) && (f.receta == null || recetaValida(f.receta)) && (f.codigo == null || codigoValido(f.codigo)))) throw malo();
         if (!favs.every((x) => typeof x === 'string') || !Object.values(water).every(numOk)) throw malo();
         const weights = seriePorFecha(pesosIn, validarPeso, malo);

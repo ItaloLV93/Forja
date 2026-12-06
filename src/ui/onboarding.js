@@ -133,7 +133,7 @@ export function mountOnboarding(el, { api, profile, onSaved }) {
       if (profile) { const ok = $('#e-form'); ok.classList.add('ok'); ok.textContent = 'Guardado ✓'; }
     } catch (e) {
       btn.disabled = false;
-      $('#e-form').textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : 'Algo falló, intenta de nuevo.';
+      $('#e-form').textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : e && e.code === 'quota' ? e.message : 'Algo falló, intenta de nuevo.';
     }
   });
   const salir = $('#salir');

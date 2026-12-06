@@ -159,6 +159,7 @@ export function mountComer(el, ctx) {
   }
   // Al cerrar no se enfoca el buscador (abriría el teclado): vuelve al resultado que abrió la hoja.
   let escaner = null;
+  if (ctx.onLeave) ctx.onLeave(() => { if (escaner) { escaner.detener(); escaner = null; } desbloquear(); });
   function cerrar() {
     if (escaner) { escaner.detener(); escaner = null; }
     sheet.hidden = true; backdrop.hidden = true; sheet.innerHTML = ''; s = null;
@@ -360,7 +361,7 @@ export function mountComer(el, ctx) {
       guardando = false;
       if (!alive()) return;
       btn.disabled = false;
-      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : modoPlan && e && e.message ? e.message : 'Algo falló, intenta de nuevo.';
+      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : (modoPlan || (e && e.code === 'quota')) && e && e.message ? e.message : 'Algo falló, intenta de nuevo.';
       return;
     }
     const prof = ctx.profile;

@@ -191,6 +191,8 @@ export function fotosHtml(lista, urls = new Map()) {
 export function mountProgreso(el, ctx) {
   const { api } = ctx;
   const alive = ctx.alive || (() => true);
+  const ac = new AbortController(); // #app es persistente: los listeners se quitan al salir de la vista
+  const on = (tipo, fn) => el.addEventListener(tipo, fn, { signal: ac.signal });
   if (!api.local || !api.weights) {
     el.innerHTML = '<section class="msg"><h1>Semana</h1><p>Esta sección está disponible en el modo personal de Forja.</p></section>';
     return;
@@ -227,6 +229,7 @@ export function mountProgreso(el, ctx) {
     $('#peso-resumen').innerHTML = pesoResumenHtml(st.pesos, hoy);
     $('#peso-lista-box').innerHTML = pesoListaHtml(st.pesos);
   }
+  if (ctx.onLeave) ctx.onLeave(() => { ac.abort(); for (const u of st.urls.values()) URL.revokeObjectURL(u); st.urls = new Map(); });
   const pintarMedidas = () => { $('#med-resumen').innerHTML = medidasResumenHtml(st.medidas, st.perfil); };
   function pintarFotos() {
     for (const u of st.urls.values()) URL.revokeObjectURL(u);
@@ -304,10 +307,10 @@ export function mountProgreso(el, ctx) {
       decir('#foto-msg', 'Foto guardada.', true);
     } catch (e) { if (alive()) decir('#foto-msg', msgErr(e)); } finally { input.value = ''; }
   }
-  el.addEventListener('change', (ev) => { if (ev.target.id === 'foto-cam' || ev.target.id === 'foto-gal') agregarFoto(ev.target); });
+  on('change', (ev) => { if (ev.target.id === 'foto-cam' || ev.target.id === 'foto-gal') agregarFoto(ev.target); });
 
   // Acciones por delegación: borrar y mantenimiento
-  el.addEventListener('click', async (ev) => {
+  on('click', async (ev) => {
     const t = ev.target.closest('button');
     if (!t || !el.contains(t)) return;
     decir('#sem-err', '');

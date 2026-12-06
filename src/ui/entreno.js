@@ -70,6 +70,7 @@ export function graficoE1rmSvg(pts) {
 export function mountEntreno(el, ctx) {
   const { api } = ctx;
   const alive = ctx.alive || (() => true);
+  const ac = new AbortController(); // los listeners de #app (persistente) se quitan al salir de la vista
   if (!api.local || !api.training) {
     el.innerHTML = '<section class="msg"><h1>Entreno</h1><p>Esta sección está disponible en el modo personal de Forja.</p></section>';
     return;
@@ -133,7 +134,9 @@ export function mountEntreno(el, ctx) {
   async function pedirWake() {
     try {
       if (st.wake || typeof navigator === 'undefined' || !navigator.wakeLock || !navigator.wakeLock.request) return;
-      st.wake = await navigator.wakeLock.request('screen');
+      const w = await navigator.wakeLock.request('screen');
+      if (!alive()) { try { w.release(); } catch { /* ya liberado */ } return; }
+      st.wake = w;
     } catch { st.wake = null; }
   }
   function soltarWake() { try { if (st.wake) st.wake.release(); } catch { /* ya liberado */ } st.wake = null; }
@@ -143,7 +146,8 @@ export function mountEntreno(el, ctx) {
     if (st.timer) { clearInterval(st.timer); st.timer = null; }
     soltarWake();
   }
-  function limpiar() { detener(); document.removeEventListener('visibilitychange', alVolver); }
+  function limpiar() { detener(); ac.abort(); document.removeEventListener('visibilitychange', alVolver); }
+  if (ctx.onLeave) ctx.onLeave(limpiar);
   function iniciarTimer() {
     if (st.timer) clearInterval(st.timer);
     st.timer = setInterval(tick, 250);
@@ -198,7 +202,7 @@ export function mountEntreno(el, ctx) {
     const notas = $('#ses-notas') ? $('#ses-notas').value.trim() : '';
     const dur = Math.max(0, Math.round((Date.now() - s.inicio) / 1000));
     const datos = {
-      fecha: hoy, rutina_id: s.rutina_id, duracionSeg: dur, ...(notas ? { notas } : {}),
+      fecha: Number.isFinite(s.inicio) ? todayCL(new Date(s.inicio)) : todayCL(), rutina_id: s.rutina_id, duracionSeg: dur, ...(notas ? { notas } : {}),
       series: s.series.map(({ ix, ...r }) => r),
     };
     try {
@@ -395,7 +399,8 @@ export function mountEntreno(el, ctx) {
     if (t.id === 'r-nombre') st.editor.nombre = t.value;
     else if (t.dataset && t.dataset.f) { const x = st.editor.ejercicios[Number(t.dataset.i)]; if (x) x[t.dataset.f] = t.value.trim() === '' ? NaN : Number(t.value.replace(',', '.')); }
   };
-  el.addEventListener('input', (ev) => {
+  const on = (tipo, fn) => el.addEventListener(tipo, fn, { signal: ac.signal });
+  on('input', (ev) => {
     const t = ev.target;
     if (st.vista === 'editor') {
       sincronizarEditor(t);
@@ -410,14 +415,14 @@ export function mountEntreno(el, ctx) {
       else if (t.id === 'ses-notas') st.notas = t.value;
     }
   });
-  el.addEventListener('change', (ev) => {
+  on('change', (ev) => {
     const t = ev.target;
     if (st.vista === 'editor') {
       sincronizarEditor(t);
       if (t.id === 'lib-grupo') { st.grupo = t.value; pintar(); }
     } else if (st.vista === 'sesion' && t.id === 'ses-rpe') leerCampos();
   });
-  el.addEventListener('click', async (ev) => {
+  on('click', async (ev) => {
     const b = ev.target.closest('[data-act]');
     if (!b || !el.contains(b)) return;
     const a = b.dataset.act; const id = b.dataset.id; const i = Number(b.dataset.i);

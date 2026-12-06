@@ -193,4 +193,63 @@ details .field { margin-top: 8px; }
 .sheet-acciones { display: flex; gap: 8px; }
 .sheet-acciones .btn { flex: 1; }
 .btn.peligro { border-color: var(--danger); color: var(--danger); }
+
+
+/* ---- Semana (progreso y coach, modo personal) ---- */
+.semana { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.semana h1 { margin: 0; }
+.semana .card h2 { font-size: 22px; letter-spacing: .04em; }
+.semana .card p { margin: 0 0 8px; }
+.card.alerta { border-color: var(--line-2); display: block; color: var(--text); text-decoration: none; }
+.card.alerta.atencion { border-color: var(--amber); }
+.card.alerta p { color: var(--muted); }
+.link-txt { color: var(--steel); text-decoration: underline; font-weight: 600; }
+.prom-num { font-size: 18px; }
+.prom-num b { font-family: var(--font-cond); font-size: 34px; }
+.ok-txt { color: var(--amber); }
+.barras { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.barra { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.barra-k { font-size: 12px; color: var(--muted); }
+.barra-pista { position: relative; width: 100%; max-width: 36px; height: 110px; background: var(--line); border-radius: 8px; overflow: hidden; }
+.barra-pista i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); background: var(--ember); border-radius: 8px 8px 0 0; }
+.barra.e-bajo .barra-pista i { background: var(--steel); }
+.barra.e-sobre .barra-pista i { background: var(--amber); }
+.barra.e-sin .barra-pista i { background: var(--line-2); }
+.barra-meta { position: absolute; left: 0; right: 0; bottom: var(--m); height: 2px; background: var(--text); opacity: .7; }
+.barra-d { font-size: 12px; font-weight: 600; }
+.barra.hoy .barra-d { color: var(--ember); }
+.grafico { width: 100%; height: auto; display: block; margin-bottom: 8px; }
+.g-eje { stroke: var(--line-2); stroke-width: 1; }
+.g-txt { fill: var(--muted); font-size: 11px; }
+.g-pt { fill: var(--steel); opacity: .8; }
+.g-tend { stroke: var(--ember); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.fila-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.fila-form .campo-ancho, .fila-form .btn { grid-column: 1 / -1; }
+.lista-fina { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.lista-fina li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+#sem-medidas form, #sem-medidas .field { margin-top: 8px; }
+#sem-medidas .btn, #sem-mant .btn { width: 100%; margin-top: 8px; }
+.fotos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.foto { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.foto img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface-2); }
+.foto-f { font-size: 12px; color: var(--muted); text-align: center; }
+.foto .del { position: absolute; top: 2px; right: 2px; background: rgba(15, 14, 13, .75); color: var(--text); font-size: 20px; }
+.foto .del.armado { width: auto; padding: 0 10px; font-size: 14px; color: var(--danger); border: 1px solid var(--danger); }
+#sem-fotos .sheet-acciones .btn { display: flex; align-items: center; justify-content: center; text-align: center; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- Franja de 7 días en Hoy ---- */
+.card.tira { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
+.tira-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.tira-dia { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid transparent; border-radius: 14px; background: none; color: var(--muted); cursor: pointer; padding: 0; }
+.tira-dia.sel { border-color: var(--ember); color: var(--text); }
+.tira-d { font-size: 12px; font-weight: 600; }
+.tira-pip { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-2); }
+.tira-dia.e-meta .tira-pip { background: var(--ember); border-color: var(--ember); }
+.tira-dia.e-bajo .tira-pip { background: var(--steel); border-color: var(--steel); }
+.tira-dia.e-sobre .tira-pip { background: var(--amber); border-color: var(--amber); }
+.tira-peso { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tira-peso .btn { flex: 1; }
+.tira-form { display: flex; gap: 8px; }
+.tira-form input { flex: 1; min-width: 0; }
 [hidden] { display: none !important; }

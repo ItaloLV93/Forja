@@ -2,6 +2,7 @@
 import { esc } from './html.js';
 import { targets } from '../lib/nutrition.js';
 import { validarPerfil } from '../lib/validate.js';
+import { todayCL } from '../lib/dates.js';
 
 const CAMPOS = ['nombre', 'edad', 'estatura', 'peso', 'pesoMeta', 'dias', 'ajustePct', 'protGkg', 'aguaL'];
 const METAS = ['k', 'p', 'c', 'g'];
@@ -72,7 +73,7 @@ export function mountOnboarding(el, { api, profile, onSaved }) {
     return f;
   };
   const dirty = new Set();
-  const calc = (v) => targets({ sexo: v.sexo, kg: v.peso, cm: v.estatura, edad: v.edad, dias: v.dias, objetivo: v.objetivo, pesoMeta: v.pesoMeta, protGkg: v.protGkg, ajustePct: v.ajustePct });
+  const calc = (v) => targets({ sexo: v.sexo, kg: v.peso, cm: v.estatura, edad: v.edad, dias: v.dias, objetivo: v.objetivo, pesoMeta: v.pesoMeta, protGkg: v.protGkg, ajustePct: v.ajustePct, mantenimiento: profile && profile.mantenimientoManual ? profile.mantenimientoManual.kcal : null });
 
   // Perfil guardado: conserva como "editadas" solo las metas que difieren del cálculo.
   if (profile && profile.metas) {
@@ -125,7 +126,7 @@ export function mountOnboarding(el, { api, profile, onSaved }) {
       const saved = await api.profile.save({
         nombre: v.nombre, sexo: v.sexo, edad: v.edad, estatura_cm: v.estatura, peso_ini: v.peso, peso_meta: v.pesoMeta,
         dias: v.dias, objetivo: v.objetivo, ajuste_pct: v.ajustePct, prot_gkg: v.protGkg, agua_l: v.aguaL,
-        metas, pesado_pref: (profile && profile.pesado_pref) || {},
+        metas, metas_fecha: todayCL(), pesado_pref: (profile && profile.pesado_pref) || {},
       });
       onSaved(saved);
       btn.disabled = false;

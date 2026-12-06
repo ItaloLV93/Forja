@@ -1,7 +1,9 @@
 // Vista "Hoy": navegación de días, anillo de calorías, macros, comidas y agua.
 import { esc } from './html.js';
 import { state } from './state.js';
-import { todayCL, addDays } from '../lib/dates.js';
+import { todayCL, addDays, diaCorto } from '../lib/dates.js';
+import { cargarDatos, referenciaMantenimiento, parseNum, fmtN } from './progreso.js';
+import { promedioSemana, alertas as calcAlertas, limpiarPesos } from '../lib/coach.js';
 import { COMIDAS, tituloDia, diaActivo, diaGuardado, sumarMacros, escalaDisco, chipMetodo, metaVasos, ML_VASO } from '../lib/diario.js';
 
 const MACROS = [
@@ -38,6 +40,29 @@ function entradaHtml(e) {
     <div class="entry-num"><b>${r0(m.k)}</b> kcal<br><span class="muted">P ${r0(m.p)} g</span></div>
     <button class="del" type="button" data-id="${esc(e.id)}" aria-label="Eliminar ${esc(e.nombre)}">×</button>
   </li>`;
+}
+
+// Franja de 7 días (solo modo personal): estado de cada día y registro rápido del peso de hoy.
+export function tiraHtml(prom, { seleccionado, pesoHoy } = {}) {
+  const nombres = { sin: 'sin registro', bajo: 'bajo la meta', meta: 'en la meta', sobre: 'sobre la meta' };
+  const dias = prom.dias.map((d) => {
+    const etiqueta = `${tituloDia(d.fecha, prom.dias[6].fecha)}: ${d.registrado ? `${d.kcal} kcal, ${nombres[d.estado]}` : 'sin registro'}`;
+    return `<button type="button" class="tira-dia e-${d.registrado ? d.estado : 'sin'}${d.fecha === seleccionado ? ' sel' : ''}" data-fecha="${esc(d.fecha)}" aria-label="${esc(etiqueta)}"${d.fecha === seleccionado ? ' aria-current="date"' : ''}>
+      <span class="tira-d">${esc(diaCorto(d.fecha))}</span><span class="tira-pip" aria-hidden="true"></span></button>`;
+  }).join('');
+  const peso = pesoHoy != null
+    ? `<span id="hoy-peso-txt">Peso de hoy: <b>${esc(fmtN(pesoHoy))} kg</b></span><button class="link" type="button" id="hoy-peso-abrir">Cambiar</button>`
+    : '<button class="btn" type="button" id="hoy-peso-abrir">Registrar peso de hoy</button>';
+  return `<div class="tira-dias" role="group" aria-label="Últimos 7 días">${dias}</div>
+    <div class="tira-peso">${peso}</div>
+    <form id="hoy-peso-form" class="tira-form" hidden novalidate><label class="sr" for="hoy-peso-kg">Peso de hoy (kg)</label>
+      <input id="hoy-peso-kg" inputmode="decimal" autocomplete="off" placeholder="Peso en kg"><button class="btn primary" type="submit" id="hoy-peso-guardar">Guardar</button></form>
+    <p class="err" id="hoy-peso-msg" role="alert"></p>`;
+}
+
+export function alertaHoyHtml(lista) {
+  const a = (lista || []).find((x) => x.nivel === 'atencion');
+  return a ? `<a class="card alerta atencion" href="#semana" data-id="${esc(a.id)}"><h2>${esc(a.titulo)}</h2><p>${esc(a.texto)}</p><span class="link-txt">Ver Semana</span></a>` : '';
 }
 
 const metasDe = (profile) => (profile && profile.metas) || { k: 0, p: 0, c: 0, g: 0 };
@@ -103,6 +128,7 @@ export function mountHoy(el, ctx) {
       <h1 id="dia-titulo">${esc(tituloDia(dia, hoy))}</h1>
       <button class="btn icon" type="button" id="dia-next" aria-label="Día siguiente"${dia >= hoy ? ' disabled' : ''}>›</button>
     </header>
+    ${api.local && api.weights ? '<section class="card tira" id="hoy-tira" hidden></section><div id="hoy-alerta"></div>' : ''}
     <div id="hoy-body"><p class="muted">Cargando…</p></div>
   </section>`;
   const body = el.querySelector('#hoy-body');
@@ -180,6 +206,38 @@ export function mountHoy(el, ctx) {
       syncAgua();
     }
   });
+
+  if (api.local && api.weights) cargarTira();
+  async function cargarTira() {
+    const tira = el.querySelector('#hoy-tira');
+    let d;
+    try { d = await cargarDatos(api, hoy); } catch { return; } // sin la franja la vista sigue funcionando
+    if (!alive() || !tira.isConnected) return;
+    const perfil = d.perfil || ctx.profile;
+    const metas = metasDe(perfil);
+    const ref = referenciaMantenimiento({ perfil, pesos: d.pesos, diario: d.diario, hoy });
+    const prom = promedioSemana(d.diario, metas, hoy, { mantenimiento: ref.kcal });
+    const pesoHoy = (limpiarPesos(d.pesos).find((p) => p.fecha === hoy) || {}).kg;
+    const pintarTira = (p) => { tira.innerHTML = tiraHtml(prom, { seleccionado: dia, pesoHoy: p }); tira.hidden = false; };
+    pintarTira(pesoHoy);
+    el.querySelector('#hoy-alerta').innerHTML = alertaHoyHtml(calcAlertas({ perfil, pesos: d.pesos, diario: d.diario, metas, hoy }));
+    tira.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      if (b.classList.contains('tira-dia')) { state.dia = diaGuardado(b.dataset.fecha); mountHoy(el, ctx); return; }
+      if (b.id === 'hoy-peso-abrir') { const f = tira.querySelector('#hoy-peso-form'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); }
+    });
+    tira.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const msg = tira.querySelector('#hoy-peso-msg');
+      const kg = parseNum(tira.querySelector('#hoy-peso-kg').value);
+      if (!Number.isFinite(kg) || kg < 30 || kg > 400) { msg.textContent = 'Ingresa tu peso en kg, entre 30 y 400.'; return; }
+      try {
+        await api.weights.upsert({ fecha: hoy, kg });
+        if (alive()) pintarTira(kg);
+      } catch (e) { msg.textContent = e && e.message ? e.message : 'No se pudo guardar el peso.'; }
+    });
+  }
 
   Promise.all([api.diary.list(dia), api.water.get(dia)]).then(([es, w]) => {
     if (!alive()) return;

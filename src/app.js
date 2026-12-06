@@ -3,6 +3,7 @@ import { mountLogin } from './ui/login.js';
 import { mountOnboarding } from './ui/onboarding.js';
 import { mountRespaldo } from './ui/respaldo.js';
 import { mountHoy } from './ui/hoy.js';
+import { mountProgreso } from './ui/progreso.js';
 import { mountComer } from './ui/addfood.js';
 import { fakePermitido } from './lib/api.js';
 import { offlineBanner, captureInstallPrompt, registerServiceWorker, mountInstalar, linkInstalar } from './ui/install.js';
@@ -10,6 +11,7 @@ import { offlineBanner, captureInstallPrompt, registerServiceWorker, mountInstal
 const views = {
   hoy: (el, ctx) => mountHoy(el, ctx),
   comer: (el, ctx) => mountComer(el, ctx),
+  semana: (el, ctx) => mountProgreso(el, ctx),
   perfil: (el, ctx) => {
     mountOnboarding(el, {
       api: ctx.api, profile: ctx.profile,
@@ -110,6 +112,8 @@ async function start() {
     mount(() => '<div class="msg"><h1>Configuración pendiente</h1><p>La conexión con el servidor aún no está configurada.</p></div>');
     return;
   }
+  // Semana (progreso y coach) solo existe en el modo personal.
+  if (!api.local) document.querySelectorAll('.nav [data-route="semana"]').forEach((a) => a.remove());
   window.addEventListener('hashchange', render);
   let uid = null;
   api.auth.session().then((s) => { uid = s ? s.user.id : null; }).catch(() => {});

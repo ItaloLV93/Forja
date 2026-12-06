@@ -6,7 +6,7 @@ export const nombreArchivo = (d = new Date()) => {
 
 export function respaldoView() {
   return `<section class="card respaldo" id="respaldo"><h2>Respaldo</h2>
-    <p class="muted">Tus datos viven solo en este dispositivo. Guarda un respaldo de vez en cuando.</p>
+    <p class="muted">Tus datos viven solo en este dispositivo. Guarda un respaldo de vez en cuando. Las fotos de progreso no van en el respaldo.</p>
     <button class="btn" id="resp-exportar" type="button">Exportar mis datos</button>
     <label class="btn" for="resp-archivo" id="resp-importar">Importar respaldo</label>
     <input id="resp-archivo" type="file" accept=".json,application/json" hidden>
@@ -71,7 +71,7 @@ export function mountRespaldo(el, { api, hoy = () => new Date() }) {
       const d = obj.data;
       const n = (x) => (Array.isArray(x) ? x.length : 0);
       pendiente = obj;
-      $('#resp-resumen-txt').textContent = `Respaldo del ${String(obj.at || '').slice(0, 10) || 'archivo'}: ${n(d.diary)} registros de diario y ${n(d.foods)} alimentos propios. Al reemplazar se pierden los datos actuales de este dispositivo.`;
+      $('#resp-resumen-txt').textContent = `Respaldo del ${String(obj.at || '').slice(0, 10) || 'archivo'}: ${n(d.diary)} registros de diario, ${n(d.foods)} alimentos propios, ${n(d.weights)} pesos y ${n(d.measures)} registros de medidas. Al reemplazar se pierden los datos actuales de este dispositivo.`;
       $('#resp-resumen').hidden = false;
     } catch (e) {
       decir(e && e.message ? e.message : 'No se pudo leer el archivo.');
@@ -88,7 +88,7 @@ export function mountRespaldo(el, { api, hoy = () => new Date() }) {
       const r = await api.backup.importJson(pendiente);
       pendiente = null;
       $('#resp-resumen').hidden = true;
-      decir(`Datos reemplazados: ${r.diario} registros de diario y ${r.alimentos} alimentos propios. Recarga la app para ver los cambios.`, true);
+      decir(`Datos reemplazados: ${r.diario} registros de diario, ${r.alimentos} alimentos propios, ${r.pesos || 0} pesos y ${r.medidas || 0} registros de medidas. Recarga la app para ver los cambios.`, true);
     } catch (e) {
       decir(e && e.message ? e.message : 'No se pudo importar el respaldo.');
     } finally {

@@ -91,3 +91,9 @@ test('?fake=1 solo en localhost / 127.0.0.1', async () => {
   assert.ok(!fakePermitido('tuusuario.github.io'));
   assert.ok(!fakePermitido('localhost.evil.com'));
 });
+
+test('sw: ZXing de esm.sh y Open Food Facts no se cachean (van por red)', () => {
+  assert.match(sw, /url\.hostname === 'esm\.sh' && url\.pathname\.includes\('@zxing'\)\) return;/);
+  assert.ok(!/openfoodfacts/.test(sw));
+  assert.ok(shell.includes('./src/lib/barcode.js') && shell.includes('./src/ui/escaner.js'));
+});

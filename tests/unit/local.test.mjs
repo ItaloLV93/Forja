@@ -191,3 +191,25 @@ test('compatibilidad: almacén viejo sin campos nuevos sigue funcionando', async
   assert.equal(dump.data.diary.length, 1); assert.deepEqual(dump.data.favs, []);
   assert.equal((await api.profile.get()).nombre, 'Viejo');
 });
+
+test('codigo de barras: se guarda, se edita, se valida y viaja en el respaldo', async () => {
+  const api = mk();
+  const f = await api.foods.createCustom({ ...comida, codigo: '7802800000005' });
+  assert.equal(f.codigo, '7802800000005');
+  assert.equal((await api.foods.catalog()).find((x) => x.id === f.id).codigo, '7802800000005');
+  const sin = await api.foods.createCustom({ ...comida, nombre: 'Sin código' });
+  assert.equal(sin.codigo, undefined);
+  for (const malo of ['abc', '123456789012345', '', 7802800000005]) {
+    await assert.rejects(api.foods.createCustom({ ...comida, codigo: malo }), /código de barras no es válido/);
+  }
+  const upd = await api.foods.updateCustom(f.id, { codigo: '12345670' });
+  assert.equal(upd.codigo, '12345670');
+  await assert.rejects(api.foods.updateCustom(f.id, { codigo: 'x' }), /código de barras/);
+  const dump = await api.backup.exportJson();
+  const otro = mk();
+  await otro.backup.importJson(dump);
+  assert.equal((await otro.foods.catalog()).find((x) => x.id === f.id).codigo, '12345670');
+  const malo = JSON.parse(JSON.stringify(dump));
+  malo.data.foods[0].codigo = 'zzz';
+  await assert.rejects(mk().backup.importJson(malo), /no es un respaldo de Forja/);
+});

@@ -61,3 +61,9 @@ test('formulario de receta', () => {
   assert.equal(ok.valores.porciones[0].g, 75);
   assert.equal(ok.valores.per100.k, 160);
 });
+
+test('validarFormAlimento: codigo opcional solo con dígitos', () => {
+  assert.equal(validarFormAlimento({ ...base, codigo: '7802800000005' }).valores.codigo, '7802800000005');
+  assert.equal('codigo' in validarFormAlimento({ ...base, codigo: 'abc' }).valores, false);
+  assert.equal('codigo' in validarFormAlimento(base).valores, false);
+});

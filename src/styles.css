@@ -402,3 +402,16 @@ button.entry-edit { min-height: 44px; padding: 0; border: 0; background: none; c
 .rj-vuelta { display: flex; justify-content: space-between; gap: 8px; min-height: 44px; align-items: center; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .rj-vuelta.mejor { color: var(--steel); }
 .rj-vuelta.peor { color: var(--amber); }
+
+/* Enlaces y botones de vuelta */
+.volver { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px 0 4px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; align-self: flex-start; border-radius: 12px; }
+.volver:hover, .volver:focus-visible, .volver:active { color: var(--ember); }
+.volver-ico { flex: none; }
+/* Detalle de sesión y reemplazo de ejercicio */
+.ent-det-ej { display: flex; flex-direction: column; gap: 6px; }
+.ent-det-series { gap: 4px; }
+.ent-pr { color: var(--amber); font-weight: 700; font-size: 13px; border: 1px solid var(--amber); border-radius: 999px; padding: 2px 10px; }
+.ent-notas { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ent-check { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); }
+.ent-check input { width: 24px; height: 24px; accent-color: var(--ember); }
+.ent-hist .ent-prog { min-height: 44px; flex-wrap: wrap; }

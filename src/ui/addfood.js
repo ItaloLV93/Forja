@@ -1,5 +1,5 @@
 // Flujo "Comer": buscar alimento, elegir preparación y cómo se pesó, ver macros en vivo y agregar.
-import { esc } from './html.js';
+import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
 import { methodsFor, per100For, entryMacros, labelMetodo, esListo } from '../lib/cooking.js';
 import { searchFoods } from '../lib/search.js';
@@ -65,7 +65,7 @@ export function mountComer(el, ctx) {
 
   el.innerHTML = `<section class="comer">
     <h1>${modoPlan ? 'Agregar al plan' : 'Comer'}</h1>
-    ${modoPlan ? '<a class="link" href="#plan" id="volver-plan">Volver al plan</a>' : ''}
+    ${modoPlan ? '<a class="volver" href="#plan" id="volver-plan">${FLECHA_VOLVER}<span>Volver al plan</span></a>' : ''}
     <div class="comer-dest"><label for="comida-sel">Agregar a</label>
       <select id="comida-sel">${comidasSel.map(([id, n]) => `<option value="${id}"${id === comida ? ' selected' : ''}>${n}</option>`).join('')}</select>
       <span class="muted">${esc(tituloDia(modoPlan ? fechaElegida : diaActivo(fechaElegida), hoy))}</span></div>

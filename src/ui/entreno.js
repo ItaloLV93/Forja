@@ -1,6 +1,6 @@
 // Vista "Entreno" (solo modo personal): rutinas, biblioteca de ejercicios, modo guiado de sesión,
 // calculadora de discos y progreso por ejercicio.
-import { esc } from './html.js';
+import { esc, FLECHA_VOLVER } from './html.js';
 import { fmtN, parseNum } from './progreso.js';
 import { crearReloj } from './reloj.js';
 import { transcurridoSesionMs, pausarSesion, reanudarSesion, normalizaPausa } from '../lib/reloj.js';
@@ -8,12 +8,14 @@ import { todayCL, addDays, fmtCL } from '../lib/dates.js';
 import {
   GRUPOS, EQUIPOS, nombreGrupo, nombreEquipo, incrementoPorEquipo, progresion, volumenSesion, volumenSemanalPorGrupo,
   recordPersonal, prsNuevos, serieE1rm, calcularDiscos, formatoDuracion,
+  resumenSesion, reemplazarEjercicioEnSesion, reemplazarEnRutina, candidatosReemplazo,
 } from '../lib/entreno.js';
 
 export const CLAVE_SESION = 'forja:entreno:actual:v1';
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const COMUN = { series: 3, repMin: 8, repMax: 12, descansoSeg: 90 };
 const kgTxt = (n) => `${fmtN(n, 2)} kg`;
+export const volverHtml = (act, texto) => `<button type="button" class="volver" data-act="${esc(act)}">${FLECHA_VOLVER}<span>${esc(texto)}</span></button>`;
 const rpeTxt = (s) => (s.rpe != null ? ` · RPE ${fmtN(s.rpe)}` : '');
 
 let bib = null;
@@ -81,7 +83,7 @@ export function mountEntreno(el, ctx) {
   const forzado = Number(new URLSearchParams(location.search).get('descanso')); // parámetro de prueba: descanso fijo en segundos
   const st = {
     vista: 'home', biblioteca: [], plantillas: [], propios: [], rutinas: [], sesiones: [], mapa: new Map(), listo: false,
-    ses: null, notas: '', editor: null, resumen: null, ejId: null, err: '', msg: '', discos: false, relojAbierto: false, wake: null, timer: null, buscar: '', grupo: '', confirmar: null,
+    ses: null, notas: '', editor: null, resumen: null, ejId: null, err: '', msg: '', discos: false, relojAbierto: false, wake: null, timer: null, buscar: '', grupo: '', confirmar: null, detId: null, reemp: null,
   };
   const $ = (s) => el.querySelector(s);
   const reloj = crearReloj({ getHost: () => $('#reloj-host') });
@@ -104,7 +106,7 @@ export function mountEntreno(el, ctx) {
 
   // ---------- Sesión guiada ----------
   const tiempoDescanso = (p) => (Number.isFinite(forzado) && forzado > 0 ? forzado : p.descansoSeg);
-  const hechasDe = (i) => st.ses.series.filter((x) => x.ix === i);
+  const hechasDe = (i) => st.ses.series.filter((x) => x.ix === i && x.ejercicio_id === st.ses.plan[i].ejercicio_id);
   function valoresIniciales(i) {
     const p = st.ses.plan[i];
     const hechas = hechasDe(i);
@@ -125,7 +127,7 @@ export function mountEntreno(el, ctx) {
     const plan = r.ejercicios.filter((x) => st.mapa.has(x.ejercicio_id)).map((x) => ({ ...x }));
     st.ses = { rutina_id: r.id, nombre: r.nombre, inicio: Date.now(), pausaAcum: 0, pausadoDesde: null, idx: 0, plan, series: [], rest: null, cur: null };
     guardarActual(st.ses);
-    st.vista = 'sesion'; st.err = ''; st.discos = false; st.notas = '';
+    st.vista = 'sesion'; st.err = ''; st.discos = false; st.notas = ''; st.reemp = null;
     pedirWake(); iniciarTimer(); pintar();
   }
   function retomar() {
@@ -197,7 +199,7 @@ export function mountEntreno(el, ctx) {
   function irEjercicio(n) {
     const s = st.ses;
     if (n < 0 || n >= s.plan.length) return;
-    s.idx = n; s.cur = null; st.err = ''; guardarActual(s); pintar();
+    s.idx = n; s.cur = null; st.err = ''; st.reemp = null; guardarActual(s); pintar();
   }
   async function terminar() {
     const s = st.ses;
@@ -262,8 +264,8 @@ export function mountEntreno(el, ctx) {
     const recientes = [...st.sesiones].sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : a.id < b.id ? 1 : -1)).slice(0, 8);
     const hist = recientes.length ? recientes.map((s) => {
       const r = st.rutinas.find((x) => x.id === s.rutina_id);
-      return `<li class="ent-hist"><b>${esc(fmtCL(s.fecha))}</b> ${esc(r ? r.nombre : 'Sesión libre')}
-        <span class="muted">${s.series.length} series · ${esc(fmtN(volumenSesion(s), 0))} kg${s.duracionSeg != null ? ` · ${esc(formatoDuracion(s.duracionSeg))}` : ''}</span></li>`;
+      return `<li class="ent-hist"><button type="button" class="btn ent-prog" data-act="ver-ses" data-id="${esc(s.id)}"><span><b>${esc(fmtCL(s.fecha))}</b> ${esc(r ? r.nombre : 'Sesión libre')}</span>
+        <span class="muted">${s.series.length} series · ${esc(fmtN(volumenSesion(s), 0))} kg${s.duracionSeg != null ? ` · ${esc(formatoDuracion(s.duracionSeg))}` : ''}</span></button></li>`;
     }).join('') : '<li class="muted" id="sin-historial">Todavía no registras sesiones.</li>';
     const sem = volumenSemanalPorGrupo(st.sesiones.filter((s) => s.fecha >= addDays(hoy, -6) && s.fecha <= hoy), todosEj());
     const grupos = [...GRUPOS, ['otro', 'Otro']].filter(([g]) => sem[g]);
@@ -292,7 +294,7 @@ export function mountEntreno(el, ctx) {
     const q = norm(st.buscar);
     const res = todosEj().filter((x) => (!st.grupo || x.grupo === st.grupo) && (!q || norm(x.nombre).includes(q))).slice(0, 30);
     return `<h1>${e.id ? 'Editar rutina' : 'Nueva rutina'}</h1>
-      <button type="button" class="link" data-act="volver">Volver a Entreno</button>
+      ${volverHtml('volver', 'Volver a Entreno')}
       <label class="ent-campo">Nombre de la rutina<input id="r-nombre" maxlength="60" autocomplete="off" value="${esc(e.nombre)}"></label>
       <ul class="ent-lista" id="r-ejercicios">${filas || '<li class="muted">Agrega ejercicios desde la biblioteca.</li>'}</ul>
       <section class="card"><h2>Agregar ejercicio</h2>
@@ -341,7 +343,9 @@ export function mountEntreno(el, ctx) {
       <section class="card ent-actual"><h2 id="ses-ej">${esc(d.nombre)}</h2>
         <p class="muted">${esc(nombreGrupo(d.grupo))} · ${esc(nombreEquipo(d.equipo))} · serie ${Math.min(hechas.length + 1, p.series)} de ${p.series} · ${p.repMin}-${p.repMax} repeticiones</p>
         <p class="ent-sug" id="ses-sug">${esc(c.nota)}${hechas.length ? '' : ` (incremento ${fmtN(inc, 2)} kg)`}</p>
-        ${ctrl}<p class="err" id="ses-err" role="alert">${esc(st.err)}</p>${lista}</section>
+        ${ctrl}<p class="err" id="ses-err" role="alert">${esc(st.err)}</p>${lista}
+        <button type="button" class="btn" id="btn-reemplazar" data-act="reemplazar" aria-expanded="${!!st.reemp}">Reemplazar ejercicio</button></section>
+      ${st.reemp ? reemplazoHtml() : ''}
       ${rest}
       <div class="ent-acc"><button type="button" class="btn" data-act="anterior"${s.idx === 0 ? ' disabled' : ''}>Ejercicio anterior</button>
         ${completo ? '' : `<button type="button" class="btn" data-act="siguiente"${ultimo ? ' disabled' : ''}>Siguiente ejercicio</button>`}</div>
@@ -367,6 +371,51 @@ export function mountEntreno(el, ctx) {
     $('#d-res').textContent = t;
   }
 
+  // ---------- Detalle de sesión ----------
+  const horaCL = (ts) => { try { return new Intl.DateTimeFormat('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' }).format(new Date(ts)); } catch { return ''; } };
+  function detalleHtml() {
+    const ses = st.sesiones.find((x) => x.id === st.detId);
+    if (!ses) return `${volverHtml('volver', 'Volver a Entreno')}<h1>Sesión</h1><p class="muted" id="det-vacio">No encontramos esa sesión.</p>`;
+    const r = resumenSesion(ses, st.sesiones);
+    const rut = st.rutinas.find((x) => x.id === ses.rutina_id);
+    const ts = ses.series.length ? Math.min(...ses.series.map((x) => x.hecha_ts)) : null;
+    const hora = ts ? horaCL(ts) : '';
+    const bloques = r.ejercicios.map((g) => `<section class="card ent-det-ej" data-ej="${esc(g.ejercicio_id)}"><h3>${esc(ej(g.ejercicio_id).nombre)}</h3>
+        <p class="muted">${esc(nombreGrupo(ej(g.ejercicio_id).grupo))} · ${g.series.length} series · ${esc(fmtN(g.volumen, 0))} kg</p>
+        <ol class="ent-lista ent-det-series">${g.series.map((x) => `<li><span>${esc(fmtN(x.kg, 2))} kg x ${x.reps}${x.rpe != null ? ` · RPE ${esc(fmtN(x.rpe))}` : ''}</span>${x.pr ? '<span class="ent-pr" data-pr="1">Récord personal</span>' : ''}</li>`).join('')}</ol></section>`).join('');
+    return `${volverHtml('volver', 'Volver a Entreno')}<h1>${esc(rut ? rut.nombre : 'Sesión libre')}</h1>
+      <section class="card" id="det-cab"><p><b>${esc(fmtCL(ses.fecha))}</b>${hora ? ` · ${esc(hora)}` : ''}</p>
+        <p>Duración: <b>${r.duracionSeg != null ? esc(formatoDuracion(r.duracionSeg)) : 'sin dato'}</b></p>
+        <p>Volumen total: <b>${esc(fmtN(r.volumen, 0))} kg</b> · Series: <b>${r.totalSeries}</b></p></section>
+      <div id="det-ejercicios" class="ent-lista">${bloques || '<p class="muted">Esta sesión no tiene series.</p>'}</div>
+      ${r.notas ? `<section class="card" id="det-notas"><h2>Notas</h2><p class="ent-notas">${esc(r.notas)}</p></section>` : ''}
+      <button type="button" class="btn peligro" id="det-borrar" data-act="borrar-ses" data-id="${esc(ses.id)}">${st.confirmar === 'borrar-ses' ? 'Confirmar: borrar esta sesión' : 'Eliminar sesión'}</button>
+      ${st.confirmar === 'borrar-ses' ? '<p class="muted" id="det-aviso" role="status">Se borrará la sesión y se recalcularán tus récords y el volumen. Toca de nuevo para confirmar.</p>' : ''}`;
+  }
+
+  function reemplazoHtml() {
+    const s = st.ses; const p = s.plan[s.idx]; const d = ej(p.ejercicio_id);
+    const res = candidatosReemplazo(todosEj(), d, st.reemp.buscar).slice(0, 40);
+    return `<section class="card" id="reemplazo"><h2>Reemplazar ${esc(d.nombre)}</h2>
+      <label class="ent-campo">Buscar ejercicio<input id="rep-buscar" type="search" autocomplete="off" placeholder="Buscar ejercicio" value="${esc(st.reemp.buscar)}"></label>
+      <p class="muted">Primero los de ${esc(nombreGrupo(d.grupo))}.</p>
+      <ul class="ent-lista" id="rep-res">${res.map((x) => `<li class="ent-res"><span>${esc(x.nombre)} <span class="muted">· ${esc(nombreGrupo(x.grupo))} · ${esc(nombreEquipo(x.equipo))}</span></span>
+        <button type="button" class="btn" data-act="elegir-reemplazo" data-id="${esc(x.id)}" aria-label="Usar ${esc(x.nombre)}">Usar</button></li>`).join('') || '<li class="muted">Sin resultados.</li>'}</ul>
+      ${s.rutina_id && st.rutinas.some((r) => r.id === s.rutina_id) ? `<label class="ent-check"><input type="checkbox" id="rep-guardar"${st.reemp.guardar ? ' checked' : ''}> Guardar el cambio en la rutina</label>` : ''}
+      <button type="button" class="btn" data-act="cancelar-reemplazo">Cancelar</button></section>`;
+  }
+  async function elegirReemplazo(nuevoId) {
+    const s = st.ses; const viejo = s.plan[s.idx].reemplaza || s.plan[s.idx].ejercicio_id; // el de la rutina
+    const ultima = await api.training.ultimaSerie(nuevoId);
+    const nueva = reemplazarEjercicioEnSesion(s, s.idx, nuevoId, ultima);
+    if (st.reemp.guardar) {
+      const r = reemplazarEnRutina(st.rutinas.find((x) => x.id === s.rutina_id), viejo, nuevoId);
+      if (r) { await api.training.guardarRutina(r); st.rutinas = await api.training.rutinas(); }
+    }
+    st.ses = nueva; st.reemp = null; st.err = '';
+    guardarActual(nueva); pintar();
+  }
+
   function resumenHtml() {
     const r = st.resumen;
     const prs = r.prs.length ? `<ul class="ent-lista" id="prs">${r.prs.map((x) => `<li>Nuevo récord en ${esc(ej(x.ejercicio_id).nombre)}: 1RM estimado ${esc(fmtN(x.e1rm))} kg${x.primera ? '' : ` (antes ${esc(fmtN(x.anterior))} kg)`}</li>`).join('')}</ul>` : '<p class="muted" id="sin-prs">Sin récords nuevos esta vez.</p>';
@@ -376,11 +425,11 @@ export function mountEntreno(el, ctx) {
   }
 
   function relojVistaHtml() {
-    return `<h1>Reloj</h1><button type="button" class="link" data-act="volver">Volver a Entreno</button>${reloj.html()}`;
+    return `<h1>Reloj</h1>${volverHtml('volver', 'Volver a Entreno')}${reloj.html()}`;
   }
   function progresoHtml() {
     const con = todosEj().map((x) => ({ x, r: recordPersonal(st.sesiones, x.id) })).filter((o) => o.r).sort((a, b) => (a.r.e1rm.fecha < b.r.e1rm.fecha ? 1 : -1));
-    return `<h1>Progreso</h1><button type="button" class="link" data-act="volver">Volver a Entreno</button>
+    return `<h1>Progreso</h1>${volverHtml('volver', 'Volver a Entreno')}
       <ul class="ent-lista" id="prog-lista">${con.map(({ x, r }) => `<li><button type="button" class="btn ent-prog" data-act="ver-ej" data-id="${esc(x.id)}"><span>${esc(x.nombre)}</span>
         <span class="muted">1RM est. ${esc(fmtN(r.e1rm.valor))} kg</span></button></li>`).join('') || '<li class="muted" id="prog-vacio">Cuando registres series verás aquí tu progreso.</li>'}</ul>`;
   }
@@ -388,7 +437,7 @@ export function mountEntreno(el, ctx) {
     const d = ej(st.ejId);
     const r = recordPersonal(st.sesiones, d.id);
     const ses = st.sesiones.filter((s) => s.series.some((x) => x.ejercicio_id === d.id)).sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : a.id < b.id ? 1 : -1)).slice(0, 8);
-    return `<h1>${esc(d.nombre)}</h1><button type="button" class="link" data-act="progreso">Volver a Progreso</button>
+    return `<h1>${esc(d.nombre)}</h1>${volverHtml('progreso', 'Volver a Progreso')}
       <section class="card" id="ej-pr"><h2>Mejores marcas</h2>${r ? `<p>1RM estimado: <b>${esc(fmtN(r.e1rm.valor))} kg</b> (${esc(fmtN(r.e1rm.kg, 2))} x ${r.e1rm.reps}, ${esc(fmtCL(r.e1rm.fecha))})</p>
         <p>Mayor peso: <b>${esc(fmtN(r.pesoMax.kg, 2))} kg</b> x ${r.pesoMax.reps} (${esc(fmtCL(r.pesoMax.fecha))})</p>` : '<p class="muted">Sin registros.</p>'}</section>
       <section class="card"><h2>1RM estimado</h2>${graficoE1rmSvg(serieE1rm(st.sesiones, d.id))}</section>
@@ -398,7 +447,7 @@ export function mountEntreno(el, ctx) {
   function pintar() {
     if (!alive()) return;
     if (!st.listo) { el.innerHTML = '<section class="entreno"><h1>Entreno</h1><p class="muted">Cargando…</p></section>'; return; }
-    const cuerpo = { home: homeHtml, editor: editorHtml, sesion: sesionHtml, resumen: resumenHtml, progreso: progresoHtml, reloj: relojVistaHtml, ejercicio: ejercicioHtml }[st.vista]();
+    const cuerpo = { home: homeHtml, editor: editorHtml, sesion: sesionHtml, resumen: resumenHtml, progreso: progresoHtml, reloj: relojVistaHtml, ejercicio: ejercicioHtml, detalle: detalleHtml }[st.vista]();
     el.innerHTML = `<section class="entreno" data-vista="${st.vista}">${cuerpo}${st.vista !== 'sesion' ? `<p class="err" id="ent-err" role="alert">${esc(st.err)}</p><p class="muted" id="ent-msg" role="status">${esc(st.msg)}</p>` : ''}</section>`;
     st.msg = '';
     reloj.asegurarTick();
@@ -426,6 +475,11 @@ export function mountEntreno(el, ctx) {
       if (t.id === 'd-obj' || t.id === 'd-barra') calcularDiscosDom();
       else if (t.id === 'ses-kg' || t.id === 'ses-reps') leerCampos();
       else if (t.id === 'ses-notas') st.notas = t.value;
+      else if (t.id === 'rep-buscar' && st.reemp) {
+        st.reemp.buscar = t.value; leerCampos();
+        const pos = t.selectionStart; pintar();
+        const n = $('#rep-buscar'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch { /* tipo search */ } }
+      }
     }
   });
   on('change', (ev) => {
@@ -434,6 +488,7 @@ export function mountEntreno(el, ctx) {
       sincronizarEditor(t);
       if (t.id === 'lib-grupo') { st.grupo = t.value; pintar(); }
     } else if (st.vista === 'sesion' && t.id === 'ses-rpe') leerCampos();
+    else if (st.vista === 'sesion' && t.id === 'rep-guardar' && st.reemp) st.reemp.guardar = t.checked;
   });
   on('click', async (ev) => {
     const b = ev.target.closest('[data-act]');
@@ -454,6 +509,16 @@ export function mountEntreno(el, ctx) {
         case 'reloj': st.vista = 'reloj'; st.err = ''; pintar(); break;
         case 'reloj-ses': st.relojAbierto = !st.relojAbierto; leerCampos(); pintar(); break;
         case 'pausa-ses': st.ses = s.pausadoDesde != null ? reanudarSesion(s, Date.now()) : pausarSesion(s, Date.now()); guardarActual(st.ses); pintar(); break;
+        case 'ver-ses': st.detId = id; st.confirmar = null; st.err = ''; st.vista = 'detalle'; pintar(); window.scrollTo(0, 0); break;
+        case 'borrar-ses':
+          if (st.confirmar === 'borrar-ses') {
+            await api.training.borrarSesion(id);
+            st.sesiones = await api.training.sesiones(); st.confirmar = null; st.detId = null; st.vista = 'home'; st.msg = 'Sesión eliminada.';
+          } else st.confirmar = 'borrar-ses';
+          pintar(); break;
+        case 'reemplazar': leerCampos(); st.reemp = st.reemp ? null : { buscar: '', guardar: false }; pintar(); break;
+        case 'cancelar-reemplazo': st.reemp = null; pintar(); break;
+        case 'elegir-reemplazo': await elegirReemplazo(id); break;
         case 'ver-ej': st.ejId = id; st.vista = 'ejercicio'; pintar(); break;
         case 'volver': st.vista = 'home'; st.confirmar = null; st.err = ''; pintar(); break;
         case 'subir': case 'bajar': {

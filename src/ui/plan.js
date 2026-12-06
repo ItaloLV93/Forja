@@ -1,6 +1,6 @@
 // Vista "Plan" (solo modo personal): plan semanal de comidas, "Completar semana" y lista de compras.
 // Cuelga de Semana: no tiene entrada propia en el menú (se llega desde Semana o desde Comer).
-import { esc } from './html.js';
+import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
 import { fmtN, parseNum } from './progreso.js';
 import { abrirVariedad } from './planprefs.js';
@@ -132,7 +132,7 @@ export function mountPlan(el, ctx) {
   const guardarNav = () => { state.plan = { inicio: st.inicio, tab: st.tab }; };
   guardarNav();
   el.innerHTML = `<section class="plan"><h1>Plan</h1>
-    <a class="link" href="#semana">Volver a Semana</a>
+    <a class="volver" href="#semana">${FLECHA_VOLVER}<span>Volver a Semana</span></a>
     <header class="dia-nav plan-nav">
       <button class="btn icon" type="button" id="sem-prev" aria-label="Semana anterior">‹</button>
       <h2 id="sem-titulo"></h2>

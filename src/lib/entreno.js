@@ -121,3 +121,70 @@ export function formatoDuracion(seg) {
   const ss = String(s).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
+
+// Orden estable de sesiones: por fecha, luego por la hora de su primera serie y por id.
+const claveOrden = (s) => [s.fecha, Math.min(...((s.series || []).map((x) => (num(x.hecha_ts) ? x.hecha_ts : 0))), Infinity), s.id || ''];
+const cmpSes = (a, b) => {
+  const x = claveOrden(a); const y = claveOrden(b);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+};
+
+// Detalle de una sesión: series por ejercicio (en el orden en que se hicieron) y marca de récord por serie.
+// Una serie es récord si su 1RM estimado supera todo lo anterior del ejercicio (sesiones previas y series previas de la
+// misma sesión); sin historial previo del ejercicio no se marca (igual que prsNuevos con "primera").
+export function resumenSesion(sesion, todas) {
+  const series = [...((sesion && sesion.series) || [])].map((s, i) => ({ s, i })).sort((a, b) => ((a.s.hecha_ts || 0) - (b.s.hecha_ts || 0)) || (a.i - b.i)).map((o) => o.s);
+  const previas = (todas || []).filter((o) => o && o.id !== sesion.id && cmpSes(o, sesion) < 0);
+  const mejor = new Map(); // ejercicio_id -> mejor e1RM previo (null si no hay historial)
+  const grupos = new Map();
+  let total = 0;
+  for (const s of series) {
+    if (!mejor.has(s.ejercicio_id)) { const r = recordPersonal(previas, s.ejercicio_id); mejor.set(s.ejercicio_id, r ? r.e1rm.valor : null); }
+    const v = e1RM(s.kg, s.reps);
+    const previo = mejor.get(s.ejercicio_id);
+    const pr = previo != null && v > previo;
+    if (pr) mejor.set(s.ejercicio_id, v);
+    if (!grupos.has(s.ejercicio_id)) grupos.set(s.ejercicio_id, { ejercicio_id: s.ejercicio_id, series: [], volumen: 0 });
+    const g = grupos.get(s.ejercicio_id);
+    g.series.push({ kg: s.kg, reps: s.reps, ...(s.rpe != null ? { rpe: s.rpe } : {}), pr });
+    g.volumen = r1(g.volumen + volumenSerie(s));
+    total += volumenSerie(s);
+  }
+  return {
+    id: sesion.id, fecha: sesion.fecha, rutina_id: sesion.rutina_id || null, duracionSeg: sesion.duracionSeg != null ? sesion.duracionSeg : null,
+    notas: sesion.notas || '', volumen: r1(total), totalSeries: series.length, ejercicios: [...grupos.values()],
+  };
+}
+
+// Reemplaza el ejercicio del paso `idx` de una sesión en curso, conservando series, repeticiones y descanso objetivo.
+// Las series ya hechas se quedan con el ejercicio original. No modifica la rutina. Devuelve una sesión nueva.
+export function reemplazarEjercicioEnSesion(ses, idx, nuevoId, ultima = null) {
+  if (!ses || !Array.isArray(ses.plan) || !ses.plan[idx]) throw new Error('No encontramos ese ejercicio en la sesión.');
+  if (typeof nuevoId !== 'string' || !nuevoId) throw new Error('Elige un ejercicio.');
+  const viejo = ses.plan[idx];
+  if (viejo.ejercicio_id === nuevoId) return ses;
+  const plan = ses.plan.map((p, i) => (i === idx ? { ...p, ejercicio_id: nuevoId, reemplaza: p.reemplaza || p.ejercicio_id } : p));
+  const hechas = (ses.series || []).filter((x) => x.ix === idx && x.ejercicio_id === nuevoId).length;
+  const out = { ...ses, plan, rest: null, cur: null };
+  if (ultima && num(ultima.kg) && num(ultima.reps) && ultima.reps > 0) {
+    out.cur = { clave: `${idx}:${hechas}`, kg: ultima.kg, reps: ultima.reps, rpe: null, nota: `Última vez: ${r2(ultima.kg)} kg x ${ultima.reps}.` };
+  }
+  return out;
+}
+
+// Sustituye en una rutina el ejercicio `viejoId` por `nuevoId` (el primero que coincida), sin tocar series, repeticiones ni descanso.
+export function reemplazarEnRutina(rutina, viejoId, nuevoId) {
+  const i = ((rutina && rutina.ejercicios) || []).findIndex((x) => x.ejercicio_id === viejoId);
+  if (i < 0) return null;
+  return { ...rutina, ejercicios: rutina.ejercicios.map((x, j) => (j === i ? { ...x, ejercicio_id: nuevoId } : x)) };
+}
+
+// Candidatos para reemplazar: mismo grupo muscular primero, luego los demás; dentro de cada bloque los propios (id "c-") van antes.
+export function candidatosReemplazo(ejercicios, actual, consulta = '') {
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const q = norm(consulta).trim();
+  const rango = (e) => (e.grupo === actual.grupo ? 0 : 2) + (typeof e.id === 'string' && e.id.startsWith('c-') ? 0 : 1);
+  return (ejercicios || []).filter((e) => e.id !== actual.id && (!q || norm(e.nombre).includes(q)))
+    .map((e, i) => ({ e, i })).sort((a, b) => (rango(a.e) - rango(b.e)) || (a.i - b.i)).map((o) => o.e);
+}

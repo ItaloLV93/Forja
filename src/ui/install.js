@@ -1,5 +1,5 @@
 // Instalación como app, banner sin conexión y registro del service worker.
-import { esc } from './html.js';
+import { esc, FLECHA_VOLVER } from './html.js';
 
 export const OFFLINE_TEXT = 'Sin conexión: mostrando lo guardado';
 
@@ -53,7 +53,7 @@ export function installView({ platform = 'other', standalone = false, canPrompt 
     <p class="muted">Así la abres como una app, a pantalla completa y con tus datos guardados.</p>
     ${canPrompt ? '<button class="btn primary" id="btn-instalar" type="button">Instalar</button>' : ''}
     <ol class="pasos">${pasos.map((p) => `<li>${p}</li>`).join('')}</ol>
-    <p><a href="#perfil">Volver al perfil</a></p></section>`;
+    <p><a class="volver" href="#perfil">${FLECHA_VOLVER}<span>Volver al perfil</span></a></p></section>`;
 }
 
 export function mountInstalar(el, win = window) {

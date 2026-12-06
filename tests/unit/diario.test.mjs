@@ -150,3 +150,24 @@ test('diaGuardado: hoy o futuro se guarda como null', () => {
   assert.equal(diaGuardado('2026-11-21', now), '2026-11-21');
   assert.equal(diaGuardado(null, now), null);
 });
+
+import { estadoEdicion, escalarMacros, fechaMovible } from '../../src/lib/diario.js';
+
+test('estadoEdicion recupera método, pesado y aceite de la entrada', () => {
+  assert.deepEqual(estadoEdicion({ metodo: 'plancha', pesado_como: 'crudo', aceite: 'cda' }), { metodo: 'plancha', pesado: 'crudo', aceite: 'cda' });
+  assert.deepEqual(estadoEdicion({ metodo: 'hervido', pesado_como: 'preparado', aceite: 'cda' }), { metodo: 'hervido', pesado: 'preparado', aceite: 'nada' });
+  assert.deepEqual(estadoEdicion({}), { metodo: 'crudo', pesado: 'preparado', aceite: 'nada' });
+});
+
+test('escalarMacros ajusta por gramos y tolera datos inválidos', () => {
+  assert.deepEqual(escalarMacros({ k: 100, p: 10, c: 20, g: 2 }, 100, 150), { k: 150, p: 15, c: 30, g: 3 });
+  assert.deepEqual(escalarMacros(null, 0, 50), { k: 0, p: 0, c: 0, g: 0 });
+});
+
+test('fechaMovible acepta fechas ISO reales no futuras', () => {
+  assert.equal(fechaMovible('2026-03-01', '2026-03-02'), true);
+  assert.equal(fechaMovible('2026-03-02', '2026-03-02'), true);
+  assert.equal(fechaMovible('2026-03-03', '2026-03-02'), false);
+  assert.equal(fechaMovible('2026-02-30', '2026-03-02'), false);
+  assert.equal(fechaMovible('', '2026-03-02'), false);
+});

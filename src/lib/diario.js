@@ -146,3 +146,28 @@ export function metaVasos(aguaL) {
   if (aguaL == null || !Number.isFinite(l) || l <= 0) return 8;
   return Math.ceil((l * 1000) / ML_VASO - 1e-9);
 }
+
+// ---- edición de entradas del diario ----
+// Estado inicial de la hoja de edición a partir de la entrada guardada.
+export function estadoEdicion(e) {
+  const metodo = e && e.metodo ? e.metodo : 'crudo';
+  const aceite = e && (e.aceite === 'cdta' || e.aceite === 'cda') ? e.aceite : 'nada';
+  return { metodo, pesado: metodo !== 'crudo' && e && e.pesado_como === 'crudo' ? 'crudo' : 'preparado', aceite: conAceite(metodo) ? aceite : 'nada' };
+}
+
+// Sin el alimento en el catálogo (p. ej. se borró un alimento propio) se escalan los macros guardados.
+export function escalarMacros(macros, g0, g1) {
+  const a = Number(g0);
+  const b = Number(g1);
+  const f = a > 0 && b > 0 ? b / a : 0;
+  const m = macros || {};
+  const r = (x) => Math.round((Number(x) || 0) * f * 100) / 100;
+  return { k: r(m.k), p: r(m.p), c: r(m.c), g: r(m.g) };
+}
+
+// Fecha válida para mover una entrada: ISO real, no futura.
+export function fechaMovible(iso, hoy) {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso && iso <= hoy;
+}

@@ -2,6 +2,7 @@
 import { esc } from './html.js';
 import { state } from './state.js';
 import { todayCL, addDays, diaCorto } from '../lib/dates.js';
+import { abrirEditarEntrada } from './editarentrada.js';
 import { mountSuplementosHoy } from './suplementos.js';
 import { cargarDatos, referenciaMantenimiento, parseNum, fmtN } from './progreso.js';
 import { promedioSemana, alertas as calcAlertas, limpiarPesos } from '../lib/coach.js';
@@ -30,14 +31,15 @@ export function ringSvg(tot, metas) {
   </svg>`;
 }
 
-function entradaHtml(e) {
+function entradaHtml(e, editable = false) {
   const chip = chipMetodo(e);
   const m = e.macros || {};
+  const tag = editable ? 'button type="button" class="entry-main entry-edit" aria-label="Editar ' + esc(e.nombre) + '"' : 'div class="entry-main"';
   return `<li class="entry" data-id="${esc(e.id)}">
-    <div class="entry-main">
+    <${tag} data-id="${esc(e.id)}">
       <span class="entry-nombre">${esc(e.nombre)}</span>
       <span class="entry-meta"><span class="muted">${esc(fmtG(e.gramos))} g</span>${chip ? ` <span class="chip-sm">${esc(chip)}</span>` : ''}${e.origen === 'estimado' ? ' <span class="chip-sm est">estimado</span>' : ''}</span>
-    </div>
+    </${editable ? 'button' : 'div'}>
     <div class="entry-num"><b>${r0(m.k)}</b> kcal<br><span class="muted">P ${r0(m.p)} g</span></div>
     <button class="del" type="button" data-id="${esc(e.id)}" aria-label="Eliminar ${esc(e.nombre)}">×</button>
   </li>`;
@@ -85,13 +87,13 @@ export function metersHtml(tot, metas) {
   }).join('');
 }
 
-export function comidasHtml(entries) {
+export function comidasHtml(entries, editable = false) {
   return COMIDAS.map(([id, nombre]) => {
     const es = entries.filter((e) => e.comida === id);
     const k = r0(sumarMacros(es).k);
     return `<section class="card comida" data-comida="${id}">
       <div class="comida-head"><h2>${nombre}</h2><span class="muted">${k} kcal</span></div>
-      ${es.length ? `<ul class="entries">${es.map(entradaHtml).join('')}</ul>` : ''}
+      ${es.length ? `<ul class="entries">${es.map((e) => entradaHtml(e, editable)).join('')}</ul>` : ''}
       <button class="btn agregar" type="button" data-comida="${id}">Agregar</button>
     </section>`;
   }).join('');
@@ -108,13 +110,13 @@ export function aguaHtml(vasos, profile) {
 }
 
 // Esqueleto estable: solo los nodos de kcal y medidores son regiones aria-live.
-export function hoyBody({ entries, vasos, profile }) {
+export function hoyBody({ entries, vasos, profile, editable = false }) {
   const metas = metasDe(profile);
   const tot = sumarMacros(entries);
   return `<p class="err hoy-err" role="alert"></p>
     <div class="card kcal" id="kcal-card" aria-live="polite">${kcalHtml(tot, metas)}</div>
     <div class="card"><div class="meters" id="meters" aria-live="polite">${metersHtml(tot, metas)}</div></div>
-    <div id="comidas">${comidasHtml(entries)}</div>
+    <div id="comidas">${comidasHtml(entries, editable)}</div>
     <section class="card agua" id="agua">${aguaHtml(vasos, profile)}</section>`;
 }
 
@@ -123,6 +125,7 @@ export function mountHoy(el, ctx) {
   const alive = ctx.alive || (() => true);
   const hoy = todayCL();
   const dia = diaActivo(state.dia); // null = hoy, resuelto en cada montaje
+  const editable = !!(api.local && api.diary && typeof api.diary.update === 'function');
   el.innerHTML = `<section class="hoy">
     <header class="dia-nav">
       <button class="btn icon" type="button" id="dia-prev" aria-label="Día anterior">‹</button>
@@ -132,8 +135,10 @@ export function mountHoy(el, ctx) {
     ${api.local && api.weights ? '<section class="card tira" id="hoy-tira" hidden></section><div id="hoy-alerta"></div>' : ''}
     ${api.local && api.supplements ? '<section class="card supl" id="hoy-supl" hidden></section>' : ''}
     <div id="hoy-body"><p class="muted">Cargando…</p></div>
-  </section>`;
+  </section>
+  ${editable ? '<div class="backdrop" id="backdrop" hidden></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-nombre" hidden></div>' : ''}`;
   const body = el.querySelector('#hoy-body');
+  if (ctx.onLeave) ctx.onLeave(() => { document.body.style.overflow = ''; });
   const ir = (n) => { state.dia = diaGuardado(addDays(dia, n)); mountHoy(el, ctx); };
   el.querySelector('#dia-prev').addEventListener('click', () => ir(-1));
   el.querySelector('#dia-next').addEventListener('click', () => { if (dia < todayCL()) ir(1); });
@@ -143,12 +148,12 @@ export function mountHoy(el, ctx) {
   let listo = false;
   const q = (sel) => body.querySelector(sel);
   function pintar() {
-    if (!listo) { body.innerHTML = hoyBody({ entries, vasos, profile: ctx.profile }); listo = true; return; }
+    if (!listo) { body.innerHTML = hoyBody({ entries, vasos, profile: ctx.profile, editable }); listo = true; return; }
     const metas = metasDe(ctx.profile);
     const tot = sumarMacros(entries);
     q('#kcal-card').innerHTML = kcalHtml(tot, metas);
     q('#meters').innerHTML = metersHtml(tot, metas);
-    q('#comidas').innerHTML = comidasHtml(entries);
+    q('#comidas').innerHTML = comidasHtml(entries, editable);
     pintarAgua();
   }
   const pintarAgua = () => { q('#agua').innerHTML = aguaHtml(vasos, ctx.profile); };
@@ -186,7 +191,25 @@ export function mountHoy(el, ctx) {
   body.addEventListener('click', async (ev) => {
     const t = ev.target.closest('button');
     if (!t || !body.contains(t)) return;
-    if (t.classList.contains('agregar')) {
+    if (t.classList.contains('entry-edit')) {
+      const entry = entries.find((e) => String(e.id) === t.dataset.id);
+      if (!entry) return;
+      let catalogo = [];
+      try { catalogo = (await api.foods.catalog()) || []; } catch { /* sin catálogo: se ajustan los macros guardados */ }
+      if (!alive()) return;
+      const food = catalogo.find((f) => String(f.id) === String(entry.food_id)) || null;
+      document.body.style.overflow = 'hidden';
+      abrirEditarEntrada({
+        api, entry, food, sheet: el.querySelector('#sheet'), backdrop: el.querySelector('#backdrop'),
+        onCerrar: () => { document.body.style.overflow = ''; if (t.isConnected) t.focus({ preventScroll: true }); },
+        onGuardado: (fila) => {
+          if (!alive()) return;
+          entries = fila.fecha === dia ? entries.map((e) => (String(e.id) === String(fila.id) ? fila : e)) : entries.filter((e) => String(e.id) !== String(fila.id));
+          limpiarFallo(); pintar();
+        },
+        onEliminado: (id) => { if (!alive()) return; entries = entries.filter((e) => String(e.id) !== String(id)); limpiarFallo(); pintar(); },
+      });
+    } else if (t.classList.contains('agregar')) {
       state.comer = { fecha: diaGuardado(dia), comida: t.dataset.comida };
       location.hash = 'comer';
     } else if (t.classList.contains('del')) {

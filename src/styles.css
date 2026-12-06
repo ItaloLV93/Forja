@@ -110,6 +110,7 @@ details .field { margin-top: 8px; }
 .entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .entry { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); min-width: 0; }
 .entry-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+button.entry-edit { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; align-items: stretch; }
 .entry-nombre { font-weight: 600; overflow-wrap: anywhere; }
 .entry-meta { font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .entry-num { text-align: right; font-size: 14px; white-space: nowrap; }

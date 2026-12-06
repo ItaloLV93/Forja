@@ -33,6 +33,7 @@ const SHELL = [
   './src/lib/yields.js',
   './src/ui/addfood.js',
   './src/ui/crear.js',
+  './src/ui/editarentrada.js',
   './src/ui/entreno.js',
   './src/ui/escaner.js',
   './src/ui/hoy.js',

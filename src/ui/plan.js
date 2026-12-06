@@ -3,10 +3,11 @@
 import { esc } from './html.js';
 import { state } from './state.js';
 import { fmtN, parseNum } from './progreso.js';
+import { abrirVariedad } from './planprefs.js';
 import { todayCL, addDays, fmtCL } from '../lib/dates.js';
 import { tituloDia, chipMetodo, usadosDe } from '../lib/diario.js';
 import {
-  COMIDAS_PLAN, inicioSemana, diasSemana, totalDia, totalComida, mapaCatalogo, completarSemana, listaCompras, listaComprasTexto, fmtCLP, fmtCantidad,
+  COMIDAS_PLAN, inicioSemana, diasSemana, totalDia, totalComida, mapaCatalogo, completarSemana, textoResumenPrefs, resumenPrefs, prefsVacias, listaCompras, listaComprasTexto, fmtCLP, fmtCantidad,
 } from '../lib/plan.js';
 
 const r0 = (x) => Math.round(Number(x) || 0);
@@ -53,12 +54,12 @@ export function diaHtml({ fecha, hoy, dia, catalogo, metas, dias }) {
   </section>`;
 }
 
-export function propuestaHtml(res, { hoy, metas, catalogo }) {
+export function propuestaHtml(res, { hoy, metas, catalogo, conSeleccion }) {
   const conCambios = res.dias.filter((d) => d.agregados > 0);
   const avisos = res.avisos.map((a) => `<p class="muted">${esc(a)}</p>`).join('');
   if (!conCambios.length) {
     return `<section class="card plan-propuesta" id="propuesta"><h2>Completar semana</h2>
-      <p class="muted">No hay huecos que completar con tus alimentos favoritos y usados.</p>${avisos}
+      <p class="muted">${conSeleccion ? 'No hay huecos que completar con tu selección de alimentos.' : 'No hay huecos que completar con tus alimentos favoritos y usados.'}</p>${avisos}
       <button type="button" class="btn" data-descartar-todo>Cerrar</button></section>`;
   }
   const dias = conCambios.map((d) => {
@@ -126,7 +127,7 @@ export function mountPlan(el, ctx) {
   const hoy = todayCL();
   const st = {
     inicio: (state.plan && state.plan.inicio) || inicioSemana(hoy), tab: (state.plan && state.plan.tab) || 'plan',
-    plan: {}, catalogo: new Map(), favs: [], usados: new Map(), metas: metasDe(ctx.profile), checks: {}, precios: {}, propuesta: null, listo: false,
+    plan: {}, prefs: prefsVacias(), catalogo: new Map(), favs: [], usados: new Map(), metas: metasDe(ctx.profile), checks: {}, precios: {}, propuesta: null, listo: false,
   };
   const guardarNav = () => { state.plan = { inicio: st.inicio, tab: st.tab }; };
   guardarNav();
@@ -165,8 +166,10 @@ export function mountPlan(el, ctx) {
     }
     const dias = fechas();
     const hayHoy = dias.some((f) => f >= hoy);
-    body.innerHTML = `<div class="plan-herr"><button type="button" class="btn" id="completar"${hayHoy ? '' : ' disabled'}>Completar semana</button></div>
-      <div id="propuesta-box">${st.propuesta ? propuestaHtml(st.propuesta, { hoy, metas: st.metas, catalogo: st.catalogo }) : ''}</div>
+    body.innerHTML = `<div class="plan-herr"><button type="button" class="btn" id="completar"${hayHoy ? '' : ' disabled'}>Completar semana</button>
+        <button type="button" class="btn" id="variedad">Variedad de alimentos</button></div>
+      <p class="muted" id="variedad-resumen">${esc(textoResumenPrefs(st.prefs))}</p>
+      <div id="propuesta-box">${st.propuesta ? propuestaHtml(st.propuesta, { hoy, metas: st.metas, catalogo: st.catalogo, conSeleccion: resumenPrefs(st.prefs).alimentos > 0 }) : ''}</div>
       ${dias.map((f) => diaHtml({ fecha: f, hoy, dia: st.plan[f] || {}, catalogo: st.catalogo, metas: st.metas, dias })).join('')}`;
   }
 
@@ -228,9 +231,11 @@ export function mountPlan(el, ctx) {
         const m = st.metas;
         if (!(m.k > 0) || !(m.p > 0)) { falla({ message: 'Para completar la semana necesito tus metas de calorías y proteína. Revísalas en Perfil.' }); return; }
         const futuras = fechas().filter((f) => f >= hoy);
-        st.propuesta = completarSemana({ fechas: futuras, metas: m, plan: st.plan, favoritos: st.favs, usados: st.usados, catalogo: st.catalogo });
+        st.propuesta = completarSemana({ fechas: futuras, metas: m, plan: st.plan, favoritos: st.favs, usados: st.usados, catalogo: st.catalogo, prefs: st.prefs });
         pintar();
         const box = $('#propuesta'); if (box) box.scrollIntoView({ block: 'start' });
+      } else if (t.id === 'variedad') {
+        abrirVariedad({ el, api, catalogo: st.catalogo, favs: st.favs, prefs: st.prefs, onGuardar: (p) => { st.prefs = p; st.propuesta = null; pintar(); dice('Selección guardada.'); } });
       } else if (t.dataset.aceptar !== undefined) {
         await aceptar(t.dataset.aceptar); pintar();
       } else if (t.dataset.descartar !== undefined) {
@@ -304,8 +309,8 @@ export function mountPlan(el, ctx) {
   Promise.all([
     api.plan.get(st.inicio, addDays(st.inicio, 6)), api.foods.catalog(), api.foods.favoritos().catch(() => []),
     api.diary.range(addDays(hoy, -28), hoy).catch(() => []), api.profile.get().catch(() => null),
-    api.shopping.getChecks(), api.shopping.getPrecios(),
-  ]).then(([plan, cat, favs, rec, perfil, checks, precios]) => {
+    api.shopping.getChecks(), api.shopping.getPrecios(), api.plan.getPrefs ? api.plan.getPrefs().catch(() => null) : null,
+  ]).then(([plan, cat, favs, rec, perfil, checks, precios, prefs]) => {
     if (!alive()) return;
     st.plan = plan || {};
     st.catalogo = mapaCatalogo(cat || []);
@@ -314,6 +319,7 @@ export function mountPlan(el, ctx) {
     st.metas = metasDe(perfil || ctx.profile);
     st.checks = checks || {};
     st.precios = precios || {};
+    st.prefs = prefs || prefsVacias();
     st.listo = true;
     pintar();
   }).catch((e) => {

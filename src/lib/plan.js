@@ -92,6 +92,59 @@ export function entradasDePlan({ fecha, comida, dia, catalogo }) {
   return { entradas, omitidas };
 }
 
+// ---- Grupos de variedad ----
+// Único lugar donde se mapean las categorías del catálogo a los grupos que elige la persona.
+export const GRUPOS = [
+  ['carnes', 'Carnes y aves'], ['pescados', 'Pescados y mariscos'], ['lacteos', 'Lácteos'], ['huevos', 'Huevos'], ['legumbres', 'Legumbres'],
+  ['granos', 'Granos y cereales'], ['verduras', 'Verduras'], ['frutas', 'Frutas'], ['grasas', 'Grasas y frutos secos'], ['otros', 'Otros'],
+];
+export const IDS_GRUPO = GRUPOS.map(([id]) => id);
+export const NOMBRE_GRUPO = Object.fromEntries(GRUPOS);
+export const GRUPO_DE_CATEGORIA = {
+  ave: 'carnes', vacuno: 'carnes', cerdo: 'carnes', pescado: 'pescados', lacteo: 'lacteos', huevo: 'huevos', legumbre: 'legumbres',
+  cereal: 'granos', tuberculo: 'granos', pan: 'granos', verdura: 'verduras', fruta: 'frutas', grasa: 'grasas',
+  preparacion: 'otros', snack: 'otros', suplemento: 'otros', bebida: 'otros',
+};
+export const MAX_FRECUENCIA = 14;
+export const grupoDe = (food) => (food && GRUPO_DE_CATEGORIA[food.categoria]) || 'otros';
+const gruposDeCategorias = (cats) => [...new Set(cats.map((c) => GRUPO_DE_CATEGORIA[c]).filter(Boolean))];
+
+export const prefsVacias = () => ({ seleccion: {}, frecuencia: {}, excluidos: [] });
+// Cantidad de alimentos seleccionados y de grupos con al menos uno.
+export function resumenPrefs(prefs) {
+  const sel = (prefs && prefs.seleccion) || {};
+  const grupos = IDS_GRUPO.filter((g) => Array.isArray(sel[g]) && sel[g].length);
+  const alimentos = grupos.reduce((a, g) => a + sel[g].length, 0);
+  return { alimentos, grupos: grupos.length };
+}
+export function textoResumenPrefs(prefs) {
+  const { alimentos, grupos } = resumenPrefs(prefs);
+  if (!alimentos) return 'Sin selección: se usan tus favoritos y lo más usado.';
+  return `${alimentos} ${alimentos === 1 ? 'alimento' : 'alimentos'} en ${grupos} ${grupos === 1 ? 'grupo' : 'grupos'}`;
+}
+
+// Selección equilibrada por reglas: alimentos comunes y baratos en Chile, en este orden de preferencia, solo si existen en el catálogo.
+const SUGERIDOS = {
+  carnes: ['pechuga-de-pollo-sin-piel', 'trutro-corto-sin-piel', 'posta-rosada', 'carne-molida-de-vacuno-10-grasa', 'filete-de-cerdo'],
+  pescados: ['merluza', 'salmon', 'atun-en-lata-al-agua', 'jurel', 'tilapia'],
+  lacteos: ['leche-semidescremada', 'yogur-natural', 'queso-fresco', 'queso-cottage'],
+  huevos: ['huevo-entero'],
+  legumbres: ['lentejas', 'garbanzos', 'porotos-negros', 'porotos-hallados'],
+  granos: ['arroz-blanco', 'avena', 'marraqueta', 'papa', 'fideos-secos'],
+  verduras: ['tomate', 'zanahoria', 'lechuga', 'zapallo-italiano', 'brocoli'],
+  frutas: ['platano', 'manzana', 'naranja', 'pera', 'mandarina'],
+  grasas: ['aceite-de-oliva', 'palta-hass', 'nueces'],
+};
+export function sugerirSeleccion(catalogo) {
+  const mapa = mapaCatalogo(catalogo);
+  const seleccion = {};
+  for (const [g, ids] of Object.entries(SUGERIDOS)) {
+    const ok = ids.filter((id) => valido(mapa.get(id)) && grupoDe(mapa.get(id)) === g).slice(0, 5);
+    if (ok.length) seleccion[g] = ok;
+  }
+  return seleccion;
+}
+
 // ---- Completar semana ----
 
 export const TOLERANCIA = 0.05;
@@ -122,6 +175,10 @@ const sirveEn = (comida, f) => {
   if (f.categoria !== 'cereal') return true;
   return (comida === 'desayuno' || comida === 'once') === esCerealDesayuno(f);
 };
+// Con una selección propia, el acompañamiento de almuerzo y cena es verdura y, si no hay, fruta o lácteo.
+const ACOMP = ['verdura', 'fruta', 'lacteo'];
+const SLOTS_SELECCION = { ...SLOTS, almuerzo: [PROT, CARBO, ACOMP], cena: [PROT, ACOMP, CARBO] };
+const COMIDAS_AVISO = new Set(['desayuno', 'almuerzo', 'cena']); // solo estas avisan si falta un grupo
 const COMPARTE = { desayuno: 0.2, almuerzo: 0.35, once: 0.15, cena: 0.25, snack: 0.05 };
 const ORDEN_RELLENO = ['almuerzo', 'cena', 'desayuno', 'once', 'snack'];
 const PASO = [25, 5];
@@ -132,6 +189,7 @@ const aMapaUsados = (u) => {
   return new Map(Object.entries(u || {}));
 };
 
+export function alimentoValido(f) { return valido(f); }
 function valido(f) {
   const p = f && f.per100;
   return !!(p && num(p.k) > 0 && PORCION[f.categoria]);
@@ -146,7 +204,10 @@ function nuevoItem(food) {
 
 // Propone, por reglas deterministas, llenar las comidas vacías de cada día para acercarse a las metas.
 // No modifica nada: devuelve { dias: [{ fecha, comidas, antes, total, cumple, agregados }], avisos }.
-export function completarSemana({ fechas, metas, plan, favoritos, usados, catalogo } = {}) {
+// `prefs` ({ seleccion, frecuencia, excluidos }, ver prefsVacias) es opcional: sin él, el comportamiento es el de siempre.
+// Con selección, los candidatos salen solo de esos alimentos y nunca se inventan otros; `frecuencia[grupo]` es el máximo
+// de veces por semana del grupo (y, en las proteínas principales, también lo que se busca alcanzar). Los excluidos jamás se usan.
+export function completarSemana({ fechas, metas, plan, favoritos, usados, catalogo, prefs } = {}) {
   const mapa = mapaCatalogo(catalogo);
   const K = num(metas && metas.k);
   const P = num(metas && metas.p);
@@ -155,22 +216,35 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
   const avisos = [];
   const lista = [...new Set(fechas || [])].sort();
   const cuenta = (id) => uso.get(id) || 0;
+  const excluidos = new Set((prefs && Array.isArray(prefs.excluidos) && prefs.excluidos) || []);
+  const frec = (prefs && prefs.frecuencia && typeof prefs.frecuencia === 'object') ? prefs.frecuencia : {};
+  const tope = (g) => (Number.isInteger(frec[g]) && frec[g] >= 0 ? frec[g] : null);
+  const gUso = new Map(); // grupo -> veces en la semana
+  const cuentaG = (g) => gUso.get(g) || 0;
+  const sumaUso = (id) => { uso.set(id, cuenta(id) + 1); const f = mapa.get(id); if (f) gUso.set(grupoDe(f), cuentaG(grupoDe(f)) + 1); };
+  const seleccion = (prefs && prefs.seleccion && typeof prefs.seleccion === 'object') ? prefs.seleccion : {};
+  const idsSel = new Set(IDS_GRUPO.flatMap((g) => (Array.isArray(seleccion[g]) ? seleccion[g] : [])));
+  const modoSeleccion = idsSel.size > 0;
+  const slotsDe = modoSeleccion ? SLOTS_SELECCION : SLOTS;
+  const faltan = new Set();
+  let procesado = false;
   // `plan` trae la semana completa: lo ya planeado (incluso en días que no se completan) cuenta para el tope.
   for (const dia of Object.values(plan || {})) {
-    for (const items of Object.values(dia || {})) for (const it of items || []) uso.set(it.food_id, cuenta(it.food_id) + 1);
+    for (const items of Object.values(dia || {})) for (const it of items || []) sumaUso(it.food_id);
   }
 
-  // Candidatos: favoritos y usados recientes (favoritos primero, luego por frecuencia, luego por id).
+  // Candidatos: la selección (si hay) o favoritos y usados recientes (favoritos primero, luego por frecuencia, luego por id).
   const usadosM = aMapaUsados(usados);
   const favs = new Set(favoritos || []);
-  const candidatos = [...new Set([...favs, ...usadosM.keys()])].map((id) => mapa.get(id)).filter(valido)
+  const idsBase = modoSeleccion ? [...idsSel] : [...new Set([...favs, ...usadosM.keys()])];
+  const candidatos = idsBase.filter((id) => !excluidos.has(id)).map((id) => mapa.get(id)).filter(valido)
     .sort((a, b) => (favs.has(b.id) ? 1 : 0) - (favs.has(a.id) ? 1 : 0) || num(usadosM.get(b.id)) - num(usadosM.get(a.id)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  if (!candidatos.length) avisos.push('No hay alimentos favoritos ni usados recientes para armar una propuesta.');
+  if (!candidatos.length) avisos.push(modoSeleccion ? 'Ninguno de los alimentos seleccionados está disponible (revisa la selección y los excluidos).' : 'No hay alimentos favoritos ni usados recientes para armar una propuesta.');
   let topeAlcanzado = false;
 
   const dentro = (t) => Math.abs(t.k - K) <= K * TOLERANCIA && Math.abs(t.p - P) <= P * TOLERANCIA;
 
-  for (const fecha of lista) {
+  for (const [iDia, fecha] of lista.entries()) {
     const dia = (plan && plan[fecha]) || {};
     const antes = totalDia(dia, mapa);
     const vacio = { fecha, comidas: {}, antes, total: antes, cumple: K > 0 && P > 0 && dentro(antes), agregados: 0 };
@@ -185,23 +259,38 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
     if (vacias.length) presup = reparto(vacias);
     if (!vacias.length) { dias.push(vacio); continue; }
 
+    procesado = true;
     const agregados = {}; // comida -> items
+    const gHoy = new Map(); // grupo -> veces en proteínas principales de este día
     const todos = [];
     for (const comida of vacias) {
       const enComida = new Set();
       const items = [];
-      for (const cats of SLOTS[comida]) {
+      for (const cats of slotsDe[comida]) {
+        const principal = cats.some((c) => PRINCIPALES.has(c));
         const opciones = candidatos.filter((f) => cats.includes(f.categoria) && sirveEn(comida, f) && !enComida.has(f.id)
-          && !(PRINCIPALES.has(f.categoria) && cuenta(f.id) >= MAX_REPETICION_PRINCIPAL));
+          && !(PRINCIPALES.has(f.categoria) && cuenta(f.id) >= MAX_REPETICION_PRINCIPAL)
+          && !(tope(grupoDe(f)) !== null && cuentaG(grupoDe(f)) >= tope(grupoDe(f))));
         if (!opciones.length) {
-          if (cats.some((c) => PRINCIPALES.has(c)) && candidatos.some((f) => cats.includes(f.categoria))) topeAlcanzado = true;
+          if (principal && candidatos.some((f) => cats.includes(f.categoria))) topeAlcanzado = true;
+          else if (modoSeleccion && COMIDAS_AVISO.has(comida) && !candidatos.some((f) => cats.includes(f.categoria))) {
+            const nombres = gruposDeCategorias(cats).map((g) => NOMBRE_GRUPO[g]);
+            faltan.add(`Falta elegir alimentos de ${nombres.join(' o ')} para armar ${comida === 'desayuno' ? 'el desayuno' : comida === 'almuerzo' ? 'el almuerzo' : 'la cena'}.`);
+          }
           continue;
         }
         // Menos usado en la semana primero; en las comidas fuertes, más proteína por kcal; luego el orden de candidatos.
-        const dens = (f) => (cats.some((c) => PRINCIPALES.has(c)) ? f.per100.p / f.per100.k : 0);
-        const elegido = opciones.map((f, i) => ({ f, i })).sort((a, b) => cuenta(a.f.id) - cuenta(b.f.id) || dens(b.f) - dens(a.f) || a.i - b.i)[0].f;
+        const dens = (f) => (principal ? f.per100.p / f.per100.k : 0);
+        // Con prefs: en la proteína principal se va al ritmo de la frecuencia pedida y se evita repetir grupo en el día;
+        // en el acompañamiento se prefiere la verdura.
+        const ritmo = (f) => { const t = tope(grupoDe(f)); return principal && prefs && t !== null ? t * ((iDia + 1) / lista.length) - cuentaG(grupoDe(f)) : 0; };
+        const hoyG = (f) => (principal && prefs ? gHoy.get(grupoDe(f)) || 0 : 0);
+        const verd = (f) => (modoSeleccion && cats === ACOMP && f.categoria !== 'verdura' ? 1 : 0);
+        const elegido = opciones.map((f, i) => ({ f, i })).sort((a, b) => verd(a.f) - verd(b.f) || hoyG(a.f) - hoyG(b.f) || ritmo(b.f) - ritmo(a.f)
+          || cuenta(a.f.id) - cuenta(b.f.id) || dens(b.f) - dens(a.f) || a.i - b.i)[0].f;
         enComida.add(elegido.id);
-        uso.set(elegido.id, cuenta(elegido.id) + 1);
+        sumaUso(elegido.id);
+        if (principal) gHoy.set(grupoDe(elegido), (gHoy.get(grupoDe(elegido)) || 0) + 1);
         items.push(nuevoItem(elegido));
       }
       if (!items.length) continue;
@@ -240,7 +329,22 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
     const total = totalDia({ ...dia, ...agregados }, mapa);
     dias.push({ fecha, comidas: agregados, antes, total, cumple: dentro(total), agregados: todos.length });
   }
-  if (topeAlcanzado) avisos.push('Faltan alimentos principales distintos: ninguno se repite más de 2 veces en la semana. Agrega más favoritos.');
+  if (topeAlcanzado) {
+    avisos.push(modoSeleccion
+      ? 'Faltan alimentos principales distintos: ninguno se repite más de 2 veces en la semana. Agrega más alimentos a Carnes y aves, Pescados y mariscos o Legumbres.'
+      : 'Faltan alimentos principales distintos: ninguno se repite más de 2 veces en la semana. Agrega más favoritos.');
+  }
+  if (modoSeleccion && procesado) {
+    avisos.push(...faltan);
+    for (const g of IDS_GRUPO) {
+      const t = tope(g);
+      if (t !== null && t > 0 && candidatos.some((f) => grupoDe(f) === g) && cuentaG(g) < t) {
+        avisos.push(`${NOMBRE_GRUPO[g]}: pediste ${t} ${t === 1 ? 'vez' : 'veces'} por semana y quedó en ${cuentaG(g)}. Agrega más alimentos a ese grupo o baja la frecuencia.`);
+      }
+    }
+    const fuera = dias.filter((d) => d.agregados > 0 && !d.cumple).length;
+    if (fuera) avisos.push(`Con tu selección, ${fuera} ${fuera === 1 ? 'día no llega' : 'días no llegan'} a ±5 % de tus metas de calorías y proteína. Agrega más alimentos o revisa los excluidos.`);
+  }
   return { dias, avisos };
 }
 

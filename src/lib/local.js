@@ -1,7 +1,7 @@
 // Modo personal: misma superficie que src/lib/api.js, pero todo se guarda en este dispositivo
 // (sin cuenta ni servidor). Sirve para usar Forja solo, hasta que se configure Supabase.
 import { recetaValida } from './receta.js';
-import { IDS_COMIDA_PLAN, entradasDePlan } from './plan.js';
+import { IDS_COMIDA_PLAN, entradasDePlan, IDS_GRUPO as IDS_GRUPO_PLAN, MAX_FRECUENCIA, prefsVacias } from './plan.js';
 import { IDS_GRUPO, IDS_EQUIPO } from './entreno.js';
 import { MAX_SUPLEMENTOS, MAX_DIAS_SUPL } from './suplementos.js';
 
@@ -23,7 +23,7 @@ export function withIds(rows) {
 
 const copy = (x) => (x == null ? x : structuredClone(x));
 
-const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures', 'plan', 'compras', 'ejercicios', 'rutinas', 'sesiones', 'suplementos', 'supl_reg'];
+const CLAVES = ['profile', 'diary', 'water', 'seq', 'foods', 'favs', 'weights', 'measures', 'plan', 'compras', 'ejercicios', 'rutinas', 'sesiones', 'suplementos', 'supl_reg', 'planPrefs'];
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_FILAS = 200000;
 const MAX_PROGRESO = 20000; // pesos y medidas: máximo de registros (uno por día)
@@ -32,6 +32,8 @@ export const MAX_ITEMS_COMIDA = 30;
 export const MAX_GRAMOS_PLAN = 5000;
 const MAX_MARCAS = 20000; // lista de compras: marcas y precios
 const MAX_PRECIO_KG = 1000000;
+export const MAX_PREFS_GRUPO = 300; // alimentos elegidos por grupo
+export const MAX_EXCLUIDOS = 500;
 export const MAX_EJERCICIOS = 500; // ejercicios propios
 export const MAX_RUTINAS = 200;
 export const MAX_SESIONES = 20000;
@@ -187,6 +189,32 @@ const claveValida = (k) => typeof k === 'string' && k.length > 0 && k.length <= 
 const entero = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
 const idSeguro = (id) => typeof id === 'string' && id.length > 0 && id.length <= 80 && /^[a-z0-9-]+$/.test(id);
 
+// Preferencias de generación del plan: { seleccion: { grupo: [food_id] }, frecuencia: { grupo: 0-14 }, excluidos: [food_id] }.
+export function validarPrefs(p, malo = () => new Error('Las preferencias del plan no son válidas.')) {
+  if (!esObjeto(p)) throw malo();
+  const ids = (l, max) => {
+    if (!Array.isArray(l) || l.length > max || !l.every((x) => typeof x === 'string' && x.length <= 160 && claveValida(x))) throw malo();
+    return [...new Set(l)];
+  };
+  const excluidos = ids(p.excluidos === undefined ? [] : p.excluidos, MAX_EXCLUIDOS);
+  const fuera = new Set(excluidos);
+  const sel = p.seleccion === undefined ? {} : p.seleccion;
+  const fr = p.frecuencia === undefined ? {} : p.frecuencia;
+  if (!esObjeto(sel) || !esObjeto(fr)) throw malo();
+  const seleccion = {};
+  for (const [g, l] of Object.entries(sel)) {
+    if (!IDS_GRUPO_PLAN.includes(g)) throw malo();
+    const lista = ids(l, MAX_PREFS_GRUPO).filter((id) => !fuera.has(id));
+    if (lista.length) seleccion[g] = lista;
+  }
+  const frecuencia = {};
+  for (const [g, v] of Object.entries(fr)) {
+    if (!IDS_GRUPO_PLAN.includes(g) || !entero(v, 0, MAX_FRECUENCIA)) throw malo();
+    frecuencia[g] = v;
+  }
+  return { seleccion, frecuencia, excluidos };
+}
+
 // Ejercicio propio: { id: 'x-...', nombre (1-60), grupo, equipo }.
 export function validarEjercicio(e) {
   if (!esObjeto(e)) throw new Error('Ejercicio no válido.');
@@ -318,7 +346,7 @@ async function defaultLoadSeed() {
 }
 
 export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultLoadSeed, now = () => new Date() } = {}) {
-  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [], plan: {}, compras: { checks: {}, precios: {} }, ejercicios: [], rutinas: [], sesiones: [], suplementos: [], supl_reg: {} };
+  const mem = { profile: null, diary: [], water: {}, seq: 0, foods: [], favs: [], weights: [], measures: [], plan: {}, compras: { checks: {}, precios: {} }, ejercicios: [], rutinas: [], sesiones: [], suplementos: [], supl_reg: {}, planPrefs: prefsVacias() };
   const read = () => {
     try {
       const raw = storage && storage.getItem(KEY);
@@ -466,6 +494,14 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
       remove: async (fecha) => { const d = read(); d.measures = (d.measures || []).filter((x) => x.fecha !== fecha); write(d); },
     },
     plan: {
+      getPrefs: async () => copy(read().planPrefs || prefsVacias()),
+      setPrefs: async (prefs) => {
+        const limpias = validarPrefs(prefs);
+        const d = read();
+        d.planPrefs = limpias;
+        write(d);
+        return copy(limpias);
+      },
       get: async (desde, hasta) => {
         const out = {};
         for (const [f, dia] of Object.entries(read().plan || {})) if (enRango(desde, hasta)({ fecha: f })) out[f] = dia;
@@ -711,7 +747,8 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         const sesiones = validarLista(data.sesiones, 's-', MAX_SESIONES, validarSesion, malo).sort(porFecha);
         const suplementos = validarLista(data.suplementos, 'u-', MAX_SUPLEMENTOS, validarSuplemento, malo);
         const supl_reg = validarSuplReg(data.supl_reg, new Set(suplementos.map((x) => x.id)), malo);
-        write({ profile, diary, water, seq, foods, favs, weights, measures, plan, compras, ejercicios, rutinas, sesiones, suplementos, supl_reg });
+        const planPrefs = validarPrefs(data.planPrefs === undefined ? prefsVacias() : data.planPrefs, malo);
+        write({ profile, diary, water, seq, foods, favs, weights, measures, plan, compras, ejercicios, rutinas, sesiones, suplementos, supl_reg, planPrefs });
         return { diario: diary.length, alimentos: foods.length, pesos: weights.length, medidas: measures.length };
       },
     },

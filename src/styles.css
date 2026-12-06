@@ -270,6 +270,23 @@ button.entry-edit { min-height: 44px; padding: 0; border: 0; background: none; c
 .plan-tabs .btn { flex: 1; }
 .plan-tabs .btn[aria-selected="true"] { border-color: var(--ember); color: var(--ember); }
 .plan-herr .btn { width: 100%; }
+.plan-herr { display: flex; flex-direction: column; gap: 8px; }
+.var-sheet { gap: 12px; }
+.var-resumen { margin: 0; font-weight: 700; color: var(--amber); }
+.var-atajos .btn { min-width: 100%; }
+.var-grupos { display: flex; flex-direction: column; gap: 8px; }
+.var-grupo { border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); }
+.var-grupo summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; cursor: pointer; font-weight: 700; }
+.var-cuerpo { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
+.var-frec { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.var-frec span { flex: 1; min-width: 120px; }
+.var-frec b { min-width: 84px; text-align: center; }
+.var-marca { font-weight: 400; font-size: 12px; color: var(--muted); }
+.chip[aria-pressed="true"] .var-marca { color: var(--on-ember); }
+.var-excl { display: flex; flex-direction: column; gap: 8px; }
+.var-excl h3 { margin: 0; }
+.var-excl-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.var-excl-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; border-top: 1px solid var(--line); }
 .plan-dia, .plan-propuesta { display: flex; flex-direction: column; gap: 10px; }
 .plan-dia-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .plan-dia-head h2, .plan-dia-head h3 { margin: 0; }

@@ -120,6 +120,8 @@ export function createApi() {
       remove: (f) => interna.measures.remove(f),
     },
     plan: {
+      getPrefs: () => interna.plan.getPrefs(),
+      setPrefs: (p) => interna.plan.setPrefs(p),
       get: (d, h) => interna.plan.get(d, h),
       set: (f, c, items) => interna.plan.set(f, c, items),
       clear: (f, c) => interna.plan.clear(f, c),

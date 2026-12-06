@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hoyBody, barbellSvg } from '../../src/ui/hoy.js';
+import { hoyBody, ringSvg } from '../../src/ui/hoy.js';
 import { resultadoHtml, opcionesHtml } from '../../src/ui/addfood.js';
 
 const MAL = '"><img src=x onerror=alert(1)>';
@@ -18,11 +18,13 @@ test('hoyBody: kcal disponibles y sobre la meta', () => {
   assert.match(hoyBody({ entries: [e(2500)], vasos: 0, profile: perfil }), /sobre" id="kcal-num">100<\/div><p[^>]*>kcal sobre la meta/);
 });
 
-test('barbellSvg: disco pasado de 105 % lleva borde grueso', () => {
-  const svg = barbellSvg({ p: 210, c: 0, g: 40 }, { p: 190, c: 230, g: 80 });
-  assert.match(svg, /class="disco sobre" data-macro="p" data-pct="111"[^>]*stroke-width="4"/);
-  assert.match(svg, /class="disco" data-macro="c" data-pct="0"[^>]*height="13"/);
-  assert.match(svg, /class="disco" data-macro="g" data-pct="50"[^>]*height="54"/);
+test('ringSvg: porcentaje de la meta, arco limitado a 100 % y marca de exceso', () => {
+  const metas = { k: 2000 };
+  const mitad = ringSvg({ k: 1000 }, metas);
+  assert.match(mitad, /class="ring-arco" data-pct="50"[^>]*stroke-dasharray="232\.5 465"/);
+  const sobre = ringSvg({ k: 2500 }, metas);
+  assert.match(sobre, /class="ring-arco sobre" data-pct="125"[^>]*stroke-dasharray="465 465"/);
+  assert.match(ringSvg({ k: 0 }, { k: 0 }), /data-pct="0"[^>]*stroke-dasharray="0 465"/);
 });
 
 test('resultadoHtml escapa nombre, marca e id', () => {
@@ -34,4 +36,11 @@ test('opcionesHtml oculta chips si solo hay crudo', () => {
   assert.equal(opcionesHtml({ categoria: 'lacteo' }, { metodo: 'crudo', pesado: 'preparado', aceite: 'nada' }), '');
   const h = opcionesHtml({ categoria: 'ave' }, { metodo: 'hervido', pesado: 'preparado', aceite: 'nada' });
   assert.ok(h.includes('id="f-metodo"') && h.includes('id="f-pesado"') && !h.includes('id="f-aceite"'));
+});
+
+test('onboardingView: botón de cerrar sesión solo con perfil y fuera del modo personal', async () => {
+  const { onboardingView } = await import('../../src/ui/onboarding.js');
+  assert.ok(onboardingView({ nombre: 'x' }).includes('id="salir"'));
+  assert.ok(!onboardingView({ nombre: 'x' }, { local: true }).includes('id="salir"'));
+  assert.ok(!onboardingView(null).includes('id="salir"'));
 });

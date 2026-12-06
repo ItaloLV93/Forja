@@ -27,7 +27,7 @@ function radios(name, label, opts, actual) {
     <p class="err" id="e-${name}" role="alert"></p></fieldset>`;
 }
 
-export function onboardingView(profile) {
+export function onboardingView(profile, { local = false } = {}) {
   const v = inicial(profile);
   const metas = (profile && profile.metas) || {};
   const titulo = profile ? 'Tu perfil' : 'Cuéntanos de ti';
@@ -57,12 +57,12 @@ export function onboardingView(profile) {
     </div>
     <p class="err" id="e-form" role="alert"></p>
     <button class="btn primary" type="submit">Guardar</button>
-    ${profile && !api.local ? '<button class="btn" id="salir" type="button">Cerrar sesión</button>' : ''}
+    ${profile && !local ? '<button class="btn" id="salir" type="button">Cerrar sesión</button>' : ''}
   </form></section>`;
 }
 
 export function mountOnboarding(el, { api, profile, onSaved }) {
-  el.innerHTML = onboardingView(profile);
+  el.innerHTML = onboardingView(profile, { local: !!api.local });
   const form = el.querySelector('#form-perfil');
   const $ = (id) => el.querySelector(id);
   const leer = () => {

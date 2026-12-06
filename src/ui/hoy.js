@@ -1,40 +1,29 @@
-// Vista "Hoy": navegación de días, barra con discos, kcal disponibles, comidas y agua.
+// Vista "Hoy": navegación de días, anillo de calorías, macros, comidas y agua.
 import { esc } from './html.js';
 import { state } from './state.js';
 import { todayCL, addDays } from '../lib/dates.js';
 import { COMIDAS, tituloDia, diaActivo, diaGuardado, sumarMacros, escalaDisco, chipMetodo, metaVasos, ML_VASO } from '../lib/diario.js';
 
 const MACROS = [
-  ['p', 'Proteína', 'var(--plate-red)', '#d42a20'],
-  ['c', 'Carbohidratos', 'var(--plate-blue)', '#2357d6'],
-  ['g', 'Grasa', 'var(--plate-yellow)', '#e2a400'],
+  ['p', 'Proteína', 'var(--ember)', '#FF6A2B'],
+  ['c', 'Carbohidratos', 'var(--amber)', '#FFC247'],
+  ['g', 'Grasa', 'var(--steel)', '#6EA8FF'],
 ];
 const r0 = (x) => Math.round(Number(x) || 0);
 const fmtG = (n) => { const x = Number(n); return Number.isFinite(x) ? String(Math.round(x * 10) / 10).replace('.', ',') : '0'; };
 
-// Barra olímpica en SVG (viewBox escalable). Discos de adentro hacia afuera: P, C, G.
-export function barbellSvg(tot, metas) {
-  const H = 108, W = 18, CY = 60;
-  const xsIzq = [76, 56, 36];
-  const xsDer = [246, 266, 286];
-  const discos = MACROS.map(([k, , , color], i) => {
-    const s = escalaDisco(tot[k], metas[k]);
-    const h = Math.round(H * s.frac * 10) / 10;
-    const y = Math.round((CY - h / 2) * 10) / 10;
-    const borde = s.sobre ? ' stroke="#1b1b1b" stroke-width="4"' : '';
-    return [xsIzq[i], xsDer[i]].map((x) =>
-      `<rect class="disco-lleno" x="${x}" y="${CY - H / 2}" width="${W}" height="${H}" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 3"/>` +
-      `<rect class="disco${s.sobre ? ' sobre' : ''}" data-macro="${k}" data-pct="${s.pct}" x="${x}" y="${y}" width="${W}" height="${h}" rx="3" fill="${color}"${borde}/>`).join('');
-  }).join('');
-  const aria = MACROS.map(([k, nombre]) => `${nombre} ${escalaDisco(tot[k], metas[k]).pct} %`).join(', ');
-  return `<svg class="barbell" viewBox="0 0 340 120" role="img" aria-label="${esc(aria)}" preserveAspectRatio="xMidYMid meet">
-    <rect x="2" y="56" width="336" height="8" rx="4" fill="#8f8f8f"/>
-    <rect x="120" y="55" width="100" height="10" rx="2" fill="#7a7a7a"/>
-    <rect x="96" y="46" width="10" height="28" rx="2" fill="#5f5f5f"/>
-    <rect x="234" y="46" width="10" height="28" rx="2" fill="#5f5f5f"/>
-    ${discos}
-    <rect x="24" y="50" width="9" height="20" rx="2" fill="#5f5f5f"/>
-    <rect x="307" y="50" width="9" height="20" rx="2" fill="#5f5f5f"/>
+// Anillo de calorías en SVG: el arco muestra lo comido respecto de la meta (se detiene en 100 %).
+export function ringSvg(tot, metas) {
+  const meta = Number(metas.k) || 0;
+  const real = meta > 0 ? (Number(tot.k) || 0) / meta : 0;
+  const pct = Math.round(real * 100);
+  const sobre = real > 1;
+  const C = Math.round(2 * Math.PI * 74 * 10) / 10;
+  const dash = Math.round(C * Math.min(1, Math.max(0, real)) * 10) / 10;
+  return `<svg class="ring" viewBox="0 0 180 180" role="img" aria-label="${pct} % de la meta de calorías">
+    <defs><linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4D1A"/><stop offset="1" stop-color="#FFC247"/></linearGradient></defs>
+    <circle class="ring-pista" cx="90" cy="90" r="74" fill="none" stroke-width="14"/>
+    <circle class="ring-arco${sobre ? ' sobre' : ''}" data-pct="${pct}" cx="90" cy="90" r="74" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="${dash} ${C}" transform="rotate(-90 90 90)"/>
   </svg>`;
 }
 
@@ -55,16 +44,18 @@ const metasDe = (profile) => (profile && profile.metas) || { k: 0, p: 0, c: 0, g
 
 export function kcalHtml(tot, metas) {
   const resto = r0(metas.k) - r0(tot.k);
-  return resto >= 0
+  const centro = resto >= 0
     ? `<div class="kcal-num" id="kcal-num">${resto}</div><p class="kcal-txt" id="kcal-txt">kcal disponibles de ${r0(metas.k)}</p>`
     : `<div class="kcal-num sobre" id="kcal-num">${-resto}</div><p class="kcal-txt" id="kcal-txt">kcal sobre la meta</p>`;
+  return `<div class="ring-wrap"><div id="ring-box">${ringSvg(tot, metas)}</div><div class="ring-center">${centro}</div></div>
+    <div class="kcal-stats"><div><span class="stat-lbl">COMIDO</span><b class="stat-val">${r0(tot.k)}</b></div><div><span class="stat-lbl">META</span><b class="stat-val">${r0(metas.k)}</b></div></div>`;
 }
 
 export function metersHtml(tot, metas) {
   return MACROS.map(([k, nombre, cssColor]) => {
     const pct = Math.min(100, escalaDisco(tot[k], metas[k]).pct);
     return `<div class="meter-row"><span>${nombre}</span><span class="meter-val" id="m-${k}">${r0(tot[k])} / ${r0(metas[k])} g</span></div>
-      <div class="meter"><i style="width:${pct}%;background:${cssColor}"></i></div>`;
+      <div class="meter"><i data-macro="${k}" data-pct="${pct}" style="width:${pct}%;background:${cssColor}"></i></div>`;
   }).join('');
 }
 
@@ -96,7 +87,7 @@ export function hoyBody({ entries, vasos, profile }) {
   const tot = sumarMacros(entries);
   return `<p class="err hoy-err" role="alert"></p>
     <div class="card kcal" id="kcal-card" aria-live="polite">${kcalHtml(tot, metas)}</div>
-    <div class="card barra"><div id="barbell-box">${barbellSvg(tot, metas)}</div><div class="meters" id="meters" aria-live="polite">${metersHtml(tot, metas)}</div></div>
+    <div class="card"><div class="meters" id="meters" aria-live="polite">${metersHtml(tot, metas)}</div></div>
     <div id="comidas">${comidasHtml(entries)}</div>
     <section class="card agua" id="agua">${aguaHtml(vasos, profile)}</section>`;
 }
@@ -128,7 +119,6 @@ export function mountHoy(el, ctx) {
     const metas = metasDe(ctx.profile);
     const tot = sumarMacros(entries);
     q('#kcal-card').innerHTML = kcalHtml(tot, metas);
-    q('#barbell-box').innerHTML = barbellSvg(tot, metas);
     q('#meters').innerHTML = metersHtml(tot, metas);
     q('#comidas').innerHTML = comidasHtml(entries);
     pintarAgua();

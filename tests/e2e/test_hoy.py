@@ -33,7 +33,7 @@ def preview(page):
 
 
 def disco_h(page, macro):
-    return float(page.get_attribute(f'.disco[data-macro="{macro}"]', "height"))
+    return float(page.get_attribute(f'.meter i[data-macro="{macro}"]', "data-pct"))
 
 
 def test_flujo_pechuga_completo(page):

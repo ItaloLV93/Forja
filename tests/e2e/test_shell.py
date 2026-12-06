@@ -25,7 +25,10 @@ def test_nav_objetivos_tactiles_44px(page):
         assert a.bounding_box()["height"] >= 44
 
 
-def test_sin_api_real_muestra_configuracion_pendiente(page):
+def test_sin_configuracion_arranca_en_modo_personal(page):
+    # Sin Supabase configurado la app no pide cuenta: guarda en el dispositivo y parte por el perfil.
     open_app(page, query="")
-    assert "Configuración pendiente" in page.text_content("#app")
+    page.wait_for_selector("#form-perfil")
+    assert "Cuéntanos de ti" in page.text_content("#app h1")
+    assert "Configuración pendiente" not in page.text_content("#app")
     assert page.errors == []

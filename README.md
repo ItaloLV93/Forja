@@ -12,11 +12,21 @@ Si `src/config.js` no tiene datos de Supabase, Forja funciona sola en el teléfo
 
 ## Productos del mercado
 
-Al buscar un alimento (modo personal) aparecen, además del catálogo genérico, productos reales del mercado chileno: marca, contenido y macros por 100 g/ml y por porción. Salen de `data/productos_cl.json` (283 productos), que se carga una vez, queda en el caché del service worker y funciona sin conexión. Al agregar un producto se guarda solo como alimento propio (sin duplicar el mismo marca + nombre + contenido). Si no está, **Agregar desde la etiqueta** (por porción o por 100 g/ml) o **Escanear código**.
+Al buscar un alimento (modo personal) aparecen, además del catálogo genérico, productos reales del mercado chileno: marca, contenido y macros por 100 g/ml y por porción. Salen de `data/productos_cl.json` (548 productos, unos 73 KB), que se carga una vez, queda en el caché del service worker y funciona sin conexión. Al agregar un producto se guarda solo como alimento propio (sin duplicar el mismo marca + nombre + contenido). Si no está, **Agregar desde la etiqueta** (por porción o por 100 g/ml) o **Escanear código**.
 
-- **Origen y límite de los datos:** los valores se copiaron a mano de las fichas de producto de Jumbo (algunos de All Nutrition y Open Food Facts), a diciembre de 2026. No es un catálogo completo ni se actualiza solo, y la ficha puede diferir del envase que tengas: la app lo avisa ("Datos de la ficha de <tienda>; verifica tu envase"). Open Food Facts casi no tiene datos de Chile, así que no se consulta por texto; solo por código de barras en el escáner.
-- Formato compacto del JSON (columnas y unidades) documentado en `src/lib/productos.js`. Para agregar productos, añade filas al arreglo `items` y sube la versión del service worker.
+- **Fuentes y límites de los datos** (diciembre de 2026): fichas de producto de **Jumbo** (la mayoría, copiadas a mano), **All Nutrition** (suplementos) y **Open Food Facts** (unos 65 productos chilenos, con datos que aportan los usuarios y pueden tener errores). No es un catálogo completo ni se actualiza solo, y la ficha puede diferir de tu envase. La app lo avisa en cada producto: "Datos de la ficha de <tienda>; verifica tu envase." o, si viene de Open Food Facts, "Datos de Open Food Facts (aportados por usuarios); verifica tu envase." Open Food Facts casi no tiene datos de Chile, así que no se consulta por texto; solo por código de barras en el escáner.
+- **Cómo se regenera:** `node scripts/build_productos.mjs ruta/productos.json` (lista de filas `n m q k p c g por liq f u estado nota`). Normaliza la tienda y asigna el estado por reglas a las filas que no lo traen. Formato compacto del JSON (columnas, prefijos de URL y unidades) documentado en `src/lib/productos.js`; el decodificador lee las columnas por nombre y acepta el formato anterior (v1, sin `estado`). Para agregar productos, sube la versión del service worker.
 - Líquidos (`liquido`): se muestran y se ingresan en ml (1 ml = 1 g internamente) en búsqueda, diario, plan y lista de compras.
+
+## Crudo y cocido
+
+Las etiquetas de pasta, arroz, legumbres, avena y harinas son del producto **seco**, tal como viene en el paquete. Cada alimento tiene `estado`: `crudo` (seco o sin cocer), `cocido` (listo para comer) o vacío (no aplica). Las reglas con que se asigna están en `docs/estado-productos.md`.
+
+- Se ve como chip en resultados, hoja de agregar, diario y plan: **En crudo (seco)**, **Crudo** o **Cocido**; en secos aparece además "Valores del producto seco, tal como viene en el paquete."
+- En alimentos crudos con rendimiento conocido, la hoja de agregar pregunta **Pesado: crudo / cocido**. Si pesaste cocido, la app convierte a gramos crudos con el factor de rendimiento y lo muestra ("150 g cocido ≈ 65 g crudo"); los macros salen del peso crudo. Factores: `src/lib/yields.js` (carnes, huevos, legumbres 2,4) y, en productos secos, pasta 2,3, arroz 2,6, quinoa 2,7 y cuscús 3,3 (los mismos del catálogo base). Avena, harinas, almidón, lasaña y ravioli no tienen factor: se registran por su peso seco.
+- El buscador acepta una palabra de estado: `pollo crudo`, `cocido`, `seco lentejas` filtran por estado sin perder la búsqueda por texto.
+- Al crear un alimento, **Agregar desde la etiqueta** y **Editar** hay un selector de estado. Respaldos y alimentos guardados antes de este cambio no traen `estado`: se deduce al mostrarlos (sin cocer y con cocción posible = crudo) y las entradas antiguas del diario siguen igual, sin chip.
+- Límite: en modo con cuenta (Supabase) el estado de los alimentos del catálogo base se deduce en la app; la tabla `foods` no tiene la columna.
 
 ## Ejecutar
 

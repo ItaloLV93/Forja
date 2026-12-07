@@ -1,7 +1,8 @@
 // Hoja "Crear alimento" / "Crear receta" (y su edición), solo en modo personal.
 import { esc } from './html.js';
 import { searchFoods } from '../lib/search.js';
-import { CATEGORIAS, SECCIONES, MAX_PORCIONES_ALIMENTO, kcalDesdeMacros, avisoKcal, validarFormAlimento, validarFormReceta } from '../lib/crear.js';
+import { esLiquido } from '../lib/unidad.js';
+import { CATEGORIAS, SECCIONES, MAX_PORCIONES_ALIMENTO, kcalDesdeMacros, avisosAlimento, convertirPorPorcion, validarFormAlimento, validarFormReceta } from '../lib/crear.js';
 
 const fmtN = (n) => { const x = Number(n); return Number.isFinite(x) ? String(Math.round(x * 10) / 10).replace('.', ',') : '0'; };
 const r0 = (x) => Math.round(Number(x) || 0);
@@ -12,7 +13,7 @@ const cabecera = (titulo) => `<div class="sheet-head"><h2 id="sheet-nombre" tabi
   <button type="button" class="btn icon" id="cerrar" aria-label="Cerrar">×</button></div>`;
 
 // `food` sin id sirve para precargar valores iniciales; `codigo` (opcional) se guarda con el alimento.
-export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codigo = null, onGuardado, onCerrar }) {
+export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codigo = null, titulo = null, onGuardado, onCerrar }) {
   const $ = (s) => sheet.querySelector(s);
   const editando = !!(food && food.id);
   let guardando = false;
@@ -45,15 +46,27 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
     let porc = ((food && food.porciones) || []).map((p) => ({ nombre: p.nombre, g: fmtN(p.g), estado: p.estado === 'crudo' ? 'crudo' : 'cocido' }));
     const rendInicial = food && Number(food.rend) > 0 ? fmtN(food.rend) : '';
 
-    sheet.innerHTML = `${cabecera(editando ? 'Editar alimento' : 'Crear alimento')}
+    let modo = 'f100';
+    let liquido = !!(food && esLiquido(food));
+    sheet.innerHTML = `${cabecera(titulo || (editando ? 'Editar alimento' : 'Crear alimento'))}
       <div class="field"><label for="c-nombre">Nombre</label>
         <input id="c-nombre" maxlength="80" autocomplete="off" value="${esc(food ? food.nombre : '')}" placeholder="Ej: Sushi de camarón y queso crema"></div>
+      <div class="crear-grid"><div class="field"><label for="c-marca">Marca (opcional)</label>
+        <input id="c-marca" maxlength="40" autocomplete="off" value="${esc(food && food.marca ? food.marca : '')}" placeholder="Ej: Colún"></div>
+        <div class="field"><label for="c-contenido">Contenido (opcional)</label>
+        <input id="c-contenido" maxlength="24" autocomplete="off" value="${esc(food && food.contenido ? food.contenido : '')}" placeholder="Ej: 400 g"></div></div>
       <div class="field"><label for="c-cat">Categoría</label>
         <select id="c-cat">${opciones(CATEGORIAS, (food && food.categoria) || 'preparacion')}</select></div>
-      <p class="muted">Valores por 100 g</p>
+      <div class="field"><button type="button" class="chip" id="c-liquido" aria-pressed="${liquido}">Es líquido (se mide en ml)</button></div>
+      <fieldset class="field" id="c-modo"><legend>Valores de la etiqueta</legend><div class="chips">
+        <button type="button" class="chip" data-modo="f100" aria-pressed="true">Por 100 g</button>
+        <button type="button" class="chip" data-modo="porcion" aria-pressed="false">Por porción</button></div></fieldset>
+      <div id="c-porcg-box" hidden>${campoNum('c-porcg', 'Tamaño de la porción (g)', '')}</div>
+      <p class="muted" id="c-unidad">Valores por 100 g</p>
       <div class="crear-grid">${campoNum('c-k', 'kcal', val('k'))}${campoNum('c-p', 'Proteína (g)', val('p'))}
         ${campoNum('c-c', 'Carbohidrato (g)', val('c'))}${campoNum('c-g', 'Grasa (g)', val('g'))}</div>
       <button type="button" class="btn" id="c-calc">Calcular kcal desde macros</button>
+      <p class="muted" id="c-equiv" aria-live="polite"></p>
       <p class="aviso" id="c-aviso" role="status" aria-live="polite"></p>
       <div class="field"><span class="field-t" id="c-cocina-t">Preparación</span>
         <button type="button" class="chip" id="c-cocina" aria-pressed="${cocina}" aria-labelledby="c-cocina-t c-cocina">Se cocina (crudo → cocido)</button></div>
@@ -70,7 +83,21 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
 
     const valor = (id) => ($(id) ? $(id).value : '');
     const macros = () => ({ k: valor('#c-k'), p: valor('#c-p'), c: valor('#c-c'), g: valor('#c-g') });
-    const avisar = () => { $('#c-aviso').textContent = avisoKcal(macros()) || ''; };
+    const avisar = () => {
+      const m = macros();
+      const conv = modo === 'porcion' ? convertirPorPorcion(m, valor('#c-porcg')) : null;
+      $('#c-equiv').textContent = conv ? `Equivale a ${fmtN(conv.k)} kcal · ${fmtN(conv.p)} P · ${fmtN(conv.c)} C · ${fmtN(conv.g)} G por 100 g.` : '';
+      const avisos = avisosAlimento(m);
+      if (conv && !avisos.some((a) => /suman más/.test(a)) && conv.p + conv.c + conv.g > 100.5) avisos.push('Los macros suman más de 100 g por cada 100 g. Revisa los valores. Puedes guardar igual.');
+      $('#c-aviso').textContent = avisos.join(' ');
+    };
+    function fijarModo(nuevo) {
+      modo = nuevo;
+      for (const b of sheet.querySelectorAll('#c-modo [data-modo]')) b.setAttribute('aria-pressed', String(b.dataset.modo === modo));
+      $('#c-porcg-box').hidden = modo !== 'porcion';
+      $('#c-unidad').textContent = modo === 'porcion' ? 'Valores por porción (se convierten a 100 g)' : 'Valores por 100 g';
+      avisar();
+    }
 
     function leerPorciones() {
       porc = [...sheet.querySelectorAll('#c-porciones .crear-fila')].map((f) => ({
@@ -88,12 +115,17 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
     pintarPorciones();
 
     $('#cerrar').addEventListener('click', cerrar);
-    for (const id of ['#c-k', '#c-p', '#c-c', '#c-g']) $(id).addEventListener('input', avisar);
+    for (const id of ['#c-k', '#c-p', '#c-c', '#c-g', '#c-porcg']) $(id).addEventListener('input', avisar);
+    $('#c-modo').addEventListener('click', (ev) => { const b = ev.target.closest('[data-modo]'); if (b) fijarModo(b.dataset.modo); });
     avisar();
     $('#c-calc').addEventListener('click', () => {
       const m = macros();
       $('#c-k').value = String(kcalDesdeMacros({ p: m.p.replace(',', '.'), c: m.c.replace(',', '.'), g: m.g.replace(',', '.') }));
       avisar();
+    });
+    $('#c-liquido').addEventListener('click', () => {
+      liquido = !liquido;
+      $('#c-liquido').setAttribute('aria-pressed', String(liquido));
     });
     $('#c-cocina').addEventListener('click', () => {
       leerPorciones();
@@ -120,9 +152,12 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
     $('#c-guardar').addEventListener('click', () => {
       leerPorciones();
       const { errores, valores } = validarFormAlimento({
-        nombre: valor('#c-nombre'), categoria: valor('#c-cat'), codigo: (food && food.codigo) || codigo, ...macros(), cocina, rend: valor('#c-rend'), porciones: porc, seccion: valor('#c-seccion'),
+        nombre: valor('#c-nombre'), categoria: valor('#c-cat'), codigo: (food && food.codigo) || codigo, marca: valor('#c-marca'), contenido: valor('#c-contenido'), liquido, modo, porcionG: valor('#c-porcg'), ...macros(), cocina, rend: valor('#c-rend'), porciones: porc, seccion: valor('#c-seccion'),
       });
       if (!valores) { $('#c-err').textContent = Object.values(errores)[0]; return; }
+      // Si cambian los valores nutricionales, ya no son los de la ficha de la tienda.
+      const antes = food && food.per100;
+      if (antes && food.tienda && ['k', 'p', 'c', 'g'].some((k) => Number(antes[k]) !== valores.per100[k])) { valores.tienda = null; valores.url = null; }
       guardar(valores);
     });
     $('#sheet-nombre').focus();
@@ -229,6 +264,9 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
     $('#c-guardar').addEventListener('click', () => {
       const { errores, valores } = validarFormReceta(form());
       if (!valores) { $('#c-err').textContent = Object.values(errores)[0]; return; }
+      // Si cambian los valores nutricionales, ya no son los de la ficha de la tienda.
+      const antes = food && food.per100;
+      if (antes && food.tienda && ['k', 'p', 'c', 'g'].some((k) => Number(antes[k]) !== valores.per100[k])) { valores.tienda = null; valores.url = null; }
       guardar(valores);
     });
     $('#sheet-nombre').focus();

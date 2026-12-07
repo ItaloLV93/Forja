@@ -5,6 +5,9 @@ import { methodsFor, per100For, entryMacros, labelMetodo, esListo } from '../lib
 import { searchFoods } from '../lib/search.js';
 import { abrirCrear } from './crear.js';
 import { abrirEscaner } from './escaner.js';
+import { abrirEtiqueta } from './etiqueta.js';
+import { buscarProductos, alimentoDesdeProducto, asegurarPropio, buscarPropio } from '../lib/productos.js';
+import { esLiquido, unidadDe } from '../lib/unidad.js';
 import { todayCL, addDays } from '../lib/dates.js';
 import { COMIDAS_PLAN, inicioSemana } from '../lib/plan.js';
 import {
@@ -42,11 +45,36 @@ export const esPropio = (f) => !!(f && typeof f.id === 'string' && f.id.startsWi
 // opts.fav: undefined = sin estrella ni chip (modo con cuenta); true/false = estado del favorito (modo personal).
 export function resultadoHtml(f, opts = {}) {
   const k = f.per100 && Number.isFinite(Number(f.per100.k)) ? Math.round(f.per100.k) : null;
-  const sub = [f.marca, k != null ? `${k} kcal / 100 g` : ''].filter(Boolean).join(' · ');
+  const sub = [f.marca, f.contenido, k != null ? `${k} kcal / 100 ${unidadDe(f)}` : ''].filter(Boolean).join(' · ');
   const propio = opts.fav !== undefined && esPropio(f);
   const subHtml = sub || propio ? `<span class="muted">${propio ? '<span class="chip-sm propio">Propio</span> ' : ''}${esc(sub)}</span>` : '';
   const star = opts.fav === undefined ? '' : `<button type="button" class="fav" data-fav="${esc(f.id)}" aria-pressed="${opts.fav ? 'true' : 'false'}" aria-label="Favorito: ${esc(f.nombre)}">${ESTRELLA}</button>`;
   return `<li class="res-item"><button type="button" class="result" data-id="${esc(f.id)}"><span class="result-nombre">${esc(f.nombre)}</span>${subHtml}</button>${star}</li>`;
+}
+
+// Producto del catálogo de mercado: marca, contenido, macros por 100 g/ml y por porción si hay. Todo texto va escapado.
+export function productoHtml(p, i) {
+  const u = p.liquido ? 'ml' : 'g';
+  const per = p.per100;
+  const macros = (v) => `${fmtN(v.k)} kcal · P ${fmtN(v.p)} · C ${fmtN(v.c)} · G ${fmtN(v.g)}`;
+  const sub = [p.marca, p.contenido].filter(Boolean).join(' · ');
+  const porc = p.porcion ? { k: per.k * p.porcion / 100, p: per.p * p.porcion / 100, c: per.c * p.porcion / 100, g: per.g * p.porcion / 100 } : null;
+  return `<li class="res-item"><button type="button" class="result mercado" data-pid="${i}"><span class="result-nombre">${esc(p.nombre)}</span>`
+    + (sub ? `<span class="muted">${esc(sub)}</span>` : '')
+    + `<span class="muted">${esc(macros(per))} por 100 ${u}</span>`
+    + (porc ? `<span class="muted">Porción ${esc(fmtN(p.porcion))} ${u}: ${esc(macros(porc))}</span>` : '')
+    + '</button></li>';
+}
+
+// Alimento "virtual" para la hoja de agregar: se guarda como propio recién al confirmar.
+export function foodDeProducto(p) {
+  const a = alimentoDesdeProducto(p);
+  return { ...a, id: `m:${p.clave}`, mercado: true, producto: p, verificado: false, fuente: p.tienda || 'Propio' };
+}
+
+export function leyendaTienda(food) {
+  if (!food || !food.tienda) return '';
+  return `<p class="muted" id="f-tienda"><span class="chip-sm propio">Verificado en etiqueta de tienda</span> Datos de la ficha de ${esc(food.tienda)}; verifica tu envase.</p>`;
 }
 
 export function mountComer(el, ctx) {
@@ -75,6 +103,9 @@ export function mountComer(el, ctx) {
     <input id="buscar" type="search" placeholder="Busca un alimento" aria-label="Buscar alimento" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
     <p class="muted" id="estado-busqueda" aria-live="polite">Cargando catálogo…</p>
     <ul class="resultados" id="resultados"></ul>
+    ${api.local ? `<div id="no-encuentro" hidden><p class="muted" id="no-msg"></p>
+      <div class="comer-crear"><button type="button" class="btn" id="no-etiqueta">Agregar desde la etiqueta</button>
+        <button type="button" class="btn" id="no-escanear">Escanear código</button></div></div>` : ''}
   </section>
   <div class="backdrop" id="backdrop" hidden></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-nombre" hidden></div>`;
@@ -100,18 +131,53 @@ export function mountComer(el, ctx) {
   const modoLocal = !!api.local;
   const optsRes = (f) => (modoLocal ? { fav: favs.has(f.id) } : {});
 
+  // ---- productos del mercado (catálogo local, carga perezosa) ----
+  let prods = [];
+  let prodQ = null; // consulta para la que `prods` está al día
+  let prodsVistos = [];
+  const noEl = el.querySelector('#no-encuentro') || { hidden: true };
+  const noMsg = el.querySelector('#no-msg') || {};
+  function buscarMercado() {
+    const q = input.value.trim();
+    if (!modoLocal || !q) return;
+    buscarProductos(q, { fetchFn: ctx.fetchFn || undefined }).then((r) => {
+      if (!alive() || input.value.trim() !== q) return;
+      prods = r; prodQ = q;
+      buscar();
+    });
+  }
+
   function buscar() {
     if (!listo) return;
     const q = input.value;
     let res;
     if (q.trim()) {
       res = searchFoods(q, catalogo, { usados }).slice(0, MAX_RES);
+      if (modoLocal) {
+        // Tus alimentos y favoritos, luego productos del mercado, luego el catálogo genérico.
+        const mios = res.filter((f) => esPropio(f) || favs.has(f.id));
+        const resto = res.filter((f) => !(esPropio(f) || favs.has(f.id)));
+        const aprox = prodQ === q.trim() ? prods : [];
+        prodsVistos = aprox.filter((p) => !buscarPropio(catalogo, p));
+        const bloque = (t, l) => (l.length ? `<li class="res-titulo" role="presentation">${t}</li>${l.map((f) => resultadoHtml(f, optsRes(f))).join('')}` : '');
+        lista.innerHTML = bloque('Tus alimentos y favoritos', mios)
+          + (prodsVistos.length ? `<li class="res-titulo" role="presentation">Productos del mercado</li>${prodsVistos.map(productoHtml).join('')}` : '')
+          + (mios.length || prodsVistos.length ? bloque('Catálogo', resto) : resto.map((f) => resultadoHtml(f, optsRes(f))).join(''));
+        const hay = res.length || prodsVistos.length;
+        const cargando = prodQ !== q.trim();
+        estado.textContent = hay || cargando ? '' : 'Sin resultados.';
+        noEl.hidden = false;
+        noMsg.textContent = hay || cargando ? '¿No está lo que buscas?' : `No encontramos «${q.trim()}». Agrégalo desde la etiqueta del envase o escanea su código de barras.`;
+        noMsg.dataset.vacio = hay || cargando ? '0' : '1';
+        return;
+      }
       estado.textContent = res.length ? '' : 'Sin resultados. Prueba con otra palabra.';
     } else if (modoLocal) {
       const fav = catalogo.filter((f) => favs.has(f.id));
       const rec = [...usados.entries()].sort((a, b) => b[1] - a[1])
         .map(([id]) => catalogo.find((f) => f.id === id)).filter((f) => f && !favs.has(f.id)).slice(0, 10);
       estado.textContent = fav.length || rec.length ? '' : 'Escribe para buscar.';
+      noEl.hidden = true;
       const bloque = (t, l) => (l.length ? `<li class="res-titulo" role="presentation">${t}</li>${l.map((f) => resultadoHtml(f, optsRes(f))).join('')}` : '');
       lista.innerHTML = bloque('Favoritos', fav) + bloque('Usados recientemente', rec);
       return;
@@ -122,7 +188,7 @@ export function mountComer(el, ctx) {
     }
     lista.innerHTML = res.map((f) => resultadoHtml(f, optsRes(f))).join('');
   }
-  input.addEventListener('input', buscar);
+  input.addEventListener('input', () => { buscar(); buscarMercado(); });
   lista.addEventListener('click', async (ev) => {
     const st = ev.target.closest('button.fav');
     if (st) {
@@ -139,6 +205,11 @@ export function mountComer(el, ctx) {
     }
     const b = ev.target.closest('button.result');
     if (!b) return;
+    if (b.dataset.pid !== undefined) {
+      const p = prodsVistos[Number(b.dataset.pid)];
+      if (p) { opener = b; abrir(foodDeProducto(p)); }
+      return;
+    }
     const f = catalogo.find((x) => String(x.id) === b.dataset.id);
     if (f) { opener = b; abrir(f); }
   });
@@ -212,7 +283,26 @@ export function mountComer(el, ctx) {
       },
     });
   }
+  function abrirEtiquetaHoja(boton, nombre = '') {
+    if (escaner) { escaner.detener(); escaner = null; }
+    s = null;
+    opener = boton || null;
+    sheet.hidden = false; backdrop.hidden = false;
+    bloquear();
+    abrirEtiqueta(sheet, {
+      api, nombre, onCerrar: cerrar,
+      onGuardado: async (guardado) => {
+        await recargarCatalogo();
+        if (!alive()) return;
+        const f = catalogo.find((x) => x.id === guardado.id) || guardado;
+        cerrar();
+        abrir(f);
+      },
+    });
+  }
   if (modoLocal) {
+    $('#no-etiqueta').addEventListener('click', (ev) => abrirEtiquetaHoja(ev.currentTarget, input.value.trim().slice(0, 80)));
+    $('#no-escanear').addEventListener('click', (ev) => abrirEscanerHoja(ev.currentTarget));
     $('#escanear').addEventListener('click', (ev) => abrirEscanerHoja(ev.currentTarget));
     $('#crear-alimento').addEventListener('click', (ev) => abrirFormulario('alimento', null, ev.currentTarget));
     $('#crear-receta').addEventListener('click', (ev) => abrirFormulario('receta', null, ev.currentTarget));
@@ -249,13 +339,15 @@ export function mountComer(el, ctx) {
       aceite: 'nada',
     };
     const porciones = Array.isArray(food.porciones) ? food.porciones.filter((p) => p && Number(p.g) > 0) : [];
+    const u = unidadDe(food);
     sheet.innerHTML = `<div class="sheet-head"><h2 id="sheet-nombre" tabindex="-1">${esc(food.nombre)}</h2>
         <button type="button" class="btn icon" id="cerrar" aria-label="Cerrar">×</button></div>
+      ${leyendaTienda(food)}${food.url && /^https:\/\//.test(food.url) ? `<p class="muted"><a href="${esc(food.url)}" target="_blank" rel="noopener noreferrer">Ver ficha de la tienda</a></p>` : ''}
       <div id="opciones">${opcionesHtml(food, s)}</div>
-      <div class="field"><label for="gramos">Gramos</label>
-        <input id="gramos" inputmode="decimal" autocomplete="off" placeholder="Ej: 150"></div>
+      <div class="field"><label for="gramos">${u === 'ml' ? 'Mililitros (ml)' : 'Gramos'}</label>
+        <input id="gramos" inputmode="decimal" autocomplete="off" placeholder="Ej: ${u === 'ml' ? '250' : '150'}"></div>
       ${porciones.length ? `<div class="chips" id="porciones">${porciones.map((p) =>
-        `<button type="button" class="chip" data-g="${esc(p.g)}"${pesadoDePorcion(p) ? ` data-pesado="${pesadoDePorcion(p)}"` : ''}>${esc(p.nombre)} (${esc(fmtN(p.g))} g)</button>`).join('')}</div>` : ''}
+        `<button type="button" class="chip" data-g="${esc(p.g)}"${pesadoDePorcion(p) ? ` data-pesado="${pesadoDePorcion(p)}"` : ''}>${esc(p.nombre)} (${esc(fmtN(p.g))} ${u})</button>`).join('')}</div>` : ''}
       <div class="preview-box" aria-live="polite"><p id="preview" class="preview"></p><p id="origen" class="origen muted"></p></div>
       <p class="err" id="e-agregar" role="alert"></p>
       <button type="button" class="btn primary" id="agregar" disabled>${modoPlan ? 'Agregar al plan de' : 'Agregar a'} ${esc(NOMBRE_COMIDA[comida])}</button>
@@ -322,14 +414,15 @@ export function mountComer(el, ctx) {
     let r = null;
     try { r = calcular(); } catch (e) { console.error(e); }
     if (!r) {
-      p.textContent = raw ? `Ingresa un peso entre 1 y ${MAX_GRAMOS} g.` : 'Ingresa los gramos.';
+      const u = unidadDe(s.food);
+      p.textContent = raw ? `Ingresa ${u === 'ml' ? 'una cantidad' : 'un peso'} entre 1 y ${MAX_GRAMOS} ${u}.` : (u === 'ml' ? 'Ingresa los mililitros.' : 'Ingresa los gramos.');
       delete p.dataset.p; delete p.dataset.g;
       o.textContent = '';
       btn.disabled = true;
       return;
     }
     const { g, m, base } = r;
-    p.textContent = `${fmtN(g)} g → ${r0(m.k)} kcal · ${r0(m.p)} g proteína · ${r0(m.c)} g carb · ${r0(m.g)} g grasa`;
+    p.textContent = `${fmtN(g)} ${unidadDe(s.food)} → ${r0(m.k)} kcal · ${r0(m.p)} g proteína · ${r0(m.c)} g carb · ${r0(m.g)} g grasa`;
     p.dataset.p = m.p; p.dataset.g = m.g; p.dataset.k = m.k;
     o.textContent = etiquetaOrigen(s.food, { ...base, origen: m.origen }); // fritura pesada cruda => estimado
     o.dataset.origen = m.origen;
@@ -344,9 +437,16 @@ export function mountComer(el, ctx) {
     const btn = sheet.querySelector('#agregar');
     const err = sheet.querySelector('#e-agregar');
     guardando = true; btn.disabled = true; err.textContent = '';
-    const { food, metodo, pesado } = s;
+    let { food } = s;
+    const { metodo, pesado } = s;
     const fecha = modoPlan ? fechaElegida : diaActivo(fechaElegida);
     try {
+      if (food.mercado) {
+        // Producto del mercado: se guarda solo como alimento propio (reutiliza el mismo producto si ya existe), sin formulario.
+        food = await asegurarPropio(api, food.producto);
+        if (s) s.food = food;
+        if (!catalogo.some((x) => x.id === food.id)) catalogo.push(food);
+      }
       if (modoPlan) {
         const dia = ((await api.plan.get(fecha, fecha)) || {})[fecha] || {};
         const item = { food_id: food.id, nombre: food.nombre, gramos: r.g, estado: metodo === 'crudo' || r.pesadoComo === 'crudo' ? 'crudo' : 'cocido' };
@@ -356,12 +456,13 @@ export function mountComer(el, ctx) {
       } else await api.diary.add({
         fecha, comida, food_id: food.id, nombre: food.nombre, metodo, pesado_como: r.pesadoComo,
         gramos: r.g, aceite: r.aceite, macros: { k: r.m.k, p: r.m.p, c: r.m.c, g: r.m.g }, origen: r.m.origen,
+        ...(esLiquido(food) ? { unidad: 'ml' } : {}),
       });
     } catch (e) {
       guardando = false;
       if (!alive()) return;
       btn.disabled = false;
-      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : (modoPlan || (e && e.code === 'quota')) && e && e.message ? e.message : 'Algo falló, intenta de nuevo.';
+      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : (modoPlan || (e && e.code === 'quota') || (s && s.food && s.food.mercado)) && e && e.message ? e.message : 'Algo falló, intenta de nuevo.';
       return;
     }
     const prof = ctx.profile;

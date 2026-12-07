@@ -39,7 +39,7 @@ function entradaHtml(e, editable = false) {
   return `<li class="entry" data-id="${esc(e.id)}">
     <${tag} data-id="${esc(e.id)}">
       <span class="entry-nombre">${esc(e.nombre)}</span>
-      <span class="entry-meta"><span class="muted">${esc(fmtG(e.gramos))} g</span>${chip ? ` <span class="chip-sm">${esc(chip)}</span>` : ''}${e.origen === 'estimado' ? ' <span class="chip-sm est">estimado</span>' : ''}</span>
+      <span class="entry-meta"><span class="muted">${esc(fmtG(e.gramos))} ${e.unidad === 'ml' ? 'ml' : 'g'}</span>${chip ? ` <span class="chip-sm">${esc(chip)}</span>` : ''}${e.origen === 'estimado' ? ' <span class="chip-sm est">estimado</span>' : ''}</span>
     </${editable ? 'button' : 'div'}>
     <div class="entry-num"><b>${r0(m.k)}</b> kcal<br><span class="muted">P ${r0(m.p)} g</span></div>
     <button class="del" type="button" data-id="${esc(e.id)}" aria-label="Eliminar ${esc(e.nombre)}">×</button>

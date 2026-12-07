@@ -4,6 +4,7 @@ import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
 import { fmtN, parseNum } from './progreso.js';
 import { abrirVariedad } from './planprefs.js';
+import { esLiquido } from '../lib/unidad.js';
 import { todayCL, addDays, fmtCL } from '../lib/dates.js';
 import { tituloDia, chipMetodo, usadosDe } from '../lib/diario.js';
 import {
@@ -16,10 +17,10 @@ const metasDe = (p) => (p && p.metas) || { k: 0, p: 0, c: 0, g: 0 };
 const tituloFecha = (f, hoy) => (f === hoy ? `Hoy ${fmtCL(f).slice(0, 5)}` : tituloDia(f, hoy).replace(/-\d{4}$/, ''));
 export const rangoSemana = (inicio) => `${fmtCL(inicio)} al ${fmtCL(addDays(inicio, 6))}`;
 
-function itemHtml(it, i) {
+function itemHtml(it, i, food) {
   const chip = chipMetodo({ metodo: it.metodo, pesado_como: it.estado === 'crudo' ? 'crudo' : 'preparado' });
   return `<li class="plan-item" data-i="${i}"><span class="plan-item-n">${esc(it.nombre)}</span>
-    <span class="plan-item-m muted">${esc(fmtN(it.gramos))} g${chip ? ` · ${esc(chip)}` : ''}</span>
+    <span class="plan-item-m muted">${esc(fmtN(it.gramos))} ${esLiquido(food) ? 'ml' : 'g'}${chip ? ` · ${esc(chip)}` : ''}</span>
     <button type="button" class="del" data-quitar="${i}" aria-label="Quitar ${esc(it.nombre)}">×</button></li>`;
 }
 
@@ -33,7 +34,7 @@ export function diaHtml({ fecha, hoy, dia, catalogo, metas, dias }) {
     const k = r0(totalComida(items, catalogo).k);
     return `<div class="plan-comida" data-comida="${id}">
       <div class="plan-comida-head"><h3>${nombre}</h3><span class="muted">${k} kcal</span></div>
-      ${items.length ? `<ul class="plan-items">${items.map(itemHtml).join('')}</ul>` : ''}
+      ${items.length ? `<ul class="plan-items">${items.map((it, i) => itemHtml(it, i, mapaCatalogo(catalogo).get(it.food_id))).join('')}</ul>` : ''}
       <div class="plan-acciones"><button type="button" class="btn" data-agregar="${id}">Agregar</button>
         ${items.length ? `<button type="button" class="btn" data-diario="${id}"${pasado ? ' disabled' : ''}>Al diario</button>` : ''}</div>
     </div>`;
@@ -64,7 +65,7 @@ export function propuestaHtml(res, { hoy, metas, catalogo, conSeleccion }) {
   }
   const dias = conCambios.map((d) => {
     const comidas = COMIDAS_PLAN.filter(([id]) => d.comidas[id]).map(([id, nombre]) => `<div class="plan-prop-comida"><h3>${nombre}</h3>
-      <ul class="plan-items">${d.comidas[id].map((it, i) => itemHtml(it, i).replace(/<button[\s\S]*?<\/button>/, '')).join('')}</ul></div>`).join('');
+      <ul class="plan-items">${d.comidas[id].map((it, i) => itemHtml(it, i, mapaCatalogo(catalogo).get(it.food_id)).replace(/<button[\s\S]*?<\/button>/, '')).join('')}</ul></div>`).join('');
     return `<div class="plan-prop-dia" data-fecha="${esc(d.fecha)}"><div class="plan-dia-head"><h3>${esc(tituloFecha(d.fecha, hoy))}</h3>
         <span class="plan-total">${r0(d.total.k)} / ${r0(metas.k)} kcal · P ${r0(d.total.p)} / ${r0(metas.p)} g</span></div>
       <p class="muted">${d.cumple ? 'Queda dentro de ±5 % de tus metas.' : 'Queda cerca de tus metas, pero fuera de ±5 %.'}</p>
@@ -86,9 +87,9 @@ export function listaHtml(lista, checks, { compartir } = {}) {
   const secs = lista.secciones.map((s) => `<h3 class="compra-sec">${esc(s.nombre)}</h3><ul class="compra-lista">${s.items.map((it) => `
     <li class="compra-item${checks[it.clave] ? ' hecho' : ''}" data-food="${esc(it.food_id)}">
       <label class="compra-check"><input type="checkbox" data-clave="${esc(it.clave)}"${checks[it.clave] ? ' checked' : ''}>
-        <span class="compra-n">${esc(it.nombre)}</span><span class="compra-g">${esc(fmtCantidad(it.gramos))}</span></label>
-      <div class="compra-precio"><label class="sr" for="pr-${esc(it.food_id)}">Precio por kg de ${esc(it.nombre)}</label>
-        <input id="pr-${esc(it.food_id)}" data-precio="${esc(it.food_id)}" inputmode="numeric" autocomplete="off" placeholder="$ por kg" value="${it.precio ? esc(it.precio) : ''}">
+        <span class="compra-n">${esc(it.nombre)}</span><span class="compra-g">${esc(fmtCantidad(it.gramos, it.liquido))}</span></label>
+      <div class="compra-precio"><label class="sr" for="pr-${esc(it.food_id)}">Precio por ${it.liquido ? 'litro' : 'kg'} de ${esc(it.nombre)}</label>
+        <input id="pr-${esc(it.food_id)}" data-precio="${esc(it.food_id)}" inputmode="numeric" autocomplete="off" placeholder="$ por ${it.liquido ? 'litro' : 'kg'}" value="${it.precio ? esc(it.precio) : ''}">
         <span class="compra-costo muted" data-costo="${esc(it.food_id)}">${it.costo ? esc(fmtCLP(it.costo)) : ''}</span></div>
     </li>`).join('')}</ul>`).join('');
   return `<section class="card" id="compras"><h2>Lista de compras</h2>

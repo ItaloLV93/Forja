@@ -60,3 +60,18 @@ test('typo mientras se escribe: camaro encuentra Camarón', () => {
 test('salida temprana por largo no rompe marraketa', () => {
   assert.ok(ids(searchFoods('marraketa', foods)).includes('pan'));
 });
+
+test('marca indexada: nombre + marca en cualquier orden, y la marca sola', () => {
+  const lista = [
+    { id: 'c-1', nombre: 'Queso Ranco', marca: 'Colún', fuente: 'Propio' },
+    { id: 'c-2', nombre: 'Queso Ranco', marca: 'Soprole', fuente: 'Propio' },
+    { id: 'g-1', nombre: 'Queso gouda', fuente: 'forja' },
+    { id: 'c-3', nombre: 'Yoghurt Protein Plus', marca: null, fuente: 'Propio' },
+  ];
+  assert.deepEqual(ids(searchFoods('queso colun ranco', lista)), ['c-1']);
+  assert.deepEqual(ids(searchFoods('COLÚN', lista)), ['c-1']);
+  assert.deepEqual(ids(searchFoods('ranco soprole', lista)), ['c-2']);
+  assert.deepEqual(ids(searchFoods('colun queso', lista)), ['c-1']);
+  assert.deepEqual(ids(searchFoods('queso', lista)).slice(0, 3).sort(), ['c-1', 'c-2', 'g-1']);
+  assert.deepEqual(ids(searchFoods('yoghurt', lista)), ['c-3']);
+});

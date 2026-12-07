@@ -358,12 +358,12 @@
   ],
   "categoria": "bebida",
   "per100": {
-   "k": 42,
+   "k": 44,
    "p": 0,
-   "c": 10.6,
+   "c": 11,
    "g": 0,
    "fib": 0,
-   "na": 4
+   "na": 7
   },
   "variantes": [],
   "rend": null,
@@ -376,13 +376,18 @@
    {
     "nombre": "1 lata",
     "g": 350
+   },
+   {
+    "nombre": "1 botella chica",
+    "g": 500
    }
   ],
   "seccion_compra": "bebidas",
-  "fuente": "USDA FoodData Central",
-  "fuente_url": "https://getfoodfacts.com/food/beverages-carbonated-cola-regular-174852",
+  "fuente": "Ficha de tienda Jumbo: Coca-Cola Original lata 350 ml",
+  "fuente_url": "https://www.jumbo.cl/pack-bebida-coca-cola-6-unid-350-cc-c-u/p",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Bebida cola zero",
@@ -411,13 +416,18 @@
    {
     "nombre": "1 lata",
     "g": 350
+   },
+   {
+    "nombre": "1 botella chica",
+    "g": 500
    }
   ],
   "seccion_compra": "bebidas",
   "fuente": "USDA FoodData Central",
   "fuente_url": "https://fdc.nal.usda.gov/",
   "marca": null,
-  "verificado": false
+  "verificado": false,
+  "liquido": true
  },
  {
   "nombre": "Bebida energética",
@@ -447,7 +457,8 @@
   "fuente": "Etiquetado nutricional típico de marcas en Chile (valor genérico aproximado)",
   "fuente_url": null,
   "marca": null,
-  "verificado": false
+  "verificado": false,
+  "liquido": true
  },
  {
   "nombre": "Bebida isotónica",
@@ -477,7 +488,8 @@
   "fuente": "USDA FoodData Central (SR Legacy): Sports drink, Gatorade fruit-flavored, ready-to-drink",
   "fuente_url": "https://recipetips.com/usda/food-nutrition/t--14460/sports-drink-pepsico-quakergatorade-gatorade-fruitflavored-readytodrink.asp",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Café negro sin azúcar",
@@ -507,7 +519,8 @@
   "fuente": "USDA FoodData Central",
   "fuente_url": "https://getfoodfacts.com/food/beverages-coffee-brewed-prepared-with-tap-water-171890",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Cerveza",
@@ -541,7 +554,8 @@
   "fuente": "USDA FoodData Central",
   "fuente_url": "https://getfoodfacts.com/food/alcoholic-beverage-beer-regular-all-168746",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Jugo néctar de durazno",
@@ -575,7 +589,8 @@
   "fuente": "Etiquetado nutricional típico de marcas en Chile (valor genérico aproximado)",
   "fuente_url": null,
   "marca": null,
-  "verificado": false
+  "verificado": false,
+  "liquido": true
  },
  {
   "nombre": "Leche chocolatada",
@@ -604,7 +619,8 @@
   "fuente": "USDA FoodData Central (SR Legacy): Milk, chocolate, fluid, commercial, reduced fat, with added calcium",
   "fuente_url": "https://tools.myfooddata.com/print/173450/100g/1",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Pisco 40°",
@@ -633,7 +649,8 @@
   "fuente": "USDA FoodData Central (SR Legacy): Alcoholic beverage, distilled, 80 proof (equivalente a pisco 40°)",
   "fuente_url": "https://www.recipal.com/ingredients/4140-nutrition-facts-calories-protein-carbs-fat-alcoholic-beverage-distilled-all-gin-rum-vodka-whiskey-80-proof",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Té sin azúcar",
@@ -663,7 +680,8 @@
   "fuente": "USDA FoodData Central",
   "fuente_url": "https://www.recipal.com/ingredients/11229-nutrition-facts-calories-protein-carbs-fat-tea-black-brewed-prepared-with-tap-water",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Vino tinto",
@@ -692,7 +710,8 @@
   "fuente": "USDA FoodData Central",
   "fuente_url": "https://getfoodfacts.com/food/alcoholic-beverage-wine-table-red-173190",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Chorizo",
@@ -3383,7 +3402,8 @@
   "fuente": "USDA FoodData Central (SR Legacy)",
   "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/milk-nonfat-fluid-with-added-vitamin-a-and-vitamin-d.html",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Leche en polvo descremada",
@@ -3483,7 +3503,8 @@
   "fuente": "USDA FoodData Central (SR Legacy)",
   "fuente_url": "https://happyforks.com/food/milk/3651",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Leche semidescremada",
@@ -3517,7 +3538,8 @@
   "fuente": "USDA FoodData Central (SR Legacy)",
   "fuente_url": "https://happyforks.com/food/milk/5770",
   "marca": null,
-  "verificado": true
+  "verificado": true,
+  "liquido": true
  },
  {
   "nombre": "Queso cheddar",

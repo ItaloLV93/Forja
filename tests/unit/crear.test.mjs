@@ -67,3 +67,36 @@ test('validarFormAlimento: codigo opcional solo con dígitos', () => {
   assert.equal('codigo' in validarFormAlimento({ ...base, codigo: 'abc' }).valores, false);
   assert.equal('codigo' in validarFormAlimento(base).valores, false);
 });
+
+import { convertirPorPorcion, avisosAlimento } from '../../src/lib/crear.js';
+
+test('por porción: convierte a 100 g con el tamaño de la porción y guarda la porción', () => {
+  assert.deepEqual(convertirPorPorcion({ k: '90', p: '3', c: '15', g: '1,5' }, '30'), { k: 300, p: 10, c: 50, g: 5 });
+  assert.equal(convertirPorPorcion({ k: '90', p: '3', c: '15', g: 'x' }, '30'), null);
+  assert.equal(convertirPorPorcion({ k: '90', p: '3', c: '15', g: '1' }, '0'), null);
+  const r = validarFormAlimento({ ...base, k: '90', p: '3', c: '15', g: '1,5', modo: 'porcion', porcionG: '30' });
+  assert.deepEqual(r.errores, {});
+  assert.deepEqual(r.valores.per100, { k: 300, p: 10, c: 50, g: 5 });
+  assert.deepEqual(r.valores.porciones, [{ nombre: '1 porción', g: 30, estado: 'cocido' }]);
+  assert.ok(validarFormAlimento({ ...base, modo: 'porcion', porcionG: '' }).errores.porcionG);
+  assert.ok(validarFormAlimento({ ...base, modo: 'porcion', porcionG: '6000' }).errores.porcionG);
+  // valores fuera de rango por 100 g tras convertir
+  assert.ok(validarFormAlimento({ ...base, k: '900', p: '3', c: '15', g: '1', modo: 'porcion', porcionG: '10' }).errores.k);
+});
+
+test('marca y tamaño del envase: validación y salida', () => {
+  const r = validarFormAlimento({ ...base, marca: '  Colún ', envase: '250' });
+  assert.equal(r.valores.marca, 'Colún'); assert.equal(r.valores.envase_g, 250);
+  assert.ok(validarFormAlimento({ ...base, marca: 'M'.repeat(41) }).errores.marca);
+  assert.ok(validarFormAlimento({ ...base, envase: '0' }).errores.envase);
+  assert.ok(validarFormAlimento({ ...base, envase: '20001' }).errores.envase);
+  assert.equal('marca' in validarFormAlimento(base).valores, false);
+});
+
+test('avisos: kcal vs macros y macros sobre 100 g (no bloquean)', () => {
+  assert.deepEqual(avisosAlimento({ k: '165', p: '10', c: '20', g: '5' }), []);
+  assert.equal(avisosAlimento({ k: '900', p: '10', c: '20', g: '5' }).length, 1);
+  assert.match(avisosAlimento({ k: '700', p: '50', c: '40', g: '30' }).join(' '), /suman más de 100 g/);
+  const r = validarFormAlimento({ ...base, k: '700', p: '50', c: '40', g: '30' });
+  assert.deepEqual(r.errores, {}); // solo aviso
+});

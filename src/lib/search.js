@@ -42,7 +42,10 @@ const cache = new WeakMap();
 function tokens(food) {
   let t = cache.get(food);
   if (!t) {
-    const names = [food.nombre, ...(Array.isArray(food.sinonimos) ? food.sinonimos : [])]
+    const marca = typeof food.marca === 'string' ? food.marca : '';
+    // La marca se indexa sola y junto al nombre (en ambos órdenes): "queso colun ranco" calza con "Queso Ranco" + "Colún".
+    const names = [food.nombre, ...(Array.isArray(food.sinonimos) ? food.sinonimos : []),
+      ...(marca ? [marca, `${food.nombre} ${marca}`] : [])]
       .map(norm)
       .filter(Boolean);
     t = names.map((full) => ({ full, words: full.split(' ') }));

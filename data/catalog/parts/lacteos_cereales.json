@@ -189,7 +189,8 @@
     "fuente": "USDA FoodData Central (SR Legacy)",
     "fuente_url": "https://happyforks.com/food/milk/3651",
     "marca": null,
-    "verificado": true
+    "verificado": true,
+    "liquido": true
   },
   {
     "nombre": "Leche semidescremada",
@@ -223,7 +224,8 @@
     "fuente": "USDA FoodData Central (SR Legacy)",
     "fuente_url": "https://happyforks.com/food/milk/5770",
     "marca": null,
-    "verificado": true
+    "verificado": true,
+    "liquido": true
   },
   {
     "nombre": "Leche descremada",
@@ -257,7 +259,8 @@
     "fuente": "USDA FoodData Central (SR Legacy)",
     "fuente_url": "https://triagemethod.com/tools/human-nutrition-explorer/food/milk-nonfat-fluid-with-added-vitamin-a-and-vitamin-d.html",
     "marca": null,
-    "verificado": true
+    "verificado": true,
+    "liquido": true
   },
   {
     "nombre": "Leche en polvo entera",

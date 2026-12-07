@@ -213,3 +213,12 @@ test('codigo de barras: se guarda, se edita, se valida y viaja en el respaldo', 
   malo.data.foods[0].codigo = 'zzz';
   await assert.rejects(mk().backup.importJson(malo), /no es un respaldo de Forja/);
 });
+
+test('alimento propio con marca, origen y envase: se validan y se guardan', async () => {
+  const api = createLocalApi({ storage: memStorage(), loadSeed: async () => seed });
+  const f = await api.foods.createCustom({ nombre: 'Queso Ranco', marca: 'Colún', origen: 'openfoodfacts', envase_g: 250, codigo: '7801234000011', listo: true, per100: { k: 330, p: 22, c: 1.5, g: 26 } });
+  assert.equal(f.marca, 'Colún'); assert.equal(f.origen, 'openfoodfacts'); assert.equal(f.envase_g, 250);
+  await assert.rejects(() => api.foods.createCustom({ nombre: 'X', marca: 'M'.repeat(41), per100: { k: 1, p: 0, c: 0, g: 0 } }), /marca/);
+  await assert.rejects(() => api.foods.createCustom({ nombre: 'X', envase_g: 0, per100: { k: 1, p: 0, c: 0, g: 0 } }), /envase/);
+  await assert.rejects(() => api.foods.createCustom({ nombre: 'X', marca: 5, per100: { k: 1, p: 0, c: 0, g: 0 } }), /marca/);
+});

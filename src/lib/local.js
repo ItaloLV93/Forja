@@ -43,8 +43,8 @@ export const MAX_SERIES_SESION = 300;
 const COMIDAS_DIARIO = ['desayuno', 'almuerzo', 'cena', 'snack'];
 const PROHIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);
 export const CAMPOS_MEDIDA = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'cuello'];
-const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite'];
-const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'codigo', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra', 'receta'];
+const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite', 'unidad'];
+const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'codigo', 'origen', 'envase_g', 'contenido', 'liquido', 'tienda', 'url', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra', 'receta'];
 const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 // Código de barras opcional: texto de 1 a 14 dígitos.
 export const codigoValido = (c) => typeof c === 'string' && /^\d{1,14}$/.test(c);
@@ -58,7 +58,8 @@ function saneaEntrada(e) {
   if ('nombre' in e) e.nombre = String(e.nombre == null ? '' : e.nombre).slice(0, 200);
   if ('gramos' in e && !numOk(e.gramos)) e.gramos = 0;
   if ('comida' in e && !COMIDAS_DIARIO.includes(e.comida)) e.comida = 'snack';
-  for (const k of ['metodo', 'pesado_como', 'origen', 'aceite']) if (k in e && e[k] != null && typeof e[k] !== 'string') delete e[k];
+  for (const k of ['metodo', 'pesado_como', 'origen', 'aceite', 'unidad']) if (k in e && e[k] != null && typeof e[k] !== 'string') delete e[k];
+  if ('unidad' in e && e.unidad !== 'ml') delete e.unidad;
   if ('macros' in e) {
     const m = esObjeto(e.macros) ? e.macros : {};
     e.macros = {};
@@ -72,6 +73,13 @@ function validarAlimento(f) {
   if (nombre.length > 80) throw new Error('El nombre puede tener hasta 80 caracteres.');
   if (f.receta != null && !recetaValida(f.receta)) throw new Error('La receta no es válida.');
   if (f.codigo != null && !codigoValido(f.codigo)) throw new Error('El código de barras no es válido.');
+  if (f.marca != null && (typeof f.marca !== 'string' || f.marca.length > 40)) throw new Error('La marca puede tener hasta 40 caracteres.');
+  if (f.origen != null && (typeof f.origen !== 'string' || f.origen.length > 20)) throw new Error('El origen no es válido.');
+  if (f.envase_g != null && (!numOk(f.envase_g) || f.envase_g < 1 || f.envase_g > 20000)) throw new Error('El tamaño del envase debe estar entre 1 y 20000 g.');
+  if (f.contenido != null && (typeof f.contenido !== 'string' || f.contenido.length > 24)) throw new Error('El contenido puede tener hasta 24 caracteres.');
+  if (f.liquido != null && typeof f.liquido !== 'boolean') throw new Error('El dato de líquido no es válido.');
+  if (f.tienda != null && (typeof f.tienda !== 'string' || f.tienda.length > 30)) throw new Error('La tienda no es válida.');
+  if (f.url != null && (typeof f.url !== 'string' || f.url.length > 200 || !/^https:\/\//.test(f.url))) throw new Error('El enlace no es válido.');
   const p = f.per100;
   if (!esObjeto(p)) throw new Error('Faltan los valores por 100 g.');
   const per100 = {};

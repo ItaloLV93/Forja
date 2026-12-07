@@ -3,6 +3,7 @@
 // { food_id, nombre, gramos, estado: 'crudo'|'cocido', metodo?, aceite? }.
 import { entryMacros, methodsFor, esListo } from './cooking.js';
 import { addDays } from './dates.js';
+import { esLiquido } from './unidad.js';
 
 export const COMIDAS_PLAN = [
   ['desayuno', 'Desayuno'], ['almuerzo', 'Almuerzo'], ['once', 'Once'], ['cena', 'Cena'], ['snack', 'Snack'],
@@ -86,6 +87,7 @@ export function entradasDePlan({ fecha, comida, dia, catalogo }) {
       entradas.push({
         fecha, comida: comidaDiario(id), food_id: it.food_id, nombre: food.nombre || it.nombre, metodo: m.metodo, pesado_como: m.pesadoComo,
         gramos: it.gramos, aceite: it.aceite || 'nada', macros: { k: m.k, p: m.p, c: m.c, g: m.g }, origen: m.origen,
+        ...(esLiquido(food) ? { unidad: 'ml' } : {}),
       });
     }
   }
@@ -374,16 +376,16 @@ function acumular(item, mapa, acum, prof) {
   }
   const m = food ? macrosItem(item, food) : null;
   const crudo = m && num(m.gramosCrudoEq) > 0 ? m.gramosCrudoEq : gramos;
-  const prev = acum.get(item.food_id) || { food_id: item.food_id, nombre: (food && food.nombre) || item.nombre || item.food_id, seccion: (food && food.seccion_compra) || 'almacen', gramos: 0 };
+  const prev = acum.get(item.food_id) || { food_id: item.food_id, nombre: (food && food.nombre) || item.nombre || item.food_id, seccion: (food && food.seccion_compra) || 'almacen', gramos: 0, liquido: esLiquido(food) };
   prev.gramos += crudo;
   acum.set(item.food_id, prev);
 }
 
 const aCLP = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 export const fmtCLP = (n) => `$${aCLP(n)}`;
-export function fmtCantidad(g) {
-  if (g >= 1000) return `${String(Math.round((g / 1000) * 100) / 100).replace('.', ',')} kg`;
-  return `${Math.round(g)} g`;
+export function fmtCantidad(g, liquido = false) {
+  if (g >= 1000) return `${String(Math.round((g / 1000) * 100) / 100).replace('.', ',')} ${liquido ? 'L' : 'kg'}`;
+  return `${Math.round(g)} ${liquido ? 'ml' : 'g'}`;
 }
 
 // -> { secciones: [{ id, nombre, items: [{ food_id, nombre, gramos, clave, precio?, costo? }] }], total: CLP|null, sinPrecio, desde, hasta }
@@ -399,7 +401,7 @@ export function listaCompras({ plan, catalogo, desde, hasta, precios } = {}) {
   let total = 0; let conPrecio = 0; let sinPrecio = 0;
   for (const a of acum.values()) {
     const gramos = Math.max(10, Math.round(a.gramos / 10) * 10);
-    const item = { food_id: a.food_id, nombre: a.nombre, gramos, clave: claveCompra(desde || '', a.food_id) };
+    const item = { food_id: a.food_id, nombre: a.nombre, gramos, clave: claveCompra(desde || '', a.food_id), ...(a.liquido ? { liquido: true } : {}) };
     const precio = Object.hasOwn(pr, a.food_id) ? num(pr[a.food_id]) : 0;
     if (precio > 0) { item.precio = precio; item.costo = Math.round((gramos / 1000) * precio); total += item.costo; conPrecio++; } else sinPrecio++;
     const sec = NOMBRE_SECCION[a.seccion] ? a.seccion : 'otros';
@@ -418,7 +420,7 @@ export function listaComprasTexto(lista, { titulo = 'Lista de compras', rango = 
   if (!lista || !lista.secciones.length) { l.push('', 'No hay nada por comprar.'); return l.join('\n'); }
   for (const s of lista.secciones) {
     l.push('', s.nombre.toUpperCase());
-    for (const it of s.items) l.push(`- ${it.nombre}: ${fmtCantidad(it.gramos)}${it.costo ? ` (${fmtCLP(it.costo)})` : ''}`);
+    for (const it of s.items) l.push(`- ${it.nombre}: ${fmtCantidad(it.gramos, it.liquido)}${it.costo ? ` (${fmtCLP(it.costo)})` : ''}`);
   }
   if (lista.total != null) l.push('', `Total estimado: ${fmtCLP(lista.total)}${lista.sinPrecio ? ` (${lista.sinPrecio} sin precio)` : ''}`);
   return l.join('\n');

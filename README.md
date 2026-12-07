@@ -10,6 +10,14 @@ Si `src/config.js` no tiene datos de Supabase, Forja funciona sola en el teléfo
 - **Las fotos de progreso no van en el respaldo** (quedan en este dispositivo).
 - Instalar en iPhone: abre la página en Safari, toca **Compartir** y luego **Añadir a pantalla de inicio** (en algunos iPhone dice **Agregar**). En Android (Chrome): menú de tres puntos y **Instalar app**.
 
+## Productos del mercado
+
+Al buscar un alimento (modo personal) aparecen, además del catálogo genérico, productos reales del mercado chileno: marca, contenido y macros por 100 g/ml y por porción. Salen de `data/productos_cl.json` (283 productos), que se carga una vez, queda en el caché del service worker y funciona sin conexión. Al agregar un producto se guarda solo como alimento propio (sin duplicar el mismo marca + nombre + contenido). Si no está, **Agregar desde la etiqueta** (por porción o por 100 g/ml) o **Escanear código**.
+
+- **Origen y límite de los datos:** los valores se copiaron a mano de las fichas de producto de Jumbo (algunos de All Nutrition y Open Food Facts), a diciembre de 2026. No es un catálogo completo ni se actualiza solo, y la ficha puede diferir del envase que tengas: la app lo avisa ("Datos de la ficha de <tienda>; verifica tu envase"). Open Food Facts casi no tiene datos de Chile, así que no se consulta por texto; solo por código de barras en el escáner.
+- Formato compacto del JSON (columnas y unidades) documentado en `src/lib/productos.js`. Para agregar productos, añade filas al arreglo `items` y sube la versión del service worker.
+- Líquidos (`liquido`): se muestran y se ingresan en ml (1 ml = 1 g internamente) en búsqueda, diario, plan y lista de compras.
+
 ## Ejecutar
 
 Los módulos no cargan desde `file://`; sirve la carpeta:

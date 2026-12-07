@@ -25,6 +25,8 @@ E3 Progreso: registro de peso, medidas y fotos de progreso; vista Semana (promed
 
 E4 Escáner de código de barras: BarcodeDetector con alternativa ZXing, consulta a Open Food Facts, guardar como alimento propio, ingreso manual.
 
+E4b Productos del mercado: catálogo local `data/productos_cl.json` (fichas de tienda) con búsqueda tolerante a tildes y typos, guardado automático como alimento propio, "Agregar desde la etiqueta" y líquidos en ml.
+
 E5 Plan semanal y lista de compras: plan por día y comida, "Completar semana" por reglas, lista agrupada por sección en peso crudo, con marcar comprado y costo opcional.
 
 E6 Entrenamiento: rutinas, biblioteca de ejercicios, registro de series, progresión, descanso, modo guiado con pantalla activa (Wake Lock) y calculadora de discos.

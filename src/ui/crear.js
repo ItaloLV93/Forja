@@ -2,6 +2,7 @@
 import { esc } from './html.js';
 import { searchFoods } from '../lib/search.js';
 import { esLiquido } from '../lib/unidad.js';
+import { estadoDe } from '../lib/estado.js';
 import { CATEGORIAS, SECCIONES, MAX_PORCIONES_ALIMENTO, kcalDesdeMacros, avisosAlimento, convertirPorPorcion, validarFormAlimento, validarFormReceta } from '../lib/crear.js';
 
 const fmtN = (n) => { const x = Number(n); return Number.isFinite(x) ? String(Math.round(x * 10) / 10).replace('.', ',') : '0'; };
@@ -46,6 +47,7 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
     let porc = ((food && food.porciones) || []).map((p) => ({ nombre: p.nombre, g: fmtN(p.g), estado: p.estado === 'crudo' ? 'crudo' : 'cocido' }));
     const rendInicial = food && Number(food.rend) > 0 ? fmtN(food.rend) : '';
 
+    const estadoInicial = food ? estadoDe(food) : '';
     let modo = 'f100';
     let liquido = !!(food && esLiquido(food));
     sheet.innerHTML = `${cabecera(titulo || (editando ? 'Editar alimento' : 'Crear alimento'))}
@@ -57,6 +59,10 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
         <input id="c-contenido" maxlength="24" autocomplete="off" value="${esc(food && food.contenido ? food.contenido : '')}" placeholder="Ej: 400 g"></div></div>
       <div class="field"><label for="c-cat">Categoría</label>
         <select id="c-cat">${opciones(CATEGORIAS, (food && food.categoria) || 'preparacion')}</select></div>
+      <div class="field"><label for="c-estado">Estado de los valores</label>
+        <select id="c-estado"><option value="">Sin indicar / no aplica</option>
+          <option value="crudo"${estadoInicial === 'crudo' ? ' selected' : ''}>Crudo o seco (como viene en el paquete)</option>
+          <option value="cocido"${estadoInicial === 'cocido' ? ' selected' : ''}>Cocido o preparado</option></select></div>
       <div class="field"><button type="button" class="chip" id="c-liquido" aria-pressed="${liquido}">Es líquido (se mide en ml)</button></div>
       <fieldset class="field" id="c-modo"><legend>Valores de la etiqueta</legend><div class="chips">
         <button type="button" class="chip" data-modo="f100" aria-pressed="true">Por 100 g</button>
@@ -127,13 +133,19 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
       liquido = !liquido;
       $('#c-liquido').setAttribute('aria-pressed', String(liquido));
     });
-    $('#c-cocina').addEventListener('click', () => {
+    function fijarCocina(valor) {
       leerPorciones();
-      cocina = !cocina;
+      cocina = valor;
       $('#c-cocina').setAttribute('aria-pressed', String(cocina));
       $('#c-rend-box').hidden = !cocina;
       pintarPorciones();
+    }
+    $('#c-cocina').addEventListener('click', () => {
+      fijarCocina(!cocina);
+      if (cocina && !valor('#c-estado')) $('#c-estado').value = 'crudo'; // lo que se cocina se carga como crudo
+      if (cocina && valor('#c-estado') === 'cocido') $('#c-estado').value = 'crudo';
     });
+    $('#c-estado').addEventListener('change', () => { if (valor('#c-estado') === 'cocido' && cocina) fijarCocina(false); });
     $('#c-addporcion').addEventListener('click', () => {
       leerPorciones();
       if (porc.length >= MAX_PORCIONES_ALIMENTO) { $('#c-err').textContent = `Puedes guardar hasta ${MAX_PORCIONES_ALIMENTO} porciones.`; return; }
@@ -152,7 +164,7 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
     $('#c-guardar').addEventListener('click', () => {
       leerPorciones();
       const { errores, valores } = validarFormAlimento({
-        nombre: valor('#c-nombre'), categoria: valor('#c-cat'), codigo: (food && food.codigo) || codigo, marca: valor('#c-marca'), contenido: valor('#c-contenido'), liquido, modo, porcionG: valor('#c-porcg'), ...macros(), cocina, rend: valor('#c-rend'), porciones: porc, seccion: valor('#c-seccion'),
+        nombre: valor('#c-nombre'), categoria: valor('#c-cat'), codigo: (food && food.codigo) || codigo, marca: valor('#c-marca'), contenido: valor('#c-contenido'), liquido, modo, porcionG: valor('#c-porcg'), ...macros(), cocina, estado: valor('#c-estado'), rend: valor('#c-rend'), porciones: porc, seccion: valor('#c-seccion'),
       });
       if (!valores) { $('#c-err').textContent = Object.values(errores)[0]; return; }
       // Si cambian los valores nutricionales, ya no son los de la ficha de la tienda.

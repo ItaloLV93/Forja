@@ -7,6 +7,7 @@ import { mountSuplementosHoy } from './suplementos.js';
 import { cargarDatos, referenciaMantenimiento, parseNum, fmtN } from './progreso.js';
 import { targetsParaFecha } from '../lib/metas.js';
 import { promedioSemana, alertas as calcAlertas, limpiarPesos } from '../lib/coach.js';
+import { etiquetaEntrada } from '../lib/estado.js';
 import { COMIDAS, tituloDia, diaActivo, diaGuardado, sumarMacros, escalaDisco, chipMetodo, metaVasos, ML_VASO } from '../lib/diario.js';
 
 const MACROS = [
@@ -34,12 +35,13 @@ export function ringSvg(tot, metas) {
 
 function entradaHtml(e, editable = false) {
   const chip = chipMetodo(e);
+  const estado = etiquetaEntrada(e); // Crudo / En crudo (seco) / Cocido; las entradas antiguas no lo traen
   const m = e.macros || {};
   const tag = editable ? 'button type="button" class="entry-main entry-edit" aria-label="Editar ' + esc(e.nombre) + '"' : 'div class="entry-main"';
   return `<li class="entry" data-id="${esc(e.id)}">
     <${tag} data-id="${esc(e.id)}">
       <span class="entry-nombre">${esc(e.nombre)}</span>
-      <span class="entry-meta"><span class="muted">${esc(fmtG(e.gramos))} ${e.unidad === 'ml' ? 'ml' : 'g'}</span>${chip ? ` <span class="chip-sm">${esc(chip)}</span>` : ''}${e.origen === 'estimado' ? ' <span class="chip-sm est">estimado</span>' : ''}</span>
+      <span class="entry-meta"><span class="muted">${esc(fmtG(e.gramos))} ${e.unidad === 'ml' ? 'ml' : 'g'}</span>${chip ? ` <span class="chip-sm">${esc(chip)}</span>` : ''}${estado ? ` <span class="chip-sm estado" data-estado="${e.estado === 'cocido' ? 'cocido' : 'crudo'}">${esc(estado)}</span>` : ''}${e.origen === 'estimado' ? ' <span class="chip-sm est">estimado</span>' : ''}</span>
     </${editable ? 'button' : 'div'}>
     <div class="entry-num"><b>${r0(m.k)}</b> kcal<br><span class="muted">P ${r0(m.p)} g</span></div>
     <button class="del" type="button" data-id="${esc(e.id)}" aria-label="Eliminar ${esc(e.nombre)}">×</button>

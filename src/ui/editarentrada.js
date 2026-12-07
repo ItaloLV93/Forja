@@ -1,7 +1,7 @@
 // Hoja inferior para editar una entrada del diario (solo modo personal). Reutiliza las opciones
 // de preparación del flujo "Comer" y el cálculo de cooking.js.
 import { esc } from './html.js';
-import { opcionesHtml } from './addfood.js';
+import { opcionesHtml, conEstado, estadoHtml, textoPeso } from './addfood.js';
 import { entryMacros, per100For } from '../lib/cooking.js';
 import { esLiquido } from '../lib/unidad.js';
 import { todayCL } from '../lib/dates.js';
@@ -22,6 +22,7 @@ export function abrirEditarEntrada(opts) {
 
   sheet.innerHTML = `<div class="sheet-head"><h2 id="sheet-nombre" tabindex="-1">${esc(entry.nombre)}</h2>
       <button type="button" class="btn icon" id="cerrar" aria-label="Cerrar">×</button></div>
+    ${food ? estadoHtml(food) : ''}
     ${food ? '<div id="opciones">' + opcionesHtml(food, s) + '</div>' : '<p class="muted">Este alimento ya no está en el catálogo: se ajustan los macros según los gramos.</p>'}
     <div class="field"><label for="gramos">${u === 'ml' ? 'Mililitros (ml)' : 'Gramos'}</label>
       <input id="gramos" inputmode="decimal" autocomplete="off" value="${esc(fmtN(entry.gramos))}"></div>
@@ -29,7 +30,7 @@ export function abrirEditarEntrada(opts) {
       <select id="ed-comida">${COMIDAS.map(([id, n]) => `<option value="${esc(id)}"${id === comida ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
     <div class="field"><label for="ed-fecha">Fecha</label>
       <input id="ed-fecha" type="date" value="${esc(entry.fecha)}" max="${esc(hoy)}"></div>
-    <div class="preview-box" aria-live="polite"><p id="preview" class="preview"></p><p id="origen" class="origen muted"></p></div>
+    <div class="preview-box" aria-live="polite"><p id="preview" class="preview"></p><p id="equiv" class="muted"></p><p id="origen" class="origen muted"></p></div>
     <p class="err" id="e-editar" role="alert"></p>
     <button type="button" class="btn primary" id="guardar" disabled>Guardar cambios</button>
     <div class="sheet-acciones"><button type="button" class="btn peligro" id="eliminar">Eliminar</button>
@@ -56,11 +57,12 @@ export function abrirEditarEntrada(opts) {
     try { r = calcular(); } catch (e) { console.error(e); }
     if (!r) {
       p.textContent = raw ? `Ingresa ${u === 'ml' ? 'una cantidad' : 'un peso'} entre 1 y ${MAX_GRAMOS} ${u}.` : (u === 'ml' ? 'Ingresa los mililitros.' : 'Ingresa los gramos.');
-      o.textContent = ''; btn.disabled = true; return;
+      o.textContent = ''; q('#equiv').textContent = ''; btn.disabled = true; return;
     }
     const { g, m, base } = r;
     p.textContent = `${fmtN(g)} ${u} → ${r0(m.k)} kcal · ${r0(m.p)} g proteína · ${r0(m.c)} g carb · ${r0(m.g)} g grasa`;
     p.dataset.k = m.k; p.dataset.p = m.p;
+    q('#equiv').textContent = food ? textoPeso(food, s.metodo, r) : '';
     o.textContent = base ? etiquetaOrigen(food, { ...base, origen: m.origen }) : '';
     btn.disabled = ocupado;
   }
@@ -99,7 +101,11 @@ export function abrirEditarEntrada(opts) {
     ocupado = true; q('#guardar').disabled = true; err.textContent = '';
     const patch = { fecha, comida, gramos: r.g, macros: { k: r.m.k, p: r.m.p, c: r.m.c, g: r.m.g }, origen: r.m.origen };
     if (u === 'ml') patch.unidad = 'ml';
-    if (food) { patch.metodo = s.metodo; patch.pesado_como = r.pesadoComo; patch.aceite = r.aceite; }
+    if (food) {
+      patch.metodo = s.metodo; patch.pesado_como = r.pesadoComo; patch.aceite = r.aceite;
+      const est = conEstado(food, s.metodo, r.pesadoComo);
+      if (est.estado) { patch.estado = est.estado; patch.seco = est.seco === true; }
+    }
     try {
       const fila = await api.diary.update(entry.id, patch);
       ocupado = false;

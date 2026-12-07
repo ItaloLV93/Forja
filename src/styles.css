@@ -180,6 +180,8 @@ button.entry-edit { min-height: 44px; padding: 0; border: 0; background: none; c
 .fav[aria-pressed="true"] { color: var(--amber); }
 .fav[aria-pressed="true"] svg { fill: currentColor; }
 .chip-sm.propio { background: transparent; border-color: var(--ember); color: var(--amber); }
+.chip-sm.estado { background: transparent; border-color: var(--amber); color: var(--amber); white-space: nowrap; }
+.chip-sm.estado[data-estado="cocido"] { border-color: var(--steel); color: var(--steel); }
 .sheet select { width: 100%; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); }
 .field-t { font-weight: 600; font-size: 14px; }
 .crear-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }

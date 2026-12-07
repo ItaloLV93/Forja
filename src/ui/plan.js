@@ -7,6 +7,7 @@ import { abrirVariedad } from './planprefs.js';
 import { esLiquido } from '../lib/unidad.js';
 import { todayCL, addDays, fmtCL } from '../lib/dates.js';
 import { tituloDia, chipMetodo, usadosDe } from '../lib/diario.js';
+import { etiquetaPeso, estadoDe, esSeco } from '../lib/estado.js';
 import {
   COMIDAS_PLAN, inicioSemana, diasSemana, totalDia, totalComida, mapaCatalogo, completarSemana, textoResumenPrefs, resumenPrefs, prefsVacias, listaCompras, listaComprasTexto, fmtCLP, fmtCantidad,
 } from '../lib/plan.js';
@@ -18,9 +19,11 @@ const tituloFecha = (f, hoy) => (f === hoy ? `Hoy ${fmtCL(f).slice(0, 5)}` : tit
 export const rangoSemana = (inicio) => `${fmtCL(inicio)} al ${fmtCL(addDays(inicio, 6))}`;
 
 function itemHtml(it, i, food) {
-  const chip = chipMetodo({ metodo: it.metodo, pesado_como: it.estado === 'crudo' ? 'crudo' : 'preparado' });
+  const chip = chipMetodo({ metodo: it.metodo, pesado_como: it.estado === 'crudo' ? 'crudo' : 'preparado', seco: it.estado === 'crudo' && esSeco(food) });
+  // Estado de lo que se pesó (Crudo, En crudo (seco), Cocido); solo para alimentos con estado.
+  const etq = !food ? '' : etiquetaPeso(food, it.estado === 'cocido' ? 'cocido' : 'crudo');
   return `<li class="plan-item" data-i="${i}"><span class="plan-item-n">${esc(it.nombre)}</span>
-    <span class="plan-item-m muted">${esc(fmtN(it.gramos))} ${esLiquido(food) ? 'ml' : 'g'}${chip ? ` · ${esc(chip)}` : ''}</span>
+    <span class="plan-item-m muted">${esc(fmtN(it.gramos))} ${esLiquido(food) ? 'ml' : 'g'}${chip ? ` · ${esc(chip)}` : ''}${etq ? ` · <span class="chip-sm estado" data-estado="${estadoDe(food) === 'cocido' || it.estado === 'cocido' ? 'cocido' : 'crudo'}">${esc(etq)}</span>` : ''}</span>
     <button type="button" class="del" data-quitar="${i}" aria-label="Quitar ${esc(it.nombre)}">×</button></li>`;
 }
 

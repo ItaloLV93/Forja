@@ -1,12 +1,12 @@
 // Flujo "Comer": buscar alimento, elegir preparación y cómo se pesó, ver macros en vivo y agregar.
 import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
-import { methodsFor, per100For, entryMacros, labelMetodo, esListo } from '../lib/cooking.js';
-import { searchFoods } from '../lib/search.js';
+import { methodsFor, per100For, entryMacros, labelMetodo, esListo, rendDe } from '../lib/cooking.js';
+import { estadoDe, esSeco, etiquetaEstado, etiquetaPeso, estadoPesado, textoEquivalencia, textoEquivalenciaCrudo, crudoACocido, buscarAlimentos, AVISO_SECO } from '../lib/estado.js';
 import { abrirCrear } from './crear.js';
 import { abrirEscaner } from './escaner.js';
 import { abrirEtiqueta } from './etiqueta.js';
-import { buscarProductos, alimentoDesdeProducto, asegurarPropio, buscarPropio } from '../lib/productos.js';
+import { buscarProductos, alimentoDesdeProducto, asegurarPropio, buscarPropio, categoriaPorNombre } from '../lib/productos.js';
 import { esLiquido, unidadDe } from '../lib/unidad.js';
 import { todayCL, addDays } from '../lib/dates.js';
 import { COMIDAS_PLAN, inicioSemana } from '../lib/plan.js';
@@ -20,6 +20,19 @@ const ACEITES = [['nada', 'Nada'], ['cdta', '1 cdta'], ['cda', '1 cda']];
 const MAX_RES = 30;
 const fmtN = (n) => { const x = Number(n); return Number.isFinite(x) ? String(Math.round(x * 10) / 10).replace('.', ',') : '0'; };
 const r0 = (x) => Math.round(Number(x) || 0);
+// "150 g cocido ≈ 65 g crudo": solo alimentos crudos con rendimiento conocido y un método de cocción elegido.
+export function textoPeso(food, metodo, r) {
+  if (estadoDe(food) !== 'crudo' || metodo === 'crudo') return '';
+  const rend = rendDe(food, metodo);
+  if (!rend) return '';
+  const u = unidadDe(food);
+  return r.pesadoComo === 'preparado' ? textoEquivalencia(r.g, r.m.gramosCrudoEq, u) : textoEquivalenciaCrudo(r.g, crudoACocido(r.g, rend), u);
+}
+// Campos `estado`/`seco` de la entrada del diario (solo si el alimento tiene estado).
+export function conEstado(food, metodo, pesadoComo) {
+  const { estado, seco } = estadoPesado(food, metodo, pesadoComo);
+  return estado ? { estado, ...(seco ? { seco: true } : {}) } : {};
+}
 
 function seg(name, legend, opts, actual) {
   return `<fieldset class="field" id="f-${name}"><legend>${legend}</legend><div class="seg">${opts.map(([v, t]) =>
@@ -34,7 +47,11 @@ export function opcionesHtml(food, s) {
     h += `<fieldset class="field" id="f-metodo"><legend>Preparación</legend><div class="chips">${metodos.map((m) =>
       `<button type="button" class="chip" data-metodo="${m}" aria-pressed="${m === s.metodo}">${esc(labelMetodo(m, food))}</button>`).join('')}</div></fieldset>`;
   }
-  if (s.metodo !== 'crudo') h += seg('pesado', '¿Cómo lo pesaste?', [['crudo', 'Crudo'], ['preparado', 'Ya preparado']], s.pesado);
+  if (s.metodo !== 'crudo') {
+    // Alimento crudo/seco: "Pesado: crudo / cocido" (los gramos cocidos se convierten a crudo con el rendimiento).
+    if (estadoDe(food) === 'crudo') h += seg('pesado', 'Pesado', [['crudo', esSeco(food) ? 'Crudo (seco)' : 'Crudo'], ['preparado', 'Cocido']], s.pesado);
+    else h += seg('pesado', '¿Cómo lo pesaste?', [['crudo', 'Crudo'], ['preparado', 'Ya preparado']], s.pesado);
+  }
   if (conAceite(s.metodo)) h += seg('aceite', 'Aceite agregado', ACEITES, s.aceite);
   return h;
 }
@@ -47,7 +64,9 @@ export function resultadoHtml(f, opts = {}) {
   const k = f.per100 && Number.isFinite(Number(f.per100.k)) ? Math.round(f.per100.k) : null;
   const sub = [f.marca, f.contenido, k != null ? `${k} kcal / 100 ${unidadDe(f)}` : ''].filter(Boolean).join(' · ');
   const propio = opts.fav !== undefined && esPropio(f);
-  const subHtml = sub || propio ? `<span class="muted">${propio ? '<span class="chip-sm propio">Propio</span> ' : ''}${esc(sub)}</span>` : '';
+  const etq = etiquetaEstado(f);
+  const chips = (propio ? '<span class="chip-sm propio">Propio</span> ' : '') + (etq ? `<span class="chip-sm estado" data-estado="${esc(estadoDe(f))}">${esc(etq)}</span> ` : '');
+  const subHtml = sub || chips ? `<span class="muted">${chips}${esc(sub)}</span>` : '';
   const star = opts.fav === undefined ? '' : `<button type="button" class="fav" data-fav="${esc(f.id)}" aria-pressed="${opts.fav ? 'true' : 'false'}" aria-label="Favorito: ${esc(f.nombre)}">${ESTRELLA}</button>`;
   return `<li class="res-item"><button type="button" class="result" data-id="${esc(f.id)}"><span class="result-nombre">${esc(f.nombre)}</span>${subHtml}</button>${star}</li>`;
 }
@@ -58,9 +77,10 @@ export function productoHtml(p, i) {
   const per = p.per100;
   const macros = (v) => `${fmtN(v.k)} kcal · P ${fmtN(v.p)} · C ${fmtN(v.c)} · G ${fmtN(v.g)}`;
   const sub = [p.marca, p.contenido].filter(Boolean).join(' · ');
+  const etq = etiquetaEstado({ estado: p.estado, categoria: categoriaPorNombre(p.nombre, p.liquido), nombre: p.nombre });
   const porc = p.porcion ? { k: per.k * p.porcion / 100, p: per.p * p.porcion / 100, c: per.c * p.porcion / 100, g: per.g * p.porcion / 100 } : null;
   return `<li class="res-item"><button type="button" class="result mercado" data-pid="${i}"><span class="result-nombre">${esc(p.nombre)}</span>`
-    + (sub ? `<span class="muted">${esc(sub)}</span>` : '')
+    + (sub || etq ? `<span class="muted">${etq ? `<span class="chip-sm estado" data-estado="${esc(p.estado)}">${esc(etq)}</span> ` : ''}${esc(sub)}</span>` : '')
     + `<span class="muted">${esc(macros(per))} por 100 ${u}</span>`
     + (porc ? `<span class="muted">Porción ${esc(fmtN(p.porcion))} ${u}: ${esc(macros(porc))}</span>` : '')
     + '</button></li>';
@@ -72,9 +92,19 @@ export function foodDeProducto(p) {
   return { ...a, id: `m:${p.clave}`, mercado: true, producto: p, verificado: false, fuente: p.tienda || 'Propio' };
 }
 
+// Origen de los datos: fichas de tienda (Jumbo, All Nutrition) u Open Food Facts (datos aportados por usuarios).
+export const esOff = (tienda) => /open ?food ?facts/i.test(String(tienda || ''));
 export function leyendaTienda(food) {
   if (!food || !food.tienda) return '';
+  if (esOff(food.tienda)) return '<p class="muted" id="f-tienda"><span class="chip-sm">Aportado por usuarios</span> Datos de Open Food Facts (aportados por usuarios); verifica tu envase.</p>';
   return `<p class="muted" id="f-tienda"><span class="chip-sm propio">Verificado en etiqueta de tienda</span> Datos de la ficha de ${esc(food.tienda)}; verifica tu envase.</p>`;
+}
+
+// Estado del alimento bajo el título: chip y, en productos secos, el aviso del paquete.
+export function estadoHtml(food) {
+  const etq = etiquetaEstado(food);
+  if (!etq) return '';
+  return `<p class="muted" id="f-estado"><span class="chip-sm estado" data-estado="${esc(estadoDe(food))}">${esc(etq)}</span>${esSeco(food) ? ` <span id="f-aviso-seco">${esc(AVISO_SECO)}</span>` : ''}</p>`;
 }
 
 export function mountComer(el, ctx) {
@@ -152,7 +182,7 @@ export function mountComer(el, ctx) {
     const q = input.value;
     let res;
     if (q.trim()) {
-      res = searchFoods(q, catalogo, { usados }).slice(0, MAX_RES);
+      res = buscarAlimentos(q, catalogo, { usados }).slice(0, MAX_RES);
       if (modoLocal) {
         // Tus alimentos y favoritos, luego productos del mercado, luego el catálogo genérico.
         const mios = res.filter((f) => esPropio(f) || favs.has(f.id));
@@ -342,13 +372,13 @@ export function mountComer(el, ctx) {
     const u = unidadDe(food);
     sheet.innerHTML = `<div class="sheet-head"><h2 id="sheet-nombre" tabindex="-1">${esc(food.nombre)}</h2>
         <button type="button" class="btn icon" id="cerrar" aria-label="Cerrar">×</button></div>
-      ${leyendaTienda(food)}${food.url && /^https:\/\//.test(food.url) ? `<p class="muted"><a href="${esc(food.url)}" target="_blank" rel="noopener noreferrer">Ver ficha de la tienda</a></p>` : ''}
+      ${estadoHtml(food)}${leyendaTienda(food)}${food.url && /^https:\/\//.test(food.url) ? `<p class="muted"><a href="${esc(food.url)}" target="_blank" rel="noopener noreferrer">Ver ficha de la tienda</a></p>` : ''}
       <div id="opciones">${opcionesHtml(food, s)}</div>
       <div class="field"><label for="gramos">${u === 'ml' ? 'Mililitros (ml)' : 'Gramos'}</label>
         <input id="gramos" inputmode="decimal" autocomplete="off" placeholder="Ej: ${u === 'ml' ? '250' : '150'}"></div>
       ${porciones.length ? `<div class="chips" id="porciones">${porciones.map((p) =>
         `<button type="button" class="chip" data-g="${esc(p.g)}"${pesadoDePorcion(p) ? ` data-pesado="${pesadoDePorcion(p)}"` : ''}>${esc(p.nombre)} (${esc(fmtN(p.g))} ${u})</button>`).join('')}</div>` : ''}
-      <div class="preview-box" aria-live="polite"><p id="preview" class="preview"></p><p id="origen" class="origen muted"></p></div>
+      <div class="preview-box" aria-live="polite"><p id="preview" class="preview"></p><p id="equiv" class="muted"></p><p id="origen" class="origen muted"></p></div>
       <p class="err" id="e-agregar" role="alert"></p>
       <button type="button" class="btn primary" id="agregar" disabled>${modoPlan ? 'Agregar al plan de' : 'Agregar a'} ${esc(NOMBRE_COMIDA[comida])}</button>
       ${modoLocal && esPropio(food) ? `<div class="sheet-acciones"><button type="button" class="btn" id="editar">Editar</button>
@@ -407,6 +437,7 @@ export function mountComer(el, ctx) {
 
   function preview() {
     if (!s) return;
+    const eq = sheet.querySelector('#equiv');
     const p = sheet.querySelector('#preview');
     const o = sheet.querySelector('#origen');
     const btn = sheet.querySelector('#agregar');
@@ -418,12 +449,14 @@ export function mountComer(el, ctx) {
       p.textContent = raw ? `Ingresa ${u === 'ml' ? 'una cantidad' : 'un peso'} entre 1 y ${MAX_GRAMOS} ${u}.` : (u === 'ml' ? 'Ingresa los mililitros.' : 'Ingresa los gramos.');
       delete p.dataset.p; delete p.dataset.g;
       o.textContent = '';
+      eq.textContent = '';
       btn.disabled = true;
       return;
     }
     const { g, m, base } = r;
     p.textContent = `${fmtN(g)} ${unidadDe(s.food)} → ${r0(m.k)} kcal · ${r0(m.p)} g proteína · ${r0(m.c)} g carb · ${r0(m.g)} g grasa`;
     p.dataset.p = m.p; p.dataset.g = m.g; p.dataset.k = m.k;
+    eq.textContent = textoPeso(s.food, s.metodo, r);
     o.textContent = etiquetaOrigen(s.food, { ...base, origen: m.origen }); // fritura pesada cruda => estimado
     o.dataset.origen = m.origen;
     btn.disabled = guardando;
@@ -456,6 +489,7 @@ export function mountComer(el, ctx) {
       } else await api.diary.add({
         fecha, comida, food_id: food.id, nombre: food.nombre, metodo, pesado_como: r.pesadoComo,
         gramos: r.g, aceite: r.aceite, macros: { k: r.m.k, p: r.m.p, c: r.m.c, g: r.m.g }, origen: r.m.origen,
+        ...conEstado(food, metodo, r.pesadoComo),
         ...(esLiquido(food) ? { unidad: 'ml' } : {}),
       });
     } catch (e) {

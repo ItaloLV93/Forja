@@ -25,6 +25,10 @@ export function abrirEtiqueta(sheet, { api, nombre = '', onGuardado, onCerrar })
     <div id="e-porcg-box">${campo('e-porcg', 'Tamaño de la porción (<span class="e-u">g</span>)')}</div>
     <p class="muted" id="e-base">Valores por porción</p>
     <div class="crear-grid">${campo('e-k', 'kcal')}${campo('e-p', 'Proteína (g)')}${campo('e-c', 'Carbohidratos (g)')}${campo('e-g', 'Grasas (g)')}</div>
+    <div class="field"><label for="e-estado">Estado de los valores</label>
+      <select id="e-estado"><option value="">Sin indicar / no aplica</option>
+        <option value="crudo">Crudo o seco (pasta, arroz, legumbres, carne sin cocer)</option>
+        <option value="cocido">Cocido o preparado</option></select></div>
     <div class="field"><button type="button" class="chip" id="e-liquido" aria-pressed="false">Es un líquido (se mide en ml)</button></div>
     <p class="muted" id="e-equiv" aria-live="polite"></p>
     <p class="aviso" id="e-aviso" role="status" aria-live="polite"></p>
@@ -32,7 +36,7 @@ export function abrirEtiqueta(sheet, { api, nombre = '', onGuardado, onCerrar })
     <button type="button" class="btn primary" id="e-guardar">Guardar y agregar</button>`;
 
   const v = (id) => $(id).value;
-  const leer = () => ({ nombre: v('#e-nombre'), marca: v('#e-marca'), contenido: v('#e-contenido'), modo, porcionG: v('#e-porcg'), k: v('#e-k'), p: v('#e-p'), c: v('#e-c'), g: v('#e-g'), liquido });
+  const leer = () => ({ nombre: v('#e-nombre'), marca: v('#e-marca'), contenido: v('#e-contenido'), modo, porcionG: v('#e-porcg'), k: v('#e-k'), p: v('#e-p'), c: v('#e-c'), g: v('#e-g'), liquido, estado: v('#e-estado') });
   function refrescar() {
     for (const el of sheet.querySelectorAll('.e-u')) el.textContent = u();
     $('#e-porcg-box').hidden = modo !== 'porcion';

@@ -5,6 +5,7 @@ import { todayCL, addDays, diaCorto } from '../lib/dates.js';
 import { abrirEditarEntrada } from './editarentrada.js';
 import { mountSuplementosHoy } from './suplementos.js';
 import { cargarDatos, referenciaMantenimiento, parseNum, fmtN } from './progreso.js';
+import { targetsParaFecha } from '../lib/metas.js';
 import { promedioSemana, alertas as calcAlertas, limpiarPesos } from '../lib/coach.js';
 import { COMIDAS, tituloDia, diaActivo, diaGuardado, sumarMacros, escalaDisco, chipMetodo, metaVasos, ML_VASO } from '../lib/diario.js';
 
@@ -68,7 +69,7 @@ export function alertaHoyHtml(lista) {
   return a ? `<a class="card alerta atencion" href="#semana" data-id="${esc(a.id)}"><h2>${esc(a.titulo)}</h2><p>${esc(a.texto)}</p><span class="link-txt">Ver Semana</span></a>` : '';
 }
 
-const metasDe = (profile) => (profile && profile.metas) || { k: 0, p: 0, c: 0, g: 0 };
+const metasDe = (profile, fecha) => (profile ? targetsParaFecha(profile, fecha || todayCL()) : { k: 0, p: 0, c: 0, g: 0 });
 
 export function kcalHtml(tot, metas) {
   const resto = r0(metas.k) - r0(tot.k);
@@ -110,10 +111,11 @@ export function aguaHtml(vasos, profile) {
 }
 
 // Esqueleto estable: solo los nodos de kcal y medidores son regiones aria-live.
-export function hoyBody({ entries, vasos, profile, editable = false }) {
-  const metas = metasDe(profile);
+export function hoyBody({ entries, vasos, profile, editable = false, dia = null }) {
+  const metas = metasDe(profile, dia);
   const tot = sumarMacros(entries);
   return `<p class="err hoy-err" role="alert"></p>
+    ${metas.recarga ? '<p class="chip-sm recarga" id="hoy-recarga">Día de recarga</p>' : ''}
     <div class="card kcal" id="kcal-card" aria-live="polite">${kcalHtml(tot, metas)}</div>
     <div class="card"><div class="meters" id="meters" aria-live="polite">${metersHtml(tot, metas)}</div></div>
     <div id="comidas">${comidasHtml(entries, editable)}</div>
@@ -148,8 +150,8 @@ export function mountHoy(el, ctx) {
   let listo = false;
   const q = (sel) => body.querySelector(sel);
   function pintar() {
-    if (!listo) { body.innerHTML = hoyBody({ entries, vasos, profile: ctx.profile, editable }); listo = true; return; }
-    const metas = metasDe(ctx.profile);
+    if (!listo) { body.innerHTML = hoyBody({ entries, vasos, profile: ctx.profile, editable, dia }); listo = true; return; }
+    const metas = metasDe(ctx.profile, dia);
     const tot = sumarMacros(entries);
     q('#kcal-card').innerHTML = kcalHtml(tot, metas);
     q('#meters').innerHTML = metersHtml(tot, metas);
@@ -240,7 +242,7 @@ export function mountHoy(el, ctx) {
     try { d = await cargarDatos(api, hoy); } catch { return; } // sin la franja la vista sigue funcionando
     if (!alive() || !tira.isConnected) return;
     const perfil = d.perfil || ctx.profile;
-    const metas = metasDe(perfil);
+    const metas = perfil ? (f) => targetsParaFecha(perfil, f) : {};
     const ref = referenciaMantenimiento({ perfil, pesos: d.pesos, diario: d.diario, hoy });
     const prom = promedioSemana(d.diario, metas, hoy, { mantenimiento: ref.kcal });
     const pesoHoy = (limpiarPesos(d.pesos).find((p) => p.fecha === hoy) || {}).kg;

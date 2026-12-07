@@ -3,6 +3,7 @@
 // ?fake=1&perfil=1 siembra además un perfil; ?fake=1&sesion=0 arranca sin sesión (pantalla de ingreso).
 import { ApiError } from '../../src/lib/api.js';
 import { createLocalApi } from '../../src/lib/local.js';
+import { perfilMetasValido } from '../../src/lib/metas.js';
 import { entradasDePlan } from '../../src/lib/plan.js';
 export { ApiError };
 const copy = (x) => (x == null ? x : structuredClone(x));
@@ -80,7 +81,7 @@ export function createApi() {
     },
     profile: {
       get: async () => { needSession(); return copy(profile); },
-      save: async (p) => { needSession(); profile = { ...profile, ...p, id: USER.id }; return copy(profile); },
+      save: async (p) => { needSession(); if (!perfilMetasValido(p)) throw new Error('Las metas del perfil no son válidas.'); profile = { ...profile, ...p, id: USER.id }; return copy(profile); },
     },
     foods: {
       catalog: async () => [...copy(SEED), ...(await interna.foods.catalog())],

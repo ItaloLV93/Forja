@@ -140,20 +140,29 @@ export function mantenimientoEstimado(perfil, kg) {
 }
 
 // Ventana de 7 días terminando en `hoy`: kcal por día, estado frente a la meta y promedio.
+// `metas` puede ser un objeto { k } o una función fecha -> { k } (meta distinta por día, p. ej. recarga).
+const metaKDe = (metas, fecha) => {
+  const m = typeof metas === 'function' ? metas(fecha) : metas;
+  return Number(m && m.k) > 0 ? Number(m.k) : null;
+};
 export function promedioSemana(diario, metas, hoy, { mantenimiento = null } = {}) {
   const kc = kcalPorDia(diario);
-  const meta = Number(metas && metas.k) > 0 ? Number(metas.k) : null;
   const dias = [];
+  const metasDia = [];
   for (let i = 6; i >= 0; i--) {
     const fecha = addDays(hoy, -i);
+    const meta = metaKDe(metas, fecha);
+    metasDia.push(meta);
     const kcal = Math.round(kc.get(fecha) || 0);
     const registrado = kcal >= KCAL_MIN_DIA;
     const pct = meta && registrado ? Math.round((kcal / meta) * 100) : null;
     let estado = 'sin';
     if (registrado && meta) estado = kcal < meta * 0.85 ? 'bajo' : kcal <= meta * 1.05 ? 'meta' : 'sobre';
     else if (registrado) estado = 'meta';
-    dias.push({ fecha, kcal, registrado, hoy: i === 0, pct, estado });
+    dias.push({ fecha, kcal, registrado, hoy: i === 0, pct, estado, meta });
   }
+  const conMeta = metasDia.filter((x) => x != null);
+  const meta = conMeta.length === 7 ? Math.round(conMeta.reduce((a, x) => a + x, 0) / 7) : null;
   const reg = dias.filter((d) => d.registrado);
   const promedio = reg.length ? Math.round(reg.reduce((a, d) => a + d.kcal, 0) / reg.length) : null;
   const m = Number(mantenimiento) > 0 ? Number(mantenimiento) : null;
@@ -198,7 +207,7 @@ export function alertas({ perfil, pesos, diario, metas, hoy } = {}) {
   const kc = kcalPorDia(diario);
   const tend = tendenciaPeso(L, { hoy: dia });
   const kgRef = tend.pesoTendencia != null ? tend.pesoTendencia : Number(p.peso_ini) > 0 ? Number(p.peso_ini) : null;
-  const metaK = Number(metas && metas.k) > 0 ? Number(metas.k) : 0;
+  const metaK = metaKDe(metas, dia) || 0;
   const bmrV = kgRef && (p.sexo === 'h' || p.sexo === 'm') && Number(p.edad) > 0 && Number(p.estatura_cm) > 0
     ? bmr({ sexo: p.sexo, kg: kgRef, cm: Number(p.estatura_cm), edad: Number(p.edad) }) : null;
 
@@ -218,9 +227,9 @@ export function alertas({ perfil, pesos, diario, metas, hoy } = {}) {
 
   // 2) Peso estancado 3 semanas con déficit (con tolerancia a las fluctuaciones por agua)
   if (p.objetivo === 'bajar' && metaK > 0 && tend.kgPorSemana != null && tend.n >= 4 && tend.dias >= 14 && tend.seKgPorSemana != null) {
-    let suma = 0; let n = 0;
-    for (let i = 0; i < 21; i++) { const k = kc.get(addDays(dia, -i)); if (k >= KCAL_MIN_DIA) { suma += k; n++; } }
-    const cumple = n >= 7 && suma / n <= metaK * 1.1;
+    let suma = 0; let sumaMeta = 0; let n = 0;
+    for (let i = 0; i < 21; i++) { const f = addDays(dia, -i); const k = kc.get(f); if (k >= KCAL_MIN_DIA) { suma += k; sumaMeta += metaKDe(metas, f) || metaK; n++; } }
+    const cumple = n >= 7 && suma <= sumaMeta * 1.1;
     const sinBajar = tend.kgPorSemana > -0.1 && tend.kgPorSemana - 1.64 * tend.seKgPorSemana > -0.5;
     if (cumple && sinBajar) {
       out.push(alerta('estancado', 'info', 'Tu peso se ha mantenido estable unas 3 semanas',

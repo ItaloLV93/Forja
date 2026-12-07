@@ -415,3 +415,9 @@ button.entry-edit { min-height: 44px; padding: 0; border: 0; background: none; c
 .ent-check { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); }
 .ent-check input { width: 24px; height: 24px; accent-color: var(--ember); }
 .ent-hist .ent-prog { min-height: 44px; flex-wrap: wrap; }
+.metas-sec form { display: flex; flex-direction: column; gap: 12px; }
+.metas-sec .seg input[type=checkbox] { opacity: 0; }
+.metas-sec #m-recarga-box { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.metas-sec #m-recarga-box[hidden] { display: none; }
+.chip-sm.recarga { align-self: flex-start; border-color: var(--ember); color: var(--amber); }
+.metas-sec .btn { min-height: 44px; }

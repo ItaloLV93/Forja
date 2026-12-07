@@ -1,5 +1,6 @@
 // Modo personal: misma superficie que src/lib/api.js, pero todo se guarda en este dispositivo
 // (sin cuenta ni servidor). Sirve para usar Forja solo, hasta que se configure Supabase.
+import { perfilMetasValido } from './metas.js';
 import { recetaValida } from './receta.js';
 import { IDS_COMIDA_PLAN, entradasDePlan, IDS_GRUPO as IDS_GRUPO_PLAN, MAX_FRECUENCIA, prefsVacias } from './plan.js';
 import { IDS_GRUPO, IDS_EQUIPO } from './entreno.js';
@@ -380,6 +381,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
     profile: {
       get: async () => copy(read().profile),
       save: async (p) => {
+        if (!perfilMetasValido(p)) throw new Error('Las metas del perfil no son válidas.');
         const d = read();
         d.profile = { ...(d.profile || {}), ...p, id: USER.id };
         write(d);
@@ -730,7 +732,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         }
         const { profile = null, diary = [], water = {}, seq = 0, foods = [], favs = [] } = data;
         const { weights: pesosIn = [], measures: medidasIn = [] } = data;
-        if (profile !== null && !esObjeto(profile)) throw malo();
+        if (profile !== null && (!esObjeto(profile) || !perfilMetasValido(profile))) throw malo();
         if (!Array.isArray(diary) || !Array.isArray(foods) || !Array.isArray(favs) || !esObjeto(water)) throw malo();
         if (diary.length > MAX_FILAS || foods.length > MAX_FILAS || favs.length > MAX_FILAS) throw grande();
         if (!numOk(seq)) throw malo();

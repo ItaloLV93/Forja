@@ -6,6 +6,7 @@ import {
   alertas as calcAlertas, promedioSemana, tendenciaPeso, tendenciaSerie, limpiarPesos, mantenimientoMedido, datosMantenimiento,
   mantenimientoEstimado, grasaCorporalNavy,
 } from '../lib/coach.js';
+import { targetsParaFecha } from '../lib/metas.js';
 import { fotos as fotosDb, redimensionar } from '../lib/fotos.js';
 
 const VENTANA_DIAS = 42;
@@ -53,12 +54,12 @@ function diffTxt(d, ref) {
 }
 
 export function barrasHtml(prom) {
-  const max = Math.max(prom.meta ? prom.meta * 1.25 : 0, ...prom.dias.map((d) => d.kcal), 1);
+  const max = Math.max(prom.meta ? prom.meta * 1.25 : 0, ...prom.dias.map((d) => (d.meta || 0) * 1.25), ...prom.dias.map((d) => d.kcal), 1);
   const barras = prom.dias.map((d) => {
     const h = Math.round((d.kcal / max) * 100);
     return `<li class="barra ${d.registrado ? `e-${d.estado}` : 'e-sin'}${d.hoy ? ' hoy' : ''}" data-fecha="${esc(d.fecha)}" data-estado="${esc(d.estado)}">
       <span class="barra-k">${d.registrado ? esc(d.kcal) : '—'}</span>
-      <span class="barra-pista"><i style="--h:${h}%"></i>${prom.meta ? `<b class="barra-meta" style="--m:${Math.round((prom.meta / max) * 100)}%"></b>` : ''}</span>
+      <span class="barra-pista"><i style="--h:${h}%"></i>${(d.meta || prom.meta) ? `<b class="barra-meta" style="--m:${Math.round(((d.meta || prom.meta) / max) * 100)}%"></b>` : ''}</span>
       <span class="barra-d">${esc(diaCorto(d.fecha))}</span></li>`;
   }).join('');
   return `<ul class="barras" aria-label="Calorías por día">${barras}</ul>`;
@@ -69,7 +70,7 @@ export function promedioHtml(prom, ref) {
     return `<h2>Últimos 7 días</h2><p class="muted">Aún no hay días con comidas registradas esta semana. Cuando registres, aquí verás tu promedio.</p>${barrasHtml(prom)}`;
   }
   const lineas = [`<p class="prom-num"><b id="prom-kcal">${esc(prom.promedio)}</b> kcal al día en promedio <span class="muted">(${esc(prom.diasRegistrados)} de 7 días con registro)</span></p>`];
-  if (prom.meta) lineas.push(`<p class="muted" id="prom-meta">Meta: ${esc(prom.meta)} kcal. ${esc(diffTxt(prom.vsMeta, 'tu meta'))}</p>`);
+  if (prom.meta) lineas.push(`<p class="muted" id="prom-meta">Meta${prom.dias.some((d) => d.meta && d.meta !== prom.dias[0].meta) ? ' promedio' : ''}: ${esc(prom.meta)} kcal. ${esc(diffTxt(prom.vsMeta, 'tu meta'))}</p>`);
   if (ref && ref.kcal) lineas.push(`<p class="muted" id="prom-mant">Mantenimiento ${esc(FUENTE[ref.fuente] || '')}: ${esc(ref.kcal)} kcal. ${esc(diffTxt(prom.vsMantenimiento, 'tu mantenimiento'))}</p>`);
   return `<h2>Últimos 7 días</h2>${lineas.join('')}${barrasHtml(prom)}`;
 }
@@ -210,7 +211,7 @@ export function mountProgreso(el, ctx) {
   </section>`;
   const $ = (s) => el.querySelector(s);
   const st = { pesos: [], diario: [], medidas: [], perfil: ctx.profile, fotos: [], urls: new Map() };
-  const metas = () => (st.perfil && st.perfil.metas) || (ctx.profile && ctx.profile.metas) || {};
+  const metas = () => { const pf = st.perfil || ctx.profile; return pf ? (f) => targetsParaFecha(pf, f) : {}; };
   const msgErr = (e) => (e && e.message ? e.message : 'No se pudo completar la acción. Intenta de nuevo.');
   const decir = (id, t, ok = false) => { const p = $(id); if (p) { p.textContent = t; p.classList.toggle('ok', ok); } };
 

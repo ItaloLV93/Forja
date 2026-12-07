@@ -17,8 +17,8 @@ const buscar = (q, n) => buscarEnIndice(indice, q, n);
 const nombres = (q) => buscar(q).map((p) => `${p.nombre} ${p.marca}`);
 
 test('catálogo: todas las filas se expanden con valores válidos', () => {
-  assert.equal(json.items.length, 283);
-  assert.equal(productos.length, 283);
+  assert.equal(json.items.length, 548);
+  assert.equal(productos.length, 548);
   for (const p of productos) {
     assert.ok(p.nombre && p.per100.k >= 0 && p.per100.k <= 900);
     assert.ok(p.tienda);
@@ -39,7 +39,7 @@ test('búsqueda: espirales carozzi, plural, mayúsculas y tildes', () => {
 
 test('búsqueda: coca cola (guion en el nombre) y marca sola', () => {
   const r = buscar('coca cola');
-  assert.ok(r.length >= 2 && r.every((p) => p.marca === 'Coca-Cola'));
+  assert.ok(r.length >= 2 && r.slice(0, 3).every((p) => p.marca === 'Coca-Cola')); // luego pueden venir aproximados (Cola Cao)
   assert.ok(buscar('Colún').every((p) => /col[uú]n/i.test(p.marca) || /col[uú]n/i.test(p.nombre)));
 });
 
@@ -88,8 +88,9 @@ test('conversión a alimento propio: marca, contenido, porciones, líquido y fue
   const p = productos.find((x) => x.marca === 'Carozzi' && /Espiral N/.test(x.nombre));
   const a = alimentoDesdeProducto(p);
   assert.equal(a.marca, 'Carozzi'); assert.equal(a.contenido, '400 g'); assert.equal(a.tienda, 'Jumbo'); assert.equal(a.liquido, false);
-  assert.equal(a.categoria, 'cereal'); assert.equal(a.listo, true);
-  assert.deepEqual(a.porciones, [{ nombre: '1 porción', g: 80, estado: 'cocido' }, { nombre: 'Envase completo', g: 400, estado: 'cocido' }]);
+  // pasta seca: estado crudo, se puede cocinar (rendimiento 2,3) y su porción se pesa seca
+  assert.equal(a.categoria, 'cereal'); assert.equal(a.listo, false); assert.equal(a.estado, 'crudo'); assert.equal(a.rend, 2.3);
+  assert.deepEqual(a.porciones, [{ nombre: '1 porción', g: 80, estado: 'crudo' }, { nombre: 'Envase completo', g: 400, estado: 'crudo' }]);
   const coca = productos.find((x) => x.marca === 'Coca-Cola' && /Original/.test(x.nombre));
   const b = alimentoDesdeProducto(coca);
   assert.equal(b.liquido, true); assert.equal(b.categoria, 'bebida'); assert.equal(b.seccion_compra, 'bebidas');

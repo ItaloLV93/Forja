@@ -125,7 +125,7 @@ const CORTO = {
 export function chipMetodo(e) {
   if (!e || !e.metodo || e.metodo === 'crudo') return '';
   const m = CORTO[e.metodo] || e.metodo;
-  return `${m} · ${e.pesado_como === 'crudo' ? 'pesado crudo' : 'pesado cocido'}`;
+  return `${m} · ${e.pesado_como === 'crudo' ? (e.seco === true ? 'pesado en crudo (seco)' : 'pesado crudo') : 'pesado cocido'}`;
 }
 
 // base = resultado de per100For (origen, fuente).

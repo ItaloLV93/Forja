@@ -1,35 +1,44 @@
 // Catálogo de productos del mercado chileno (data/productos_cl.json) y su índice de búsqueda. Módulo puro: el fetch se inyecta.
 //
 // Formato del JSON (compacto):
-//   { v: 1, fecha, cols: [...nombres], items: [ fila, ... ] }
-//   fila = [nombre, marca, contenido, kcal, prot, carb, grasa, porcion, liquido, tienda, url, nota?]
+//   { v: 2, fecha, cols: [...nombres], items: [ fila, ... ] }
+//   fila = [nombre, marca, contenido, kcal, prot, carb, grasa, porcion, liquido, tienda, url, estado, nota?]
+//   Las columnas se leen por nombre desde `cols` (v1 no tenía `estado`: se acepta igual, con estado vacío).
 //   - kcal/prot/carb/grasa: por 100 g (o por 100 ml si liquido = 1)
 //   - porcion: g o ml de una porción (o null); contenido: texto del envase ("400 g", "1 L", "")
-//   - tienda: de qué ficha salieron los datos; url: ficha ("~" al inicio = https://www.jumbo.cl/)
-// Los datos son copiados de fichas de tienda: se muestran con la leyenda "verifica tu envase".
+//   - tienda: de qué ficha salieron los datos ("Jumbo", "All Nutrition", "Open Food Facts"); url: ficha
+//     ("~" = https://www.jumbo.cl/, "@" = https://world.openfoodfacts.org/, "^" = https://allnutrition.cl/)
+//   - estado: "crudo" (seco o sin cocer, como viene en el paquete), "cocido" (listo para comer) o "" (no aplica)
+// Los datos son copiados de fichas de tienda u Open Food Facts: se muestran con la leyenda "verifica tu envase".
 import { norm } from './search.js';
+import { parsearConsulta, estadoValido } from './estado.js';
 
 export const URL_PRODUCTOS = new URL('../../data/productos_cl.json', import.meta.url);
 export const LIMITE = 15;
 export const MAX_CONTENIDO = 24;
-const PREFIJO_URL = 'https://www.jumbo.cl/';
+const PREFIJOS_URL = { '~': 'https://www.jumbo.cl/', '@': 'https://world.openfoodfacts.org/', '^': 'https://allnutrition.cl/' };
+const COLS_V1 = ['nombre', 'marca', 'contenido', 'kcal', 'prot', 'carb', 'grasa', 'porcion', 'liquido', 'tienda', 'url', 'nota'];
 const numOk = (n) => typeof n === 'number' && Number.isFinite(n);
 const texto = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // ---- datos ----
 export function expandir(json) {
-  if (!json || json.v !== 1 || !Array.isArray(json.items)) return [];
+  if (!json || (json.v !== 1 && json.v !== 2) || !Array.isArray(json.items)) return [];
+  const cols = Array.isArray(json.cols) && json.cols.length ? json.cols : COLS_V1;
+  const ix = (n) => cols.indexOf(n);
+  const I = Object.fromEntries(COLS_V1.concat('estado').map((n) => [n, ix(n)]));
   const out = [];
   for (const r of json.items) {
     if (!Array.isArray(r)) continue;
-    const [nombre, marca, contenido, k, p, c, g, por, liq, tienda, url, nota] = r;
+    const v = (n) => (I[n] >= 0 ? r[I[n]] : undefined);
+    const [nombre, marca, contenido, k, p, c, g, por, liq, tienda, url, nota, estado] = ['nombre', 'marca', 'contenido', 'kcal', 'prot', 'carb', 'grasa', 'porcion', 'liquido', 'tienda', 'url', 'nota', 'estado'].map(v);
     const nom = texto(nombre, 80);
     if (!nom || ![k, p, c, g].every(numOk) || k < 0 || k > 900 || [p, c, g].some((x) => x < 0 || x > 100)) continue;
-    const u = typeof url === 'string' ? (url.startsWith('~') ? PREFIJO_URL + url.slice(1) : url) : null;
+    const u = typeof url === 'string' ? (PREFIJOS_URL[url[0]] ? PREFIJOS_URL[url[0]] + url.slice(1) : url) : null;
     const prod = {
       nombre: nom, marca: texto(marca, 40) || null, contenido: texto(contenido, MAX_CONTENIDO), per100: { k, p, c, g },
       porcion: numOk(por) && por > 0 ? por : null, liquido: liq === 1 || liq === true, tienda: texto(tienda, 30) || null,
-      url: u && /^https:\/\//.test(u) && u.length <= 200 ? u : null, nota: nota ? texto(nota, 200) : null,
+      url: u && /^https:\/\//.test(u) && u.length <= 200 ? u : null, estado: estadoValido(estado), nota: nota ? texto(nota, 200) : null,
     };
     prod.clave = claveProducto(prod);
     out.push(prod);
@@ -81,8 +90,12 @@ export function distancia(a, b, max = 9) {
   return prev[lb];
 }
 
+// Palabras que la gente busca aunque no estén en el nombre del envase: "proteina whey" debe hallar "100% Whey Gold Standard".
+const SINONIMOS = [[/\b(whey|isolate|isolada|plant protein|vegan matrix|caseina)\b/, 'proteina suplemento']];
+const extras = (p) => { const n = norm(p.nombre); return SINONIMOS.filter(([re]) => re.test(n)).map(([, t]) => t).join(' '); };
+
 export function crearIndice(productos) {
-  return productos.map((p) => ({ p, w: [...new Set(palabras(`${p.nombre} ${p.marca || ''} ${p.contenido}`))] }));
+  return productos.map((p) => ({ p, w: [...new Set(palabras(`${p.nombre} ${p.marca || ''} ${p.contenido} ${extras(p)}`))] }));
 }
 
 // Nivel de coincidencia de una palabra de la consulta con una palabra del producto:
@@ -103,9 +116,21 @@ function nivel(q, w) {
 }
 
 // Todas las palabras deben calzar (en cualquier orden). Primero los que calzan sin errores de tipeo; luego los aproximados.
+// Una palabra de estado ("crudo", "cocido", "seco") filtra por estado; si el filtro no deja nada, se busca el texto tal cual.
 export function buscarEnIndice(indice, consulta, limite = LIMITE) {
+  if (!Array.isArray(indice)) return [];
+  const { texto, estado } = parsearConsulta(consulta);
+  if (estado) {
+    const filtrado = indice.filter((it) => it.p.estado === estado);
+    const r = texto ? buscarTexto(filtrado, texto, limite) : filtrado.slice(0, limite).map((it) => it.p);
+    if (r.length) return r;
+  }
+  return buscarTexto(indice, consulta, limite);
+}
+
+function buscarTexto(indice, consulta, limite) {
   const qs = palabras(consulta);
-  if (!qs.length || !Array.isArray(indice)) return [];
+  if (!qs.length) return [];
   const hits = [];
   indice.forEach((it, idx) => {
     let suma = 0;
@@ -141,13 +166,13 @@ const REGLAS = [
   ['bebida', /\b(bebida|jugo|nectar|gaseosa|cerveza|vino|energetica|isotonic[ao]|agua|te helado|infusion)\b/],
   ['lacteo', /\b(queso|leche|yoghurt|yogurt|yogur|crema|quesillo|ricota|kefir|manjar)\b/],
   ['pan', /\b(pan|marraqueta|hallulla|tortilla|pita)\b/],
-  ['cereal', /\b(cereal|avena|arroz|fideos|spaghetti|espirales|tallarines|pasta|harina|granola|quinoa)\b/],
-  ['legumbre', /\b(lentejas?|garbanzos?|porotos?|arvejas?|frijoles?)\b/],
-  ['pescado', /\b(atun|salmon|jurel|merluza|reineta|sardinas?|choritos?|camarones?)\b/],
+  ['cereal', /\b(cereal|avena|arroz|fideos|spag+h?etti|spaguetti|espirales|tallarin(es)?|pasta|harina|granola|quinoa|rigati|rigatoni|fusilli|caracol(es)?|mariposas|lasana|ravioli|cous ?cous|semola|almidon)\b/],
+  ['legumbre', /\b(lentejas?|garbanzos?|porotos?|arvejas?|frijoles?|proteina vegetal de soya)\b/],
+  ['pescado', /\b(atun|salmon|jurel|merluza|reineta|trucha|sardinas?|choritos?|machas|camarones?)\b/],
   ['huevo', /\b(huevos?)\b/],
-  ['ave', /\b(pollo|pavo|pechuga)\b/],
-  ['cerdo', /\b(jamon|salchichas?|vienesas?|longaniza|tocino|chorizo|pate|mortadela)\b/],
-  ['vacuno', /\b(carne|vacuno|churrasco|hamburguesas?)\b/],
+  ['ave', /\b(pollo|pavo|pechuga|filetillos)\b/],
+  ['cerdo', /\b(cerdo|chuleta|jamon|salchichas?|vienesas?|longaniza|tocino|chorizo|pate|mortadela)\b/],
+  ['vacuno', /\b(carne|vacuno|churrasco|hamburguesas?|bistec|tartaro)\b/],
   ['fruta', /\b(fruta|manzana|platano|banana|pera|durazno|frutilla|frambuesa|uva|naranja)\b/],
   ['verdura', /\b(verduras?|tomate|zapallo|choclo|lechuga|zanahoria|espinaca)\b/],
   ['grasa', /\b(aceite|mantequilla|margarina|mayonesa|mani|nueces|almendras?|pistachos?|castanas?|manteca)\b/],
@@ -167,14 +192,38 @@ export function cantidadDeContenido(c) {
   return n >= 1 && n <= 20000 ? Math.round(n * 10) / 10 : null;
 }
 
+// Rendimiento (peso cocido / peso crudo) de productos secos, para convertir lo que se pesó cocido. Mismos valores que el
+// catálogo base (alimentos "Fideos secos" 2,3; arroz 2,6; legumbres 2,4 de yields.js; quinoa 2,7; cuscús 3,3).
+// Sin factor: avena, harinas, almidón, lasaña y ravioli (se pesan secos o no tienen un factor confiable).
+const REND_SECO = [
+  [/^(lasana|ravioli)/, null],
+  [/^(pasta (?!de )|fideos|spag+h?etti|spaguetti|espirales|tallarin|rigati|rigatoni|mariposas)/, 2.3],
+  [/^arroz/, 2.6],
+  [/^(lentejas|poroto|garbanzos|arvejas (verdes|secas))/, 2.4],
+  [/^quinoa/, 2.7],
+  [/^cous ?cous/, 3.3],
+];
+const CON_COCCION = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'huevo']); // yields.js ya trae el factor por método
+export function rendDeProducto(nombre, categoria, estado) {
+  if (estado !== 'crudo' || (categoria !== 'cereal' && categoria !== 'legumbre')) return null;
+  const n = norm(nombre);
+  for (const [re, r] of REND_SECO) if (re.test(n)) return r;
+  return null;
+}
+
 export function alimentoDesdeProducto(p) {
   const cat = categoriaPorNombre(p.nombre, p.liquido);
+  const estado = estadoValido(p.estado);
+  const rend = rendDeProducto(p.nombre, cat, estado);
+  // Crudo con factor de cocción (pasta, arroz, legumbres, carnes, huevos): se ofrece cocinar. Si no, se registra tal cual.
+  const cocinable = estado === 'crudo' && (rend != null || CON_COCCION.has(cat));
+  const pesoPorcion = estado === 'crudo' ? 'crudo' : 'cocido'; // la porción de un producto seco se pesa seca
   const porciones = [];
-  if (p.porcion) porciones.push({ nombre: '1 porción', g: p.porcion, estado: 'cocido' });
+  if (p.porcion) porciones.push({ nombre: '1 porción', g: p.porcion, estado: pesoPorcion });
   const env = cantidadDeContenido(p.contenido);
-  if (env && env <= 5000 && !porciones.some((x) => x.g === env)) porciones.push({ nombre: 'Envase completo', g: env, estado: 'cocido' });
+  if (env && env <= 5000 && !porciones.some((x) => x.g === env)) porciones.push({ nombre: 'Envase completo', g: env, estado: pesoPorcion });
   return {
-    nombre: p.nombre, marca: p.marca || null, categoria: cat, per100: { ...p.per100 }, listo: true, seccion_compra: SECCION[cat] || 'almacen',
+    nombre: p.nombre, marca: p.marca || null, categoria: cat, per100: { ...p.per100 }, listo: !cocinable, rend, estado, seccion_compra: SECCION[cat] || 'almacen',
     origen: 'catalogo', contenido: p.contenido || '', liquido: !!p.liquido, tienda: p.tienda || null, url: p.url || null, porciones,
   };
 }

@@ -43,8 +43,8 @@ export const MAX_SERIES_SESION = 300;
 const COMIDAS_DIARIO = ['desayuno', 'almuerzo', 'cena', 'snack'];
 const PROHIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);
 export const CAMPOS_MEDIDA = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'cuello'];
-const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite', 'unidad'];
-const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'codigo', 'origen', 'envase_g', 'contenido', 'liquido', 'tienda', 'url', 'per100', 'variantes', 'rend', 'listo', 'porciones', 'seccion_compra', 'receta'];
+const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite', 'unidad', 'estado', 'seco'];
+const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'codigo', 'origen', 'envase_g', 'contenido', 'liquido', 'tienda', 'url', 'per100', 'variantes', 'rend', 'listo', 'estado', 'porciones', 'seccion_compra', 'receta'];
 const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 // Código de barras opcional: texto de 1 a 14 dígitos.
 export const codigoValido = (c) => typeof c === 'string' && /^\d{1,14}$/.test(c);
@@ -60,6 +60,8 @@ function saneaEntrada(e) {
   if ('comida' in e && !COMIDAS_DIARIO.includes(e.comida)) e.comida = 'snack';
   for (const k of ['metodo', 'pesado_como', 'origen', 'aceite', 'unidad']) if (k in e && e[k] != null && typeof e[k] !== 'string') delete e[k];
   if ('unidad' in e && e.unidad !== 'ml') delete e.unidad;
+  if ('estado' in e && e.estado !== 'crudo' && e.estado !== 'cocido') delete e.estado; // respaldos antiguos no lo traen
+  if ('seco' in e && e.seco !== true) delete e.seco;
   if ('macros' in e) {
     const m = esObjeto(e.macros) ? e.macros : {};
     e.macros = {};
@@ -78,6 +80,7 @@ function validarAlimento(f) {
   if (f.envase_g != null && (!numOk(f.envase_g) || f.envase_g < 1 || f.envase_g > 20000)) throw new Error('El tamaño del envase debe estar entre 1 y 20000 g.');
   if (f.contenido != null && (typeof f.contenido !== 'string' || f.contenido.length > 24)) throw new Error('El contenido puede tener hasta 24 caracteres.');
   if (f.liquido != null && typeof f.liquido !== 'boolean') throw new Error('El dato de líquido no es válido.');
+  if (f.estado != null && f.estado !== 'crudo' && f.estado !== 'cocido' && f.estado !== '') throw new Error('El estado debe ser crudo, cocido o vacío.');
   if (f.tienda != null && (typeof f.tienda !== 'string' || f.tienda.length > 30)) throw new Error('La tienda no es válida.');
   if (f.url != null && (typeof f.url !== 'string' || f.url.length > 200 || !/^https:\/\//.test(f.url))) throw new Error('El enlace no es válido.');
   const p = f.per100;
@@ -747,6 +750,7 @@ export function createLocalApi({ storage = defaultStorage(), loadSeed = defaultL
         if (!diary.every((e) => esObjeto(e) && typeof e.id === 'string' && typeof e.created_at === 'string' && fechaValida(e.fecha))) throw malo();
         for (const e of diary) saneaEntrada(e);
         if (!foods.every((f) => esObjeto(f) && idPropio(f.id) && typeof f.nombre === 'string' && esObjeto(f.per100) && (f.receta == null || recetaValida(f.receta)) && (f.codigo == null || codigoValido(f.codigo)))) throw malo();
+        for (const f of foods) if ('estado' in f && f.estado !== 'crudo' && f.estado !== 'cocido' && f.estado !== '') delete f.estado; // se deduce al mostrar
         if (!favs.every((x) => typeof x === 'string') || !Object.values(water).every(numOk)) throw malo();
         const weights = seriePorFecha(pesosIn, validarPeso, malo);
         const measures = seriePorFecha(medidasIn, validarMedida, malo);

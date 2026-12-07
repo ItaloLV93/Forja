@@ -1,6 +1,7 @@
 // Formulario corto "Agregar desde la etiqueta": valida, convierte "por porción" a por 100 g/ml y arma el alimento propio. Módulo puro.
 import { convertirPorPorcion, avisoKcal } from './crear.js';
 import { alimentoDesdeProducto } from './productos.js';
+import { estadoValido } from './estado.js';
 
 const MACROS = [['k', 'las kcal'], ['p', 'la proteína'], ['c', 'los carbohidratos'], ['g', 'las grasas']];
 const num = (v) => {
@@ -9,7 +10,7 @@ const num = (v) => {
 };
 const limpio = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
 
-// f: { nombre, marca, contenido, modo: 'porcion'|'f100', porcionG, k, p, c, g, liquido }
+// f: { nombre, marca, contenido, modo: 'porcion'|'f100', porcionG, k, p, c, g, liquido, estado ('crudo'|'cocido'|'') }
 // -> { errores: {campo: msg}, avisos: [msg], valores: payload de createCustom | null }
 export function validarEtiqueta(f) {
   const errores = {};
@@ -48,7 +49,7 @@ export function validarEtiqueta(f) {
   const a = avisoKcal(per100);
   if (a) avisos.push(a);
   if (per100.p + per100.c + per100.g > 100.5) avisos.push(`Los macros suman más de 100 g por cada 100 ${u}. Revisa los valores.`);
-  const valores = alimentoDesdeProducto({ nombre, marca: marca || null, contenido, per100, porcion: porcionG, liquido, tienda: null, url: null });
+  const valores = alimentoDesdeProducto({ nombre, marca: marca || null, contenido, per100, porcion: porcionG, liquido, estado: estadoValido(f.estado), tienda: null, url: null });
   valores.origen = 'etiqueta';
   return { errores, avisos, valores };
 }

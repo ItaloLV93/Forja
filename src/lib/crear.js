@@ -1,4 +1,5 @@
 // Validación pura de los formularios "Crear alimento" y "Crear receta". Sin DOM.
+import { estadoValido } from './estado.js';
 import { calcularReceta, recetaComoAlimento, MAX_GRAMOS_ING, MAX_PESO_FINAL, MAX_PORCIONES } from './receta.js';
 
 export const CATEGORIAS = [
@@ -53,7 +54,7 @@ export function avisosAlimento({ k, p, c, g }) {
   return avisos;
 }
 
-// f: { nombre, categoria, k, p, c, g, cocina, rend, porciones:[{nombre,g,estado}], seccion }
+// f: { nombre, categoria, k, p, c, g, cocina, estado ('crudo'|'cocido'|''), rend, porciones:[{nombre,g,estado}], seccion }
 export function validarFormAlimento(f) {
   const errores = {};
   const nombre = String(f.nombre || '').trim();
@@ -90,7 +91,10 @@ export function validarFormAlimento(f) {
     else if (n > 900) errores[k] = `${t[0].toUpperCase()}${t.slice(1)} por 100 g debe estar entre 0 y 900.`;
     else per100[k] = n;
   }
-  const cocina = !!f.cocina;
+  // Estado de los valores: 'crudo' (seco o sin cocer), 'cocido' (listo para comer) o '' (no aplica). Un alimento cocido ya no se cocina.
+  const estado = estadoValido(f.estado);
+  if (f.estado != null && f.estado !== '' && !estado) errores.estado = 'El estado debe ser crudo, cocido o vacío.';
+  const cocina = !!f.cocina && estado !== 'cocido';
   let rend = null;
   if (cocina && !vacio(f.rend)) {
     const n = num(f.rend);
@@ -116,7 +120,7 @@ export function validarFormAlimento(f) {
   if (Object.keys(errores).length) return { errores, valores: null };
   return {
     errores,
-    valores: { nombre, categoria, per100, rend, listo: !cocina, porciones, seccion_compra: seccion, ...(codigo ? { codigo } : {}), ...(contenido || f.contenido !== undefined ? { contenido } : {}), ...(f.liquido !== undefined ? { liquido: !!f.liquido } : {}), ...(marca || f.marca !== undefined ? { marca: marca || null } : {}), ...(envase || f.envase !== undefined ? { envase_g: envase } : {}) },
+    valores: { nombre, categoria, per100, rend, listo: !cocina, estado, porciones, seccion_compra: seccion, ...(codigo ? { codigo } : {}), ...(contenido || f.contenido !== undefined ? { contenido } : {}), ...(f.liquido !== undefined ? { liquido: !!f.liquido } : {}), ...(marca || f.marca !== undefined ? { marca: marca || null } : {}), ...(envase || f.envase !== undefined ? { envase_g: envase } : {}) },
   };
 }
 

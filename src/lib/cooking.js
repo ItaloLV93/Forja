@@ -49,6 +49,15 @@ function factor(food, metodo) {
   return base || null;
 }
 
+// Rendimiento (cocido / crudo) conocido para un método, o null si no hay. Usa la variante medida si la tiene.
+export function rendDe(food, metodo = 'hervido') {
+  if (!food || esListo(food) || metodo === 'crudo') return null;
+  const v = variante(food, metodo);
+  const f = factor(food, metodo);
+  const r = v ? (v.rend ?? f?.rend) : f?.rend;
+  return Number(r) > 0 ? Number(r) : null;
+}
+
 function variante(food, metodo) {
   return (food.variantes || []).find((v) => v.metodo === metodo && v.origen === 'medido');
 }

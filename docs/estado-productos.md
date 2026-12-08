@@ -29,3 +29,26 @@ Revisión manual de casos dudosos (hay pruebas en `tests/unit/estado.test.mjs`):
 - Crudo sin factor (avena, harinas, almidón, lasaña, ravioli, proteína de soya): `listo: true`; solo se muestra el chip "En crudo (seco)" y el aviso del paquete.
 - `cocido` y `""`: `listo: true` (se registran tal cual).
 - Alimentos sin campo `estado` (respaldos anteriores, catálogo base): `estadoDe()` lo deduce; harinas/maicena/sémola son crudo seco; los no listos de categorías con cocción (ave, vacuno, cerdo, pescado, huevo, cereal, legumbre, tubérculo, verdura) son crudo.
+
+## Cortes genéricos (carnes, aves, pescados, mariscos y huevos)
+
+`data/cortes_cl.json` (173 filas, unos 15 KB) trae cortes sin marca ni precio, por 100 g, con la misma idea de `estado`: cada corte tiene una entrada **crudo** y otra **cocido** (cocido = asado, hervido o a la plancha, sin aceite agregado). Los valores son de referencia USDA SR Legacy (mediana de las muestras del corte equivalente), tomados de la base abierta `tempo-food-db` (CC-BY-4.0, TempoLife, derivada de USDA). El corte chileno puede variar: en cada detalle se muestra "Valores de referencia USDA SR Legacy; el corte chileno puede variar." y el corte USDA equivalente con su número de muestras (por ejemplo, posta negra = *bottom round*). Se regenera con `node scripts/build_cortes.mjs ruta/cortes.json`.
+
+- Grupos y orden en la búsqueda (sección "Carnes, aves y pescados"): vacuno, cerdo, cordero, aves, pescados, mariscos, huevos.
+- Al agregar un corte se guarda como alimento propio (`c-…`, `origen: 'corte'`, con `nota`, `grupo` y los alias en `sinonimos`); si el mismo corte y estado ya existe, se reutiliza. Un corte crudo queda con `listo: false` (se cocina y se puede pesar cocido); uno cocido, `listo: true`.
+- El cordero usa la categoría `vacuno` (mismos factores que las carnes rojas). Los mariscos tienen categoría propia, `marisco`.
+
+### Rendimiento de cocción (peso cocido / peso crudo)
+
+Fuente única: `src/lib/yields.js` (referencias USDA Cooking Yields y valores típicos de cocina). Con el factor, "150 g cocido" se convierte a gramos crudos (150 / rendimiento) y los macros salen del peso crudo.
+
+| Categoría | Hervido / guisado | Vapor | Plancha | Horno / parrilla | Frito (grasa absorbida por 100 g cocido) |
+|---|---|---|---|---|---|
+| Vacuno (y cordero) | 0,65 / 0,65 | | 0,72 | 0,70 | 0,70 (3 g) |
+| Cerdo | – / 0,68 | | 0,72 | 0,70 | 0,70 (3 g) |
+| Ave (pollo, pavo, pato) | 0,78 / 0,80 | | 0,75 | 0,72 | 0,70 (4 g); apanado 0,80 (10 g) |
+| Pescado | 0,85 / – | 0,85 | 0,80 | 0,80 | 0,78 (5 g); apanado 0,85 (10 g) |
+| Marisco (solo carne, sin concha) | 0,75 / 0,80 | 0,75 | 0,70 | 0,70 | 0,72 (4 g) |
+| Huevo | 1,00 | | 0,92 | | 0,90 (6 g) |
+
+Límites: el factor es por categoría, no por corte. Cefalópodos y bivalvos grandes (pulpo, ostras, ostiones, choritos) pierden bastante más que 25 a 30 %, y los cortes con mucha grasa (costillar, panceta) también; si pesas siempre cocido y necesitas más precisión, usa la entrada **cocido** del corte, que no se convierte.

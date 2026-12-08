@@ -103,7 +103,7 @@ export const GRUPOS = [
 export const IDS_GRUPO = GRUPOS.map(([id]) => id);
 export const NOMBRE_GRUPO = Object.fromEntries(GRUPOS);
 export const GRUPO_DE_CATEGORIA = {
-  ave: 'carnes', vacuno: 'carnes', cerdo: 'carnes', pescado: 'pescados', lacteo: 'lacteos', huevo: 'huevos', legumbre: 'legumbres',
+  ave: 'carnes', vacuno: 'carnes', cerdo: 'carnes', pescado: 'pescados', marisco: 'pescados', lacteo: 'lacteos', huevo: 'huevos', legumbre: 'legumbres',
   cereal: 'granos', tuberculo: 'granos', pan: 'granos', verdura: 'verduras', fruta: 'frutas', grasa: 'grasas',
   preparacion: 'otros', snack: 'otros', suplemento: 'otros', bebida: 'otros',
 };
@@ -150,19 +150,19 @@ export function sugerirSeleccion(catalogo) {
 // ---- Completar semana ----
 
 export const TOLERANCIA = 0.05;
-const PRINCIPALES = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'legumbre', 'preparacion']);
+const PRINCIPALES = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'marisco', 'legumbre', 'preparacion']);
 export const MAX_REPETICION_PRINCIPAL = 2;
 // Límites y porción típica (g, en el peso en que se registra: crudo) por categoría.
 export const PORCION = {
   ave: { min: 80, max: 300, tip: 150 }, vacuno: { min: 80, max: 300, tip: 150 }, cerdo: { min: 80, max: 300, tip: 150 },
-  pescado: { min: 80, max: 300, tip: 150 }, huevo: { min: 50, max: 200, tip: 100 }, legumbre: { min: 40, max: 120, tip: 70 },
+  pescado: { min: 80, max: 300, tip: 150 }, marisco: { min: 60, max: 250, tip: 120 }, huevo: { min: 50, max: 200, tip: 100 }, legumbre: { min: 40, max: 120, tip: 70 },
   cereal: { min: 30, max: 140, tip: 70 }, tuberculo: { min: 100, max: 400, tip: 200 }, verdura: { min: 80, max: 300, tip: 150 },
   fruta: { min: 80, max: 300, tip: 150 }, lacteo: { min: 100, max: 300, tip: 200 }, pan: { min: 30, max: 150, tip: 60 },
   grasa: { min: 5, max: 80, tip: 20 }, snack: { min: 20, max: 80, tip: 40 }, preparacion: { min: 150, max: 500, tip: 300 },
   suplemento: { min: 20, max: 60, tip: 30 },
 };
-const METODO_DEF = { ave: 'plancha', vacuno: 'plancha', cerdo: 'plancha', pescado: 'plancha', huevo: 'hervido', cereal: 'hervido', legumbre: 'hervido', tuberculo: 'hervido' };
-const PROT = ['ave', 'vacuno', 'cerdo', 'pescado', 'legumbre', 'preparacion'];
+const METODO_DEF = { ave: 'plancha', vacuno: 'plancha', cerdo: 'plancha', pescado: 'plancha', marisco: 'plancha', huevo: 'hervido', cereal: 'hervido', legumbre: 'hervido', tuberculo: 'hervido' };
+const PROT = ['ave', 'vacuno', 'cerdo', 'pescado', 'marisco', 'legumbre', 'preparacion'];
 const CARBO = ['cereal', 'tuberculo', 'pan'];
 const SLOTS = {
   desayuno: [['lacteo', 'huevo'], ['pan', 'cereal'], ['fruta']],

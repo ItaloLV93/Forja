@@ -23,6 +23,12 @@ export const YIELDS = {
     hervido: { rend: 0.85 }, frito: { rend: 0.78, grasaAbs: 5 },
     apanado_frito: { rend: 0.85, grasaAbs: 10 },
   },
+  // Mariscos (solo carne, sin concha): pérdida típica de 25 a 30 % al cocerlos. Cefalópodos y bivalvos grandes (pulpo, ostras)
+  // pierden más, hasta la mitad: ver docs/estado-productos.md.
+  marisco: {
+    hervido: { rend: 0.75 }, vapor: { rend: 0.75 }, plancha: { rend: 0.70 }, horno: { rend: 0.70 },
+    frito: { rend: 0.72, grasaAbs: 4 }, guisado: { rend: 0.80 },
+  },
   huevo: {
     hervido: { rend: 1.0 }, plancha: { rend: 0.92 }, frito: { rend: 0.90, grasaAbs: 6 },
     microondas: { rend: 0.95 },

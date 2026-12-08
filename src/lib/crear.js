@@ -3,7 +3,7 @@ import { estadoValido } from './estado.js';
 import { calcularReceta, recetaComoAlimento, MAX_GRAMOS_ING, MAX_PESO_FINAL, MAX_PORCIONES } from './receta.js';
 
 export const CATEGORIAS = [
-  ['ave', 'Ave'], ['vacuno', 'Vacuno'], ['cerdo', 'Cerdo'], ['pescado', 'Pescado y mariscos'], ['huevo', 'Huevo'],
+  ['ave', 'Ave'], ['vacuno', 'Vacuno'], ['cerdo', 'Cerdo'], ['pescado', 'Pescado'], ['marisco', 'Marisco'], ['huevo', 'Huevo'],
   ['lacteo', 'Lácteo'], ['cereal', 'Cereal y harinas'], ['legumbre', 'Legumbre'], ['tuberculo', 'Tubérculo'],
   ['verdura', 'Verdura'], ['fruta', 'Fruta'], ['pan', 'Pan'], ['grasa', 'Grasa y frutos secos'],
   ['snack', 'Snack'], ['bebida', 'Bebida'], ['preparacion', 'Preparación'],

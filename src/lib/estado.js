@@ -17,7 +17,7 @@ export const AVISO_SECO = 'Valores del producto seco, tal como viene en el paque
 export const estadoValido = (v) => (v === 'crudo' || v === 'cocido' ? v : '');
 
 // Categorías cuyo valor "sin cocer" ya tiene rendimiento en yields.js: si no traen estado, se deducen crudas.
-const COCINABLES = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'huevo', 'cereal', 'legumbre', 'tuberculo', 'verdura']);
+const COCINABLES = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'marisco', 'huevo', 'cereal', 'legumbre', 'tuberculo', 'verdura']);
 const SECOS_POR_NOMBRE = /\b(harina|maicena|semola|almidon)\b/;
 
 export function estadoDe(food) {

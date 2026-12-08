@@ -87,7 +87,7 @@ export function ultimoMetodo(entries, foodId) {
   return best ? best.metodo : null;
 }
 
-const COCIDOS_POR_DEFECTO = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'cereal', 'legumbre', 'tuberculo']);
+const COCIDOS_POR_DEFECTO = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'marisco', 'cereal', 'legumbre', 'tuberculo']);
 
 export function metodoInicial(food, recientes) {
   const validos = methodsFor(food.categoria, food);

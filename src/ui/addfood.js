@@ -1,5 +1,5 @@
 // Flujo "Comer": buscar alimento, elegir preparación y cómo se pesó, ver macros en vivo y agregar.
-import { emojiCategoria } from './iconos.js';
+import { emojiAlimento, emojiProducto } from './iconos.js';
 import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
 import { methodsFor, per100For, entryMacros, labelMetodo, esListo, rendDe } from '../lib/cooking.js';
@@ -69,7 +69,7 @@ export function resultadoHtml(f, opts = {}) {
   const chips = (propio ? '<span class="chip-sm propio">Propio</span> ' : '') + (etq ? `<span class="chip-sm estado" data-estado="${esc(estadoDe(f))}">${esc(etq)}</span> ` : '');
   const subHtml = sub || chips ? `<span class="muted">${chips}${esc(sub)}</span>` : '';
   const star = opts.fav === undefined ? '' : `<button type="button" class="fav" data-fav="${esc(f.id)}" aria-pressed="${opts.fav ? 'true' : 'false'}" aria-label="Favorito: ${esc(f.nombre)}">${ESTRELLA}</button>`;
-  return `<li class="res-item"><button type="button" class="result" data-id="${esc(f.id)}"><span class="result-ico" aria-hidden="true">${emojiCategoria(f.categoria)}</span><span class="result-txt"><span class="result-nombre">${esc(f.nombre)}</span>${subHtml}</span></button>${star}</li>`;
+  return `<li class="res-item"><button type="button" class="result" data-id="${esc(f.id)}"><span class="result-ico" aria-hidden="true">${emojiAlimento(f)}</span><span class="result-txt"><span class="result-nombre">${esc(f.nombre)}</span>${subHtml}</span></button>${star}</li>`;
 }
 
 // Producto del catálogo de mercado: marca, contenido, macros por 100 g/ml y por porción si hay. Todo texto va escapado.
@@ -80,7 +80,7 @@ export function productoHtml(p, i) {
   const sub = [p.marca, p.contenido].filter(Boolean).join(' · ');
   const etq = etiquetaEstado({ estado: p.estado, categoria: categoriaPorNombre(p.nombre, p.liquido), nombre: p.nombre });
   const porc = p.porcion ? { k: per.k * p.porcion / 100, p: per.p * p.porcion / 100, c: per.c * p.porcion / 100, g: per.g * p.porcion / 100 } : null;
-  return `<li class="res-item"><button type="button" class="result mercado" data-pid="${i}"><span class="result-ico" aria-hidden="true">${emojiCategoria(categoriaPorNombre(p.nombre, p.liquido))}</span><span class="result-txt"><span class="result-nombre">${esc(p.nombre)}</span>`
+  return `<li class="res-item"><button type="button" class="result mercado" data-pid="${i}"><span class="result-ico" aria-hidden="true">${emojiProducto(p.nombre)}</span><span class="result-txt"><span class="result-nombre">${esc(p.nombre)}</span>`
     + (sub || etq ? `<span class="muted">${etq ? `<span class="chip-sm estado" data-estado="${esc(p.estado)}">${esc(etq)}</span> ` : ''}${esc(sub)}</span>` : '')
     + `<span class="muted">${esc(macros(per))} por 100 ${u}</span>`
     + (porc ? `<span class="muted">Porción ${esc(fmtN(p.porcion))} ${u}: ${esc(macros(porc))}</span>` : '')

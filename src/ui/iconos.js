@@ -1,6 +1,8 @@
 // Iconografía de Forja: SVG en línea (sin fuentes ni imágenes externas) y emoji de grupos de alimentos.
 // Los SVG usan currentColor; el color lo pone el CSS (.comida-ico, .vacio-ilu, .nav a).
 
+import { norm } from '../lib/search.js';
+
 const svg = (inner, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${inner}</svg>`;
 
 const COMIDA = {
@@ -20,9 +22,59 @@ export const iconoComida = (id) => svg(COMIDA[id] || COMIDA.snack, 'ico comida-s
 // Emoji por categoría de alimento (categorias del catálogo y de productos del mercado).
 const EMOJI_CAT = {
   ave: '🍗', vacuno: '🥩', cerdo: '🥓', pescado: '🐟', huevo: '🥚', lacteo: '🥛', bebida: '🧃', cereal: '🌾', pan: '🥖',
-  tuberculo: '🥔', legumbre: '🫘', fruta: '🍎', verdura: '🥦', grasa: '🥑', snack: '🍪', preparacion: '🍲', suplemento: '💪',
+  tuberculo: '🥔', legumbre: '🫘', fruta: '🍎', verdura: '🥦', grasa: '🥑', snack: '🍪', preparacion: '🍲', suplemento: '💪', marisco: '🦐',
 };
-export const emojiCategoria = (cat) => EMOJI_CAT[cat] || '🍽️';
+export const EMOJI_NEUTRO = '🍽️';
+export const emojiCategoria = (cat) => EMOJI_CAT[cat] || EMOJI_NEUTRO;
+
+// Emoji de los cortes genéricos (carnes, aves, pescados, mariscos y huevos) por grupo.
+const EMOJI_GRUPO = { vacuno: '🥩', cerdo: '🥩', cordero: '🥩', ave: '🍗', pescado: '🐟', marisco: '🦐', huevo: '🥚' };
+export const emojiGrupo = (grupo) => EMOJI_GRUPO[grupo] || EMOJI_NEUTRO;
+
+// Emoji por palabras clave del nombre (sin tildes ni mayúsculas). El orden importa: lo más específico primero.
+// Sirve para productos cuya categoría no se pudo deducir (p. ej. "Nuggets" caía en "snack" y mostraba 🍪).
+const REGLAS_EMOJI = [
+  [/\b(pastas?|fideos|spag+h?etti|spaguetti|espirales|tallarin(es)?|rigati|rigatoni|fusilli|caracoles|mariposas|lasagna|lasana|ravioli|canelones|noquis|macarrones)\b/, '🍝'],
+  [/\b(pan|marraqueta|hallulla|tortillas?|pita|sandwich|completo)\b/, '🥖'],
+  [/\b(aceite|aceituna|mayonesa|ketchup|katchup|mostaza|salsa)\b/, '🫙'],
+  [/\b(whey|proteina|protein|creatina|creatine|colageno|collagen|aminoacidos?|bcaa|gainer|mass|gainz|isolate|isolada|matrix|notprotein)\b/, '💪'],
+  [/\b(nuggets?|pollo|pechuga|pavo|trutro|filetillos|alitas)\b/, '🍗'],
+  [/\b(camarones?|camaron|langostinos?|langosta|jaiba|centolla|pancora|choritos?|mejillon(es)?|machas?|almejas?|locos?|ostras?|ostiones?|pulpo|calamar(es)?|jibia|erizos?|mariscos?|caracol(es)?)\b/, '🦐'],
+  [/\b(salmon|atun|jurel|merluza|reineta|trucha|sardinas?|congrio|bacalao|pescado|corvina|lenguado|tilapia|surimi|anchoas?|halibut|sierra|albacora)\b/, '🐟'],
+  [/\b(huevos?|clara|yema)\b/, '🥚'],
+  [/\b(pizza)\b/, '🍕'],
+  [/\b(empanadas?)\b/, '🥟'],
+  [/\b(salame|jamon|salchichas?|vienesas?|longaniza|tocino|chorizo|mortadela|cecina)\b/, '🥓'],
+  [/\b(carne|carnes|vacuno|churrasco|hamburguesas?|bistec|posta|lomo|filete|molida|asado|chuleta|tartaro|plateada|tapapecho|costillar|osobuco|cerdo|cordero|ternera|res)\b/, '🥩'],
+  [/\b(queso|quesillo|ricota|mozzarella)\b/, '🧀'],
+  [/\b(leche|yoghurt|yogurt|yogur|crema|kefir|manjar|postre|mantequilla|margarina)\b/, '🥛'],
+  [/\b(bebida|jugo|nectar|gaseosa|cerveza|vino|energetica|isotonic[ao]|agua|te|cafe|infusion|cola|milo|colacao|crush)\b/, '🧃'],
+  [/\b(palta|paltas|aguacate)\b/, '🥑'],
+  [/\b(papas fritas|chips|snack|galletas?|galleta|chocolate|barras?|bar|barritas?|quest|rocklets|kuky|golazo|doblon|din don|gatolate|super 8|bombon|bon o bon|golosinas?|dulces?|alfajor|cereal(es)?|hojuelas|corn flakes|granola|miel|azucar|mani|nueces|nuez|almendras?|avellanas?|pistachos?|castanas?|frutos secos|pasas|mix)\b/, '🍪'],
+  [/\b(arroz|cous ?cous|quinoa|avena|harina|semola|almidon)\b/, '🍚'],
+  [/\b(lentejas?|garbanzos?|porotos?|arvejas?|habas|frijoles?)\b/, '🫘'],
+  [/\b(papas?|camote|batata)\b/, '🥔'],
+  [/\b(manzanas?|platanos?|bananas?|peras?|duraznos?|frutillas?|frambuesas?|uvas?|naranjas?|limon(es)?|fruta|frutas|kiwi|sandia|melon|mandarinas?|piña|arandanos?|cerezas?)\b/, '🍎'],
+  [/\b(brocoli|tomates?|zapallo|choclo|lechuga|zanahorias?|espinacas?|verduras?|coliflor|cebollas?|pimenton|ensalada|ajo|apio|pepino|champinon(es)?)\b/, '🥦'],
+];
+export function emojiPorNombre(nombre) {
+  const n = norm(nombre);
+  for (const [re, e] of REGLAS_EMOJI) if (re.test(n)) return e;
+  return null;
+}
+// Emoji de un producto del mercado: por palabras del nombre; sin coincidencia, el neutro (nunca 🍪 por defecto).
+export const emojiProducto = (nombre) => emojiPorNombre(nombre) || EMOJI_NEUTRO;
+
+// Emoji de un alimento guardado: los cortes, por su grupo; si no, por palabras del nombre cuando la categoría es un comodín
+// ("snack" que dejó un producto sin categoría clara, o sin categoría) y, si no, por su categoría.
+export function emojiAlimento(food) {
+  if (!food) return EMOJI_NEUTRO;
+  if (food.grupo) return emojiGrupo(food.grupo);
+  const cat = food.categoria;
+  const comodin = !cat || !EMOJI_CAT[cat] || (cat === 'snack' && (food.origen === 'catalogo' || food.origen === 'etiqueta'));
+  if (!comodin) return EMOJI_CAT[cat];
+  return emojiPorNombre(food.nombre) || EMOJI_NEUTRO;
+}
 
 // Emoji de cada sección de la lista de compras.
 const EMOJI_SECCION = {

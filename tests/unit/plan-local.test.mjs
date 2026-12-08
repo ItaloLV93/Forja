@@ -248,8 +248,8 @@ test('diaHtml, propuestaHtml y listaHtml escapan nombres, ids y fechas', () => {
   assert.ok(!prop.includes('<img'), prop);
   assert.match(prop, /data-aceptar="2026-12-08"/);
   assert.match(prop, /fuera de ±5 %/);
-  const lista = { secciones: [{ id: 'almacen', nombre: MAL, items: [{ food_id: MAL, nombre: MAL, gramos: 100, clave: MAL, precio: 1000, costo: 100 }] }], total: 100, sinPrecio: 0 };
-  const l = listaHtml(lista, { [MAL]: true }, { compartir: true });
+  const lista = { secciones: [{ id: 'despensa', nombre: MAL, total: 100, sinPrecio: 0, items: [{ food_id: MAL, nombre: MAL, tipo: 'alimento', gramos: 100, clave: MAL, compra: { texto: MAL, extra: MAL }, estimado: 100 }] }], total: 100, sinPrecio: 0, parcial: false, lineas: 1 };
+  const l = listaHtml(lista, { [MAL]: true }, { compartir: true, aviso: MAL });
   assert.ok(!l.includes('<img'), l);
   assert.match(l, /id="compartir-lista"/);
   assert.ok(!listaHtml(lista, {}, { compartir: false }).includes('compartir-lista'));

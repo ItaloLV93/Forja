@@ -1,9 +1,9 @@
 // Vista "Plan" (solo modo personal): plan semanal de comidas, "Completar semana" y lista de compras.
 // Cuelga de Semana: no tiene entrada propia en el menú (se llega desde Semana o desde Comer).
-import { iconoComida, emojiSeccion, ilustracion } from './iconos.js';
+import { iconoComida, emojiSeccion, ilustracion, emojiPorNombre, emojiAlimento } from './iconos.js';
 import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
-import { fmtN, parseNum } from './progreso.js';
+import { fmtN } from './progreso.js';
 import { abrirVariedad } from './planprefs.js';
 import { abrirDetalleComida } from './comida.js';
 import { recetaDeComida } from '../lib/recetas.js';
@@ -12,8 +12,10 @@ import { todayCL, addDays, fmtCL } from '../lib/dates.js';
 import { tituloDia, chipMetodo, usadosDe } from '../lib/diario.js';
 import { etiquetaPeso, estadoDe, esSeco } from '../lib/estado.js';
 import {
-  COMIDAS_PLAN, inicioSemana, diasSemana, totalDia, totalComida, mapaCatalogo, completarSemana, textoResumenPrefs, resumenPrefs, prefsVacias, listaCompras, listaComprasTexto, fmtCLP, fmtCantidad,
+  COMIDAS_PLAN, inicioSemana, diasSemana, totalDia, totalComida, mapaCatalogo, completarSemana, textoResumenPrefs, resumenPrefs, prefsVacias,
 } from '../lib/plan.js';
+import { listaSemana, listaSemanaTexto, progresoCompras, fmtCLP } from '../lib/compras.js';
+import { precios as cargarPreciosRef, textoAvisoPrecios } from '../lib/precios.js';
 
 const r0 = (x) => Math.round(Number(x) || 0);
 const NOMBRE = Object.fromEntries(COMIDAS_PLAN);
@@ -93,30 +95,54 @@ export function propuestaHtml(res, { hoy, metas, catalogo, conSeleccion }) {
       <button type="button" class="btn" data-descartar-todo>Descartar todo</button></div></section>`;
 }
 
-export function listaHtml(lista, checks, { compartir } = {}) {
+// Lista de compras (pestaña "Lista de compras"): se calcula sola desde el plan; no pide precios ni cantidades.
+export const AVISO_ESTIMADO = 'Es un estimado referencial, no un precio de venta. En despensa y suplementos se calcula proporcional a lo que usas en la semana.';
+const miniEmoji = (it, catalogo) => {
+  if (it.tipo === 'suplemento') return emojiPorNombre(it.nombre) || '💊';
+  const f = catalogo && catalogo.get ? catalogo.get(it.food_id) : null;
+  return emojiPorNombre(it.nombre) || emojiAlimento(f);
+};
+const precioLinea = (it) => (it.estimado != null ? `<span class="compra-est" data-costo="${esc(it.clave)}">~${esc(fmtCLP(it.estimado))}</span>` : '<span class="compra-sinp" data-costo="">sin precio</span>');
+const totalSec = (s) => (s.total > 0 ? `~${fmtCLP(s.total)}${s.sinPrecio ? ` + ${s.sinPrecio} sin precio` : ''}` : s.sinPrecio ? `${s.sinPrecio} sin precio` : '');
+
+export function progresoHtml(lista, checks) {
+  const p = progresoCompras(lista, checks);
+  return `<span id="compra-progreso">${p.hechas} de ${p.total} ${p.total === 1 ? 'comprado' : 'comprados'}</span>`;
+}
+
+export function listaHtml(lista, checks, { compartir, catalogo, aviso } = {}) {
   if (!lista.secciones.length) {
     return `<section class="card" id="compras"><h2>Lista de compras</h2>
       <div class="vacio" id="compras-vacia">${ilustracion('lista')}<h3 class="vacio-t">Tu lista está vacía</h3>
         <p class="vacio-x">Aún no hay nada en el plan de esta semana. Arma tus comidas y aquí aparece lo que debes comprar.</p>
         <button type="button" class="btn primary" data-tab="plan">Armar el plan</button></div></section>`;
   }
-  const secs = lista.secciones.map((s) => `<h3 class="compra-sec"><span class="compra-emoji" aria-hidden="true">${emojiSeccion(s.id)}</span>${esc(s.nombre)}</h3><ul class="compra-lista">${s.items.map((it) => `
-    <li class="compra-item${checks[it.clave] ? ' hecho' : ''}" data-food="${esc(it.food_id)}">
-      <label class="compra-check"><input type="checkbox" data-clave="${esc(it.clave)}"${checks[it.clave] ? ' checked' : ''}>
-        <span class="compra-n">${esc(it.nombre)}</span><span class="compra-g">${esc(fmtCantidad(it.gramos, it.liquido))}</span></label>
-      <div class="compra-precio"><label class="sr" for="pr-${esc(it.food_id)}">Precio por ${it.liquido ? 'litro' : 'kg'} de ${esc(it.nombre)}</label>
-        <input id="pr-${esc(it.food_id)}" data-precio="${esc(it.food_id)}" inputmode="numeric" autocomplete="off" placeholder="$ por ${it.liquido ? 'litro' : 'kg'}" value="${it.precio ? esc(it.precio) : ''}">
-        <span class="compra-costo muted" data-costo="${esc(it.food_id)}">${it.costo ? esc(fmtCLP(it.costo)) : ''}</span></div>
-    </li>`).join('')}</ul>`).join('');
-  return `<section class="card" id="compras"><h2>Lista de compras</h2>
-    <p class="muted">Todo en peso crudo, sumado por alimento y redondeado a 10 g.</p>${secs}
-    <p class="compra-total" id="compra-total">${totalTxt(lista)}</p>
+  const p = progresoCompras(lista, checks);
+  const secs = lista.secciones.map((s) => `<section class="compra-seccion" data-seccion="${esc(s.id)}" aria-label="${esc(s.nombre)}">
+    <h3 class="compra-sec"><span class="compra-emoji" aria-hidden="true">${emojiSeccion(s.id)}</span><span class="compra-sec-n">${esc(s.nombre)}</span><span class="compra-sec-t">${esc(totalSec(s))}</span></h3>
+    <ul class="compra-lista">${s.items.map((it) => `
+      <li class="compra-item${checks[it.clave] ? ' hecho' : ''}" data-food="${esc(it.food_id || it.id)}" data-tipo="${esc(it.tipo)}">
+        <label class="compra-check"><input type="checkbox" data-clave="${esc(it.clave)}"${checks[it.clave] ? ' checked' : ''} aria-label="Comprado: ${esc(it.nombre)}">
+          <span class="compra-ico" aria-hidden="true">${miniEmoji(it, catalogo)}</span>
+          <span class="compra-cuerpo"><span class="compra-n">${esc(it.nombre)}</span>
+            <span class="compra-g">${esc(it.compra.texto)}</span>
+            ${it.compra.extra ? `<span class="compra-x muted">${esc(it.compra.extra)}</span>` : ''}</span>
+          ${precioLinea(it)}</label>
+      </li>`).join('')}</ul></section>`).join('');
+  return `<section class="card compras" id="compras"><h2>Lista de compras</h2>
+    <div class="compras-resumen">
+      <div class="compras-total"><span class="muted">Total estimado de la semana</span>
+        <p class="compra-total" id="compra-total">${lista.total != null ? `<b>${esc(fmtCLP(lista.total))}</b>` : '<b>—</b>'}</p>
+        <span class="chip-sm est">estimado referencial</span>
+        ${lista.parcial ? `<span class="compra-parcial" id="compra-parcial">Parcial: ${lista.sinPrecio} ${lista.sinPrecio === 1 ? 'línea' : 'líneas'} sin precio</span>` : ''}</div>
+      <div class="compras-prog"><div class="plan-meter" aria-hidden="true"><i id="compra-barra" style="width:${p.pct}%"></i></div>${progresoHtml(lista, checks)}</div></div>
+    <p class="muted compras-aviso" id="compras-aviso">${esc(aviso || '')} ${esc(AVISO_ESTIMADO)}</p>
+    ${secs}
     <div class="plan-acciones"><button type="button" class="btn primary" id="copiar-lista">Copiar lista</button>
       ${compartir ? '<button type="button" class="btn" id="compartir-lista">Compartir</button>' : ''}</div>
     <p class="err" id="compras-msg" role="status"></p>
     <textarea id="copiar-respaldo" class="plan-texto" readonly hidden aria-label="Lista de compras en texto"></textarea></section>`;
 }
-const totalTxt = (l) => (l.total != null ? `Total estimado: <b>${esc(fmtCLP(l.total))}</b>${l.sinPrecio ? ` <span class="muted">(${l.sinPrecio} sin precio)</span>` : ''}` : '<span class="muted">Ingresa precios por kg para ver un total estimado.</span>');
 
 async function copiarTexto(texto, respaldo) {
   try {
@@ -144,7 +170,7 @@ export function mountPlan(el, ctx) {
   const hoy = todayCL();
   const st = {
     inicio: (state.plan && state.plan.inicio) || inicioSemana(hoy), tab: (state.plan && state.plan.tab) || 'plan',
-    plan: {}, prefs: prefsVacias(), catalogo: new Map(), favs: [], usados: new Map(), metas: metasDe(ctx.profile), checks: {}, precios: {}, propuesta: null, listo: false,
+    plan: {}, prefs: prefsVacias(), catalogo: new Map(), favs: [], usados: new Map(), metas: metasDe(ctx.profile), checks: {}, precios: new Map(), suplementos: [], propuesta: null, listo: false,
   };
   const guardarNav = () => { state.plan = { inicio: st.inicio, tab: st.tab }; };
   guardarNav();
@@ -170,7 +196,7 @@ export function mountPlan(el, ctx) {
   const limpiar = () => { $('#plan-err').textContent = ''; dice(''); };
 
   function listaActual() {
-    return listaCompras({ plan: st.plan, catalogo: st.catalogo, desde: st.inicio, hasta: addDays(st.inicio, 6), precios: st.precios });
+    return listaSemana({ plan: st.plan, catalogo: st.catalogo, desde: st.inicio, hasta: addDays(st.inicio, 6), preciosMapa: st.precios, suplementos: st.suplementos });
   }
 
   function pintar() {
@@ -178,7 +204,7 @@ export function mountPlan(el, ctx) {
     for (const t of el.querySelectorAll('[data-tab]')) { const on = t.dataset.tab === st.tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     if (!st.listo) return;
     if (st.tab === 'compras') {
-      body.innerHTML = listaHtml(listaActual(), st.checks, { compartir: typeof navigator !== 'undefined' && typeof navigator.share === 'function' });
+      body.innerHTML = listaHtml(listaActual(), st.checks, { compartir: typeof navigator !== 'undefined' && typeof navigator.share === 'function', catalogo: st.catalogo, aviso: textoAvisoPrecios(st.precios, fmtCL) });
       return;
     }
     const dias = fechas();
@@ -298,13 +324,13 @@ export function mountPlan(el, ctx) {
       } else if (t.dataset.diarioDia !== undefined) {
         await aplicarDiario(fecha);
       } else if (t.id === 'copiar-lista') {
-        const texto = listaComprasTexto(listaActual(), { rango: rangoSemana(st.inicio) });
+        const texto = listaSemanaTexto(listaActual(), { rango: rangoSemana(st.inicio), aviso: textoAvisoPrecios(st.precios, fmtCL) });
         const ok = await copiarTexto(texto, $('#copiar-respaldo'));
         $('#compras-msg').textContent = ok ? 'Lista copiada.' : 'No se pudo copiar automáticamente: copia el texto de abajo.';
         $('#compras-msg').classList.toggle('ok', ok);
       } else if (t.id === 'compartir-lista') {
         try {
-          await navigator.share({ title: 'Lista de compras', text: listaComprasTexto(listaActual(), { rango: rangoSemana(st.inicio) }) });
+          await navigator.share({ title: 'Lista de compras', text: listaSemanaTexto(listaActual(), { rango: rangoSemana(st.inicio), aviso: textoAvisoPrecios(st.precios, fmtCL) }) });
         } catch (e) { if (!e || e.name !== 'AbortError') $('#compras-msg').textContent = 'No se pudo compartir.'; }
       }
     } catch (e) { if (alive()) falla(e); }
@@ -317,19 +343,10 @@ export function mountPlan(el, ctx) {
         await api.shopping.setCheck(t.dataset.clave, t.checked);
         if (t.checked) st.checks[t.dataset.clave] = true; else delete st.checks[t.dataset.clave];
         t.closest('.compra-item').classList.toggle('hecho', t.checked);
-      } else if (t.matches && t.matches('input[data-precio]')) {
-        const raw = t.value.trim().replace(/[$.\s]/g, '');
-        const n = raw === '' ? 0 : parseNum(raw);
-        if (!Number.isFinite(n)) { $('#plan-err').textContent = 'Ingresa el precio como número, por ejemplo 4500.'; return; }
-        $('#plan-err').textContent = '';
-        await api.shopping.setPrecio(t.dataset.precio, n > 0 ? n : null);
-        if (n > 0) st.precios[t.dataset.precio] = Math.round(n); else delete st.precios[t.dataset.precio];
         const lista = listaActual();
-        for (const s of lista.secciones) for (const it of s.items) {
-          const c = body.querySelector(`[data-costo="${CSS.escape(it.food_id)}"]`);
-          if (c) c.textContent = it.costo ? fmtCLP(it.costo) : '';
-        }
-        $('#compra-total').innerHTML = totalTxt(lista);
+        const p = progresoCompras(lista, st.checks);
+        const prog = body.querySelector('#compra-progreso'); if (prog) prog.textContent = `${p.hechas} de ${p.total} ${p.total === 1 ? 'comprado' : 'comprados'}`;
+        const barra = body.querySelector('#compra-barra'); if (barra) barra.style.width = `${p.pct}%`;
       }
     } catch (e) { if (alive()) falla(e); }
   });
@@ -337,8 +354,9 @@ export function mountPlan(el, ctx) {
   Promise.all([
     api.plan.get(st.inicio, addDays(st.inicio, 6)), api.foods.catalog(), api.foods.favoritos().catch(() => []),
     api.diary.range(addDays(hoy, -28), hoy).catch(() => []), api.profile.get().catch(() => null),
-    api.shopping.getChecks(), api.shopping.getPrecios(), api.plan.getPrefs ? api.plan.getPrefs().catch(() => null) : null,
-  ]).then(([plan, cat, favs, rec, perfil, checks, precios, prefs]) => {
+    api.shopping.getChecks(), cargarPreciosRef(ctx.fetchFn ? { fetchFn: ctx.fetchFn } : {}), api.plan.getPrefs ? api.plan.getPrefs().catch(() => null) : null,
+    api.supplements ? api.supplements.list().catch(() => []) : [],
+  ]).then(([plan, cat, favs, rec, perfil, checks, precios, prefs, supl]) => {
     if (!alive()) return;
     st.plan = plan || {};
     st.catalogo = mapaCatalogo(cat || []);
@@ -346,7 +364,8 @@ export function mountPlan(el, ctx) {
     st.usados = usadosDe(rec || []);
     st.metas = metasDe(perfil || ctx.profile);
     st.checks = checks || {};
-    st.precios = precios || {};
+    st.precios = precios || new Map();
+    st.suplementos = supl || [];
     st.prefs = prefs || prefsVacias();
     st.listo = true;
     pintar();

@@ -1,0 +1,818 @@
+[
+ {
+  "k": "pechuga_pollo",
+  "n": "Pechuga de pollo deshuesada",
+  "clp": 6990,
+  "u": "kg",
+  "q": "Granel Super Pollo, ~1 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/pollo/filetes-y-pechugas-de-pollo",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "trutro_pollo",
+  "n": "Trutro entero de pollo",
+  "clp": 4090,
+  "u": "kg",
+  "q": "Granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/carnes-y-pescados?ft=pollo",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pollo_entero",
+  "n": "Pollo entero",
+  "clp": 5990,
+  "u": "kg",
+  "q": "Canto del Gallo sin marinar, ~1,5 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/carnes-y-pescados?ft=pollo",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pavo_pechuga",
+  "n": "Pechuga de pavo (filete)",
+  "clp": 15613,
+  "u": "kg",
+  "q": "Filete Cuisine & Co 800 g $12.490 (copia guardada 13-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carnes-y-pescados/pavo/filetes-y-pechugas-de-pavo",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "carne_molida",
+  "n": "Carne molida vacuno 10% grasa",
+  "clp": 11780,
+  "u": "kg",
+  "q": "Congelada Cuisine & Co 500 g $5.890",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/carnes-y-pescados?ft=carne+molida",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "posta_negra",
+  "n": "Posta negra",
+  "clp": 11990,
+  "u": "kg",
+  "q": "Al vacio ~1,6 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/vacuno",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "posta_rosada",
+  "n": "Posta rosada",
+  "clp": 11990,
+  "u": "kg",
+  "q": "Al vacio ~1,6 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/vacuno",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "plateada",
+  "n": "Plateada",
+  "clp": 12590,
+  "u": "kg",
+  "q": "Al vacio ~2 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/vacuno",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "lomo_vetado",
+  "n": "Lomo vetado",
+  "clp": 19990,
+  "u": "kg",
+  "q": "Al vacio ~2,2 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/vacuno",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "filete",
+  "n": "Filete de vacuno",
+  "clp": 19990,
+  "u": "kg",
+  "q": "Al vacio ~2,1 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/vacuno",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "tapapecho",
+  "n": "Tapapecho",
+  "clp": 11990,
+  "u": "kg",
+  "q": "Al vacio ~1,2 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/vacuno",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "huachalomo",
+  "n": "Huachalomo",
+  "clp": 11990,
+  "u": "kg",
+  "q": "Al vacio ~1,4 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/vacuno",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "osobuco",
+  "n": "Osobuco",
+  "clp": 13790,
+  "u": "kg",
+  "q": "Bandeja/granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/vacuno",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "cerdo_pulpa",
+  "n": "Cerdo pulpa",
+  "clp": 6322,
+  "u": "kg",
+  "q": "Super Cerdo 900 g $5.690",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/cerdo/pulpa-y-lomo-de-cerdo",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "cerdo_lomo",
+  "n": "Cerdo lomo centro",
+  "clp": 7238,
+  "u": "kg",
+  "q": "Super Cerdo 800 g $5.790",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/carniceria/cerdo/pulpa-y-lomo-de-cerdo",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "costillar_cerdo",
+  "n": "Costillar de cerdo",
+  "clp": 9990,
+  "u": "kg",
+  "q": "Super Cerdo ~1,6 kg; normal $15.984 (oferta $7.990/kg); copia guardada 15-nov",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/costillar-chileno-super-cerdo/p",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "salmon_filete",
+  "n": "Salmon filete fresco",
+  "clp": 22990,
+  "u": "kg",
+  "q": "Granel, 500 g $11.495",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/pescaderia/pescados/pescados-frescos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "merluza_filete",
+  "n": "Merluza austral filete fresca",
+  "clp": 15990,
+  "u": "kg",
+  "q": "Granel, 500 g $7.995",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/pescaderia/pescados/pescados-frescos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "reineta_filete",
+  "n": "Reineta filete fresca",
+  "clp": 22990,
+  "u": "kg",
+  "q": "Granel, 500 g $11.495",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/pescaderia/pescados/pescados-frescos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "congrio_filete",
+  "n": "Congrio dorado filete fresco",
+  "clp": 20990,
+  "u": "kg",
+  "q": "Granel, 500 g $10.495",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/pescaderia/pescados/pescados-frescos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "choritos",
+  "n": "Choritos (choro fresco, con concha)",
+  "clp": 2690,
+  "u": "kg",
+  "q": "Granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/pescaderia/mariscos/mariscos-frescos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "machas",
+  "n": "Machas frescas (con concha)",
+  "clp": 8990,
+  "u": "kg",
+  "q": "Granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/pescaderia/mariscos/mariscos-frescos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "camarones",
+  "n": "Camaron cocido sin cascara M",
+  "clp": 13990,
+  "u": "kg",
+  "q": "Bolsa 1 kg Cuisine & Co congelado",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/camarones-cocidos-y-pelados-medianos-1-kg-cuisine-and-co-1773221/p",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "calamar",
+  "n": "Calamar entero fresco",
+  "clp": 9490,
+  "u": "kg",
+  "q": "Granel; marcado Agotado en la ficha",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/calamar-entero-kilo-1058042-kg/p",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pulpo",
+  "n": "Pulpo entero fresco",
+  "clp": 14990,
+  "u": "kg",
+  "q": "Granel, ~1,3 kg $19.487",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/pescaderia/mariscos/mariscos-frescos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "atun_agua",
+  "n": "Atun lomitos en agua",
+  "clp": 1290,
+  "u": "un",
+  "q": "Lata Cuisine & Co 140 g neto (91 g drenado); $14.176/kg drenado",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/despensa/conservas/conservas-de-pescado?ft=at%C3%BAn+en+agua",
+  "fecha": "2026-12-08",
+  "g": 140
+ },
+ {
+  "k": "huevos_docena",
+  "n": "Huevos blancos grandes (docena)",
+  "clp": 3990,
+  "u": "un",
+  "q": "Bandeja 12 un. Cuisine & Co",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/huevos-grandes-blancos-bandeja-12-un-cuisine-and-co-1863083/p",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "huevo_unidad",
+  "n": "Huevo blanco grande (unidad)",
+  "clp": 333,
+  "u": "un",
+  "q": "$3.990 / 12 un. Cuisine & Co",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/huevos-grandes-blancos-bandeja-12-un-cuisine-and-co-1863083/p",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "leche_entera",
+  "n": "Leche entera",
+  "clp": 1000,
+  "u": "l",
+  "q": "Caja 1 L Cuisine & Co (Colun $1.080, Loncoleche $980; semidescremada no listada)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/lacteos-huevos-y-congelados/leches/leche-liquida?ft=leche+entera+1+l",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "yogur_natural",
+  "n": "Yogur natural",
+  "clp": 370,
+  "u": "un",
+  "q": "Colun Origen Natural 120 g (oferta 3 x $990)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/lacteos-huevos-y-congelados?ft=yogurt",
+  "fecha": "2026-12-08",
+  "g": 120
+ },
+ {
+  "k": "yogur_proteina",
+  "n": "Yogur proteina natural",
+  "clp": 690,
+  "u": "un",
+  "q": "Soprole Proteina Natural 155 g (4 x $2.550)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/lacteos-huevos-y-congelados?ft=yogurt",
+  "fecha": "2026-12-08",
+  "g": 155
+ },
+ {
+  "k": "queso_gauda",
+  "n": "Queso gauda laminado",
+  "clp": 12980,
+  "u": "kg",
+  "q": "Soprole laminado 500 g $6.490",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/quesos?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "queso_mantecoso",
+  "n": "Queso mantecoso laminado",
+  "clp": 15380,
+  "u": "kg",
+  "q": "Rio Bueno laminado 500 g $7.690 (copia guardada 24-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/quesos?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "queso_fresco",
+  "n": "Queso fresco",
+  "clp": 10057,
+  "u": "kg",
+  "q": "Los Tilos trozo 350 g $3.520 (copia guardada 24-oct); cottage no encontrado",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/quesos?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "mantequilla",
+  "n": "Mantequilla con sal",
+  "clp": 12760,
+  "u": "kg",
+  "q": "Cuisine & Co 250 g $3.190 (copia guardada 26-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/lacteos-huevos-y-congelados/mantequillas-y-margarinas/mantequillas",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "arroz_g1",
+  "n": "Arroz grado 1",
+  "clp": 2290,
+  "u": "kg",
+  "q": "Banquete premium 1 kg; normal $2.290, oferta visible $1.790",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/despensa/arroz-quinoa-cuscus/arroz?ft=arroz",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "fideos",
+  "n": "Fideos spaghetti",
+  "clp": 2725,
+  "u": "kg",
+  "q": "Carozzi N5 400 g $1.090 (copia guardada 23-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/despensa/fideos-pastas-y-salsas/pastas-y-fideos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "avena",
+  "n": "Avena tradicional",
+  "clp": 3107,
+  "u": "kg",
+  "q": "Cuisine & Co 750 g $2.330",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/despensa?ft=avena",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pan_molde_integral",
+  "n": "Pan de molde integral",
+  "clp": 2490,
+  "u": "un",
+  "q": "Ideal 100% integral 600 g",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/panaderia-y-pasteleria/panaderia-envasada?ft=molde&page=2",
+  "fecha": "2026-12-08",
+  "g": 600
+ },
+ {
+  "k": "pan_hallulla",
+  "n": "Pan hallulla",
+  "clp": 2190,
+  "u": "kg",
+  "q": "Granel $1.095 por 500 g (copia guardada 18-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/panaderia-y-pasteleria/panaderia-granel/pan-tradicional",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pan_marraqueta",
+  "n": "Pan marraqueta",
+  "clp": 2290,
+  "u": "kg",
+  "q": "Granel $1.145 por 500 g (copia guardada 18-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/panaderia-y-pasteleria/panaderia-granel/pan-tradicional",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "harina",
+  "n": "Harina de trigo sin polvos",
+  "clp": 1390,
+  "u": "kg",
+  "q": "Cuisine & Co 1 kg (copia guardada 21-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/despensa/harinas-postres-y-reposteria",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "lentejas",
+  "n": "Lentejas 4 mm",
+  "clp": 3290,
+  "u": "kg",
+  "q": "Cuisine & Co 1 kg; normal $3.290, oferta $2.990",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/despensa/legumbres?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "garbanzos",
+  "n": "Garbanzos pelados",
+  "clp": 3850,
+  "u": "kg",
+  "q": "Cuisine & Co 1 kg; normal $3.850, oferta $2.990",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/despensa/legumbres?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "porotos",
+  "n": "Porotos negros",
+  "clp": 2720,
+  "u": "kg",
+  "q": "Cuisine & Co 1 kg; normal $2.720, oferta $1.990",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/despensa/legumbres?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "quinoa",
+  "n": "Quinoa natural",
+  "clp": 9225,
+  "u": "kg",
+  "q": "Cuisine & Co 400 g $3.690 (copia guardada 26-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/despensa/arroz-quinoa-cuscus",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "papas",
+  "n": "Papa",
+  "clp": 1995,
+  "u": "kg",
+  "q": "Malla 2 kg $3.990",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "camote",
+  "n": "Camote peruano",
+  "clp": 3250,
+  "u": "kg",
+  "q": "Granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "palta_hass",
+  "n": "Palta Hass",
+  "clp": 3550,
+  "u": "kg",
+  "q": "Malla 1 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras?page=2",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "platano",
+  "n": "Platano extra",
+  "clp": 1490,
+  "u": "kg",
+  "q": "Granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/frutas-y-verduras/frutas/fruta?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "manzana",
+  "n": "Manzana Fuji",
+  "clp": 2690,
+  "u": "kg",
+  "q": "Granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/frutas-y-verduras/frutas/fruta?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "naranja",
+  "n": "Naranja",
+  "clp": 1845,
+  "u": "kg",
+  "q": "Malla 2 kg $3.690",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/frutas-y-verduras/frutas/fruta?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "frutillas",
+  "n": "Frutillas",
+  "clp": 8980,
+  "u": "kg",
+  "q": "Bandeja 500 g $4.490",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/frutas-y-verduras/frutas/fruta?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "arandanos",
+  "n": "Arandanos",
+  "clp": 14633,
+  "u": "kg",
+  "q": "Pote 300 g $4.390",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/frutas-y-verduras/frutas/fruta?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "uvas",
+  "n": "Uva roja",
+  "clp": 4980,
+  "u": "kg",
+  "q": "Bandeja 500 g $2.490",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/frutas-y-verduras/frutas/fruta?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "tomate",
+  "n": "Tomate larga vida",
+  "clp": 2050,
+  "u": "kg",
+  "q": "Granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "lechuga",
+  "n": "Lechuga escarola",
+  "clp": 1390,
+  "u": "un",
+  "q": "Unidad",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "zanahoria",
+  "n": "Zanahoria",
+  "clp": 1590,
+  "u": "kg",
+  "q": "Bolsa 1 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "cebolla",
+  "n": "Cebolla",
+  "clp": 1990,
+  "u": "kg",
+  "q": "Granel",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "zapallo_italiano",
+  "n": "Zapallo italiano",
+  "clp": 890,
+  "u": "un",
+  "q": "Unidad; marcado Agotado en la ficha",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/zapallo-italiano-jumbo-unid/p",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "brocoli",
+  "n": "Brocoli",
+  "clp": 1650,
+  "u": "un",
+  "q": "Unidad (films)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "espinaca",
+  "n": "Espinaca",
+  "clp": 3500,
+  "u": "kg",
+  "q": "Bolsa 500 g $1.750",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pepino",
+  "n": "Pepino ensalada",
+  "clp": 850,
+  "u": "un",
+  "q": "Unidad",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pimenton",
+  "n": "Pimenton rojo",
+  "clp": 1890,
+  "u": "un",
+  "q": "Unidad (verde $1.090)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "champinones",
+  "n": "Champinones",
+  "clp": 7980,
+  "u": "kg",
+  "q": "Bandeja 500 g $3.990",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras?page=2",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "aceite_oliva",
+  "n": "Aceite de oliva extra virgen",
+  "clp": 15190,
+  "u": "l",
+  "q": "Cuisine & Co 1 L; normal $15.190, oferta visible $11.990",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/despensa/aceites-sal-y-condimentos/aceites-de-oliva?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "aceite_maravilla",
+  "n": "Aceite de maravilla",
+  "clp": 2722,
+  "u": "l",
+  "q": "Cuisine & Co 900 ml $2.450",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/despensa/aceites-sal-y-condimentos/aceite?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "aceite_vegetal",
+  "n": "Aceite vegetal",
+  "clp": 2100,
+  "u": "l",
+  "q": "Cuisine & Co 900 ml; normal $1.890, oferta visible $1.790",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/despensa/aceites-sal-y-condimentos/aceite?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pimenton_verde",
+  "n": "Pimenton verde",
+  "clp": 1090,
+  "u": "un",
+  "q": "Unidad",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/verduras",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "mantequilla_mani",
+  "n": "Mantequilla de mani",
+  "clp": 7180,
+  "u": "kg",
+  "q": "Cuisine & Co American Style 500 g $3.590 (normal $3.990)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/despensa/mermeladas-miel-y-otros/mantequilla-de-mani-y-cremas-dulces",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "almendras",
+  "n": "Almendras naturales",
+  "clp": 18990,
+  "u": "kg",
+  "q": "Granel $1.899 por 100 g (copia guardada 6-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/frutos-secos-y-semillas?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "nueces",
+  "n": "Nueces en trozo",
+  "clp": 14990,
+  "u": "kg",
+  "q": "Granel $1.499 por 100 g (copia guardada 6-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/frutos-secos-y-semillas?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "mani",
+  "n": "Mani tostado",
+  "clp": 5414,
+  "u": "kg",
+  "q": "Cuisine & Co 700 g $3.790 (copia guardada 6-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/frutos-secos-y-semillas?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "chia",
+  "n": "Semillas de chia",
+  "clp": 9990,
+  "u": "kg",
+  "q": "Granel $999 por 100 g (copia guardada 6-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/frutas-y-verduras/frutos-secos-y-semillas?page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "miel",
+  "n": "Miel de abeja",
+  "clp": 9880,
+  "u": "kg",
+  "q": "San Lorenzo pote 1 kg",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busca/despensa/mermeladas-miel-y-otros?page=2",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "azucar",
+  "n": "Azucar blanca",
+  "clp": 1450,
+  "u": "kg",
+  "q": "Iansa 1 kg; normal $1.450, oferta $1.390",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/busqueda/despensa/azucar-y-endulzantes/azucar?ft=azucar&page=1",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "whey",
+  "n": "Proteina whey 100% (Elite)",
+  "clp": 60990,
+  "u": "un",
+  "q": "2 lb (907 g); normal $60.990, oferta visible $48.990",
+  "f": "Lider",
+  "url": "https://www.lider.cl/browse/deportes-y-aire-libre/proteinas-y-suplementos-deportivos/57049927_38097741",
+  "fecha": "2026-12-08",
+  "g": 907
+ },
+ {
+  "k": "creatina",
+  "n": "Creatina monohidratada (PBX)",
+  "clp": 21990,
+  "u": "un",
+  "q": "330 g; normal $21.990, oferta visible $13.990",
+  "f": "Lider",
+  "url": "https://www.lider.cl/browse/suplemento-deportivo/creatina/8527299_87737502_64558565_44751810",
+  "fecha": "2026-12-08",
+  "g": 330
+ },
+ {
+  "k": "omega3",
+  "n": "Omega 3 800 EPA/400 DHA",
+  "clp": 28390,
+  "u": "un",
+  "q": "Frasco 120 capsulas; normal $37.990, oferta visible $28.390",
+  "f": "Lider",
+  "url": "https://www.lider.cl/ip/vitaminas-y-suplementos/omega-3-800-epa-y-400-dha-x120-capsulas-blandas/00780463539044",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "multivitaminico",
+  "n": "Multivitaminico Centrum",
+  "clp": 14384,
+  "u": "un",
+  "q": "Frasco 60 comprimidos (copia guardada 26-oct)",
+  "f": "Lider",
+  "url": "https://www.lider.cl/ip/vitaminas-y-suplementos/centrum-60-comprimidos/00780490000078",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "colageno",
+  "n": "Colageno hidrolizado capsulas",
+  "clp": 8990,
+  "u": "un",
+  "q": "Frasco Vitenergy (capsulas no indicadas); normal $9.990",
+  "f": "Lider",
+  "url": "https://www.lider.cl/ip/vitaminas-y-suplementos/colageno-hidrolizado-capsulas-fortificado-con-zinc-magnesio-y-vitamina-e/00074674701331",
+  "fecha": "2026-12-08"
+ }
+]

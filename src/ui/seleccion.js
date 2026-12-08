@@ -71,7 +71,7 @@ export function mountSeleccion(el, ctx) {
     for (const id of IDS_COMIDA_PLAN) { const n = $(`[data-n="${id}"]`); if (n) n.textContent = st.sel[id].size || ''; }
     const t = total();
     const hechas = IDS_COMIDA_PLAN.filter((c) => st.sel[c].size).length;
-    $('#sel-resumen').textContent = t ? `${textoCuenta(st.sel[st.comida].size)} en ${NOMBRE[st.comida].toLowerCase()} · ${hechas} de 5 comidas con alimentos` : 'Aún no elegiste alimentos';
+    $('#sel-resumen').textContent = t ? `${textoCuenta(st.sel[st.comida].size)} en ${NOMBRE[st.comida].toLowerCase()} · ${hechas} de 5 comidas` : 'Aún no elegiste alimentos';
     for (const g of GRUPOS_SEL) {
       const b = $(`[data-todo="${g[0]}"]`);
       if (b) { const vis = visibles(g[0]); const todos = vis.length > 0 && vis.every((c) => st.sel[st.comida].has(c.key)); b.textContent = todos ? 'Quitar todo' : 'Seleccionar todo'; b.disabled = !vis.length; }

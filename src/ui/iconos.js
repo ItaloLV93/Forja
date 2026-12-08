@@ -53,6 +53,10 @@ const REGLAS_EMOJI = [
   [/\b(papas fritas|chips|snack|galletas?|galleta|chocolate|barras?|bar|barritas?|quest|rocklets|kuky|golazo|doblon|din don|gatolate|super 8|bombon|bon o bon|golosinas?|dulces?|alfajor|cereal(es)?|hojuelas|corn flakes|granola|miel|azucar|mani|nueces|nuez|almendras?|avellanas?|pistachos?|castanas?|frutos secos|pasas|mix)\b/, '🍪'],
   [/\b(arroz|cous ?cous|quinoa|avena|harina|semola|almidon)\b/, '🍚'],
   [/\b(lentejas?|garbanzos?|porotos?|arvejas?|habas|frijoles?)\b/, '🫘'],
+  [/\b(tomates?)\b/, '🍅'], [/\b(zanahorias?)\b/, '🥕'], [/\b(cebollas?)\b/, '🧅'], [/\b(lechugas?|espinacas?|acelgas?|rucula)\b/, '🥬'],
+  [/\b(pepinos?|zapallo italiano|zucchini)\b/, '🥒'], [/\b(pimenton(es)?|pimientos?)\b/, '🫑'], [/\b(choclos?|maiz)\b/, '🌽'], [/\b(champinon(es)?|hongos?)\b/, '🍄'],
+  [/\b(platanos?|bananas?)\b/, '🍌'], [/\b(naranjas?)\b/, '🍊'], [/\b(uvas?)\b/, '🍇'], [/\b(frutillas?|fresas?)\b/, '🍓'], [/\b(limon(es)?)\b/, '🍋'], [/\b(peras?)\b/, '🍐'],
+  [/\b(duraznos?|damascos?)\b/, '🍑'], [/\b(kiwis?)\b/, '🥝'], [/\b(sandia|melon)\b/, '🍉'],
   [/\b(papas?|camote|batata)\b/, '🥔'],
   [/\b(manzanas?|platanos?|bananas?|peras?|duraznos?|frutillas?|frambuesas?|uvas?|naranjas?|limon(es)?|fruta|frutas|kiwi|sandia|melon|mandarinas?|piña|arandanos?|cerezas?)\b/, '🍎'],
   [/\b(brocoli|tomates?|zapallo|choclo|lechuga|zanahorias?|espinacas?|verduras?|coliflor|cebollas?|pimenton|ensalada|ajo|apio|pepino|champinon(es)?)\b/, '🥦'],
@@ -78,8 +82,10 @@ export function emojiAlimento(food) {
 
 // Emoji de cada sección de la lista de compras.
 const EMOJI_SECCION = {
-  feria: '🥬', carniceria: '🥩', pescaderia: '🐟', lacteos: '🧀', panaderia: '🥖', almacen: '🫙', bebidas: '🥤',
+  feria: '🥬', carniceria: '🥩', pescaderia: '🐟', lacteos: '🥛', panaderia: '🥖', almacen: '🫙', bebidas: '🥤',
   comida_preparada: '🍲', suplementos: '💪', otros: '🛒',
+  // secciones de la lista de compras (src/lib/compras.js)
+  verduleria: '🥬', frutas: '🍎', despensa: '🫙', congelados: '🧊',
 };
 export const emojiSeccion = (id) => EMOJI_SECCION[id] || '🛒';
 

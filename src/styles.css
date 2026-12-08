@@ -243,6 +243,9 @@ details .field { margin-top: 10px; }
 .chip-sm.propio { background: transparent; border-color: var(--ember); color: var(--amber); }
 .chip-sm.estado { background: transparent; border-color: var(--amber); color: var(--amber); white-space: nowrap; }
 .chip-sm.estado[data-estado="cocido"] { border-color: var(--steel); color: var(--steel); }
+/* Estado de un corte genérico: más grande y con relleno para distinguir crudo de cocido de un vistazo. */
+.chip-sm.estado.grande { font-size: 13px; font-weight: 700; padding: 2px 12px; margin-left: 4px; background: rgba(255, 178, 127, .14); }
+.chip-sm.estado.grande[data-estado="cocido"] { background: rgba(110, 177, 255, .14); }
 .chip-sm.recarga { align-self: flex-start; border-color: var(--ember); color: var(--amber); }
 
 /* Macros: color propio, el mismo en toda la app */

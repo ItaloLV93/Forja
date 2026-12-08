@@ -1,5 +1,5 @@
 // Flujo "Comer": buscar alimento, elegir preparación y cómo se pesó, ver macros en vivo y agregar.
-import { emojiAlimento, emojiProducto } from './iconos.js';
+import { emojiAlimento, emojiProducto, emojiGrupo } from './iconos.js';
 import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
 import { methodsFor, per100For, entryMacros, labelMetodo, esListo, rendDe } from '../lib/cooking.js';
@@ -8,6 +8,7 @@ import { abrirCrear } from './crear.js';
 import { abrirEscaner } from './escaner.js';
 import { abrirEtiqueta } from './etiqueta.js';
 import { buscarProductos, alimentoDesdeProducto, asegurarPropio, buscarPropio, categoriaPorNombre } from '../lib/productos.js';
+import { buscarCortes, alimentoDesdeCorte, asegurarCorte, buscarPropioCorte, textoNotaCorte, NOMBRE_GRUPO, LEYENDA_FUENTE, TITULO_SECCION } from '../lib/cortes.js';
 import { esLiquido, unidadDe } from '../lib/unidad.js';
 import { todayCL, addDays } from '../lib/dates.js';
 import { COMIDAS_PLAN, inicioSemana } from '../lib/plan.js';
@@ -66,7 +67,7 @@ export function resultadoHtml(f, opts = {}) {
   const sub = [f.marca, f.contenido, k != null ? `${k} kcal / 100 ${unidadDe(f)}` : ''].filter(Boolean).join(' · ');
   const propio = opts.fav !== undefined && esPropio(f);
   const etq = etiquetaEstado(f);
-  const chips = (propio ? '<span class="chip-sm propio">Propio</span> ' : '') + (etq ? `<span class="chip-sm estado" data-estado="${esc(estadoDe(f))}">${esc(etq)}</span> ` : '');
+  const chips = (propio ? '<span class="chip-sm propio">Propio</span> ' : '') + (etq ? `<span class="chip-sm estado${f.origen === 'corte' ? ' grande' : ''}" data-estado="${esc(estadoDe(f))}">${esc(etq)}</span> ` : '');
   const subHtml = sub || chips ? `<span class="muted">${chips}${esc(sub)}</span>` : '';
   const star = opts.fav === undefined ? '' : `<button type="button" class="fav" data-fav="${esc(f.id)}" aria-pressed="${opts.fav ? 'true' : 'false'}" aria-label="Favorito: ${esc(f.nombre)}">${ESTRELLA}</button>`;
   return `<li class="res-item"><button type="button" class="result" data-id="${esc(f.id)}"><span class="result-ico" aria-hidden="true">${emojiAlimento(f)}</span><span class="result-txt"><span class="result-nombre">${esc(f.nombre)}</span>${subHtml}</span></button>${star}</li>`;
@@ -87,6 +88,20 @@ export function productoHtml(p, i) {
     + '</span></button></li>';
 }
 
+// Corte genérico (carne, ave, pescado, marisco, huevo): sin marca ni precio, con el estado Crudo/Cocido bien visible.
+export function corteHtml(c, i) {
+  const m = c.per100;
+  const etq = etiquetaEstado({ estado: c.estado, categoria: c.categoria, nombre: c.nombre });
+  return `<li class="res-item"><button type="button" class="result corte" data-cid="${i}"><span class="result-ico" aria-hidden="true">${emojiGrupo(c.grupo)}</span><span class="result-txt"><span class="result-nombre">${esc(c.nombre)}`
+    + ` <span class="chip-sm estado grande" data-estado="${esc(c.estado)}">${esc(etq)}</span></span>`
+    + `<span class="muted">${esc(NOMBRE_GRUPO[c.grupo] || '')} · ${esc(`${fmtN(m.k)} kcal · P ${fmtN(m.p)} · C ${fmtN(m.c)} · G ${fmtN(m.g)}`)} por 100 g</span></span></button></li>`;
+}
+
+// Corte "virtual" para la hoja de agregar: se guarda como alimento propio recién al confirmar.
+export function foodDeCorte(c) {
+  return { ...alimentoDesdeCorte(c), id: `k:${c.clave}`, corte: c, verificado: false, fuente: 'USDA SR Legacy' };
+}
+
 // Alimento "virtual" para la hoja de agregar: se guarda como propio recién al confirmar.
 export function foodDeProducto(p) {
   const a = alimentoDesdeProducto(p);
@@ -95,7 +110,12 @@ export function foodDeProducto(p) {
 
 // Origen de los datos: fichas de tienda (Jumbo, All Nutrition) u Open Food Facts (datos aportados por usuarios).
 export const esOff = (tienda) => /open ?food ?facts/i.test(String(tienda || ''));
+export function leyendaCorte(food) {
+  const nota = textoNotaCorte(food);
+  return `<p class="muted" id="f-tienda"><span class="chip-sm">Valor de referencia</span> ${esc(LEYENDA_FUENTE)}</p>${nota ? `<p class="muted" id="f-nota">${esc(nota)}</p>` : ''}`;
+}
 export function leyendaTienda(food) {
+  if (food && food.origen === 'corte') return leyendaCorte(food);
   if (!food || !food.tienda) return '';
   if (esOff(food.tienda)) return '<p class="muted" id="f-tienda"><span class="chip-sm">Aportado por usuarios</span> Datos de Open Food Facts (aportados por usuarios); verifica tu envase.</p>';
   return `<p class="muted" id="f-tienda"><span class="chip-sm propio">Verificado en etiqueta de tienda</span> Datos de la ficha de ${esc(food.tienda)}; verifica tu envase.</p>`;
@@ -105,7 +125,7 @@ export function leyendaTienda(food) {
 export function estadoHtml(food) {
   const etq = etiquetaEstado(food);
   if (!etq) return '';
-  return `<p class="muted" id="f-estado"><span class="chip-sm estado" data-estado="${esc(estadoDe(food))}">${esc(etq)}</span>${esSeco(food) ? ` <span id="f-aviso-seco">${esc(AVISO_SECO)}</span>` : ''}</p>`;
+  return `<p class="muted" id="f-estado"><span class="chip-sm estado${food.origen === 'corte' ? ' grande' : ''}" data-estado="${esc(estadoDe(food))}">${esc(etq)}</span>${esSeco(food) ? ` <span id="f-aviso-seco">${esc(AVISO_SECO)}</span>` : ''}</p>`;
 }
 
 export function mountComer(el, ctx) {
@@ -166,14 +186,16 @@ export function mountComer(el, ctx) {
   let prods = [];
   let prodQ = null; // consulta para la que `prods` está al día
   let prodsVistos = [];
+  let cortes = [];
+  let cortesVistos = [];
   const noEl = el.querySelector('#no-encuentro') || { hidden: true };
   const noMsg = el.querySelector('#no-msg') || {};
   function buscarMercado() {
     const q = input.value.trim();
     if (!modoLocal || !q) return;
-    buscarProductos(q, { fetchFn: ctx.fetchFn || undefined }).then((r) => {
+    Promise.all([buscarProductos(q, { fetchFn: ctx.fetchFn || undefined }), buscarCortes(q, { fetchFn: ctx.fetchFn || undefined })]).then(([r, k]) => {
       if (!alive() || input.value.trim() !== q) return;
-      prods = r; prodQ = q;
+      prods = r; cortes = k; prodQ = q;
       buscar();
     });
   }
@@ -190,11 +212,13 @@ export function mountComer(el, ctx) {
         const resto = res.filter((f) => !(esPropio(f) || favs.has(f.id)));
         const aprox = prodQ === q.trim() ? prods : [];
         prodsVistos = aprox.filter((p) => !buscarPropio(catalogo, p));
+        cortesVistos = (prodQ === q.trim() ? cortes : []).filter((c) => !buscarPropioCorte(catalogo, c));
         const bloque = (t, l) => (l.length ? `<li class="res-titulo" role="presentation">${t}</li>${l.map((f) => resultadoHtml(f, optsRes(f))).join('')}` : '');
         lista.innerHTML = bloque('Tus alimentos y favoritos', mios)
+          + (cortesVistos.length ? `<li class="res-titulo" role="presentation">${TITULO_SECCION}</li>${cortesVistos.map(corteHtml).join('')}` : '')
           + (prodsVistos.length ? `<li class="res-titulo" role="presentation">Productos del mercado</li>${prodsVistos.map(productoHtml).join('')}` : '')
-          + (mios.length || prodsVistos.length ? bloque('Catálogo', resto) : resto.map((f) => resultadoHtml(f, optsRes(f))).join(''));
-        const hay = res.length || prodsVistos.length;
+          + (mios.length || prodsVistos.length || cortesVistos.length ? bloque('Catálogo', resto) : resto.map((f) => resultadoHtml(f, optsRes(f))).join(''));
+        const hay = res.length || prodsVistos.length || cortesVistos.length;
         const cargando = prodQ !== q.trim();
         estado.textContent = hay || cargando ? '' : 'Sin resultados.';
         noEl.hidden = false;
@@ -236,6 +260,11 @@ export function mountComer(el, ctx) {
     }
     const b = ev.target.closest('button.result');
     if (!b) return;
+    if (b.dataset.cid !== undefined) {
+      const c = cortesVistos[Number(b.dataset.cid)];
+      if (c) { opener = b; abrir(foodDeCorte(c)); }
+      return;
+    }
     if (b.dataset.pid !== undefined) {
       const p = prodsVistos[Number(b.dataset.pid)];
       if (p) { opener = b; abrir(foodDeProducto(p)); }
@@ -373,7 +402,7 @@ export function mountComer(el, ctx) {
     const u = unidadDe(food);
     sheet.innerHTML = `<div class="sheet-head"><h2 id="sheet-nombre" tabindex="-1">${esc(food.nombre)}</h2>
         <button type="button" class="btn icon" id="cerrar" aria-label="Cerrar">×</button></div>
-      ${estadoHtml(food)}${leyendaTienda(food)}${food.url && /^https:\/\//.test(food.url) ? `<p class="muted"><a href="${esc(food.url)}" target="_blank" rel="noopener noreferrer">Ver ficha de la tienda</a></p>` : ''}
+      ${estadoHtml(food)}${leyendaTienda(food)}${food.url && food.origen !== 'corte' && /^https:\/\//.test(food.url) ? `<p class="muted"><a href="${esc(food.url)}" target="_blank" rel="noopener noreferrer">Ver ficha de la tienda</a></p>` : ''}
       <div id="opciones">${opcionesHtml(food, s)}</div>
       <div class="field"><label for="gramos">${u === 'ml' ? 'Mililitros (ml)' : 'Gramos'}</label>
         <input id="gramos" inputmode="decimal" autocomplete="off" placeholder="Ej: ${u === 'ml' ? '250' : '150'}"></div>
@@ -475,7 +504,12 @@ export function mountComer(el, ctx) {
     const { metodo, pesado } = s;
     const fecha = modoPlan ? fechaElegida : diaActivo(fechaElegida);
     try {
-      if (food.mercado) {
+      if (food.corte) {
+        // Corte genérico: se guarda como alimento propio (reutiliza el mismo corte y estado si ya existe).
+        food = await asegurarCorte(api, food.corte);
+        if (s) s.food = food;
+        if (!catalogo.some((x) => x.id === food.id)) catalogo.push(food);
+      } else if (food.mercado) {
         // Producto del mercado: se guarda solo como alimento propio (reutiliza el mismo producto si ya existe), sin formulario.
         food = await asegurarPropio(api, food.producto);
         if (s) s.food = food;
@@ -497,7 +531,7 @@ export function mountComer(el, ctx) {
       guardando = false;
       if (!alive()) return;
       btn.disabled = false;
-      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : (modoPlan || (e && e.code === 'quota') || (s && s.food && s.food.mercado)) && e && e.message ? e.message : 'Algo falló, intenta de nuevo.';
+      err.textContent = e && e.code === 'offline' ? 'Sin conexión. Revisa tu internet.' : (modoPlan || (e && e.code === 'quota') || (s && s.food && (s.food.mercado || s.food.corte))) && e && e.message ? e.message : 'Algo falló, intenta de nuevo.';
       return;
     }
     const prof = ctx.profile;

@@ -3,6 +3,7 @@ import { esc } from './html.js';
 import { searchFoods } from '../lib/search.js';
 import { esLiquido } from '../lib/unidad.js';
 import { estadoDe } from '../lib/estado.js';
+import { textoNotaCorte, LEYENDA_FUENTE } from '../lib/cortes.js';
 import { CATEGORIAS, SECCIONES, MAX_PORCIONES_ALIMENTO, kcalDesdeMacros, avisosAlimento, convertirPorPorcion, validarFormAlimento, validarFormReceta } from '../lib/crear.js';
 
 const fmtN = (n) => { const x = Number(n); return Number.isFinite(x) ? String(Math.round(x * 10) / 10).replace('.', ',') : '0'; };
@@ -51,6 +52,7 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
     let modo = 'f100';
     let liquido = !!(food && esLiquido(food));
     sheet.innerHTML = `${cabecera(titulo || (editando ? 'Editar alimento' : 'Crear alimento'))}
+      ${food && food.origen === 'corte' ? `<p class="muted" id="c-leyenda-corte">${esc(LEYENDA_FUENTE)}</p>${textoNotaCorte(food) ? `<p class="muted" id="c-nota-corte">${esc(textoNotaCorte(food))}</p>` : ''}` : ''}
       <div class="field"><label for="c-nombre">Nombre</label>
         <input id="c-nombre" maxlength="80" autocomplete="off" value="${esc(food ? food.nombre : '')}" placeholder="Ej: Sushi de camarón y queso crema"></div>
       <div class="crear-grid"><div class="field"><label for="c-marca">Marca (opcional)</label>
@@ -169,7 +171,7 @@ export function abrirCrear(sheet, { tipo, api, catalogo = [], food = null, codig
       if (!valores) { $('#c-err').textContent = Object.values(errores)[0]; return; }
       // Si cambian los valores nutricionales, ya no son los de la ficha de la tienda.
       const antes = food && food.per100;
-      if (antes && food.tienda && ['k', 'p', 'c', 'g'].some((k) => Number(antes[k]) !== valores.per100[k])) { valores.tienda = null; valores.url = null; }
+      if (antes && food.tienda && ['k', 'p', 'c', 'g'].some((k) => Number(antes[k]) !== valores.per100[k])) { valores.tienda = null; valores.url = null; if (food.origen === 'corte') { valores.origen = null; valores.nota = null; } }
       guardar(valores);
     });
     $('#sheet-nombre').focus();

@@ -1,5 +1,6 @@
 // Vista "Semana" (solo modo personal): promedio de 7 días, peso y tendencia, mantenimiento medido,
 // alertas del coach, medidas y fotos de progreso.
+import { ilustracion } from './iconos.js';
 import { esc } from './html.js';
 import { todayCL, addDays, fmtCL, diaCorto } from '../lib/dates.js';
 import {
@@ -67,7 +68,7 @@ export function barrasHtml(prom) {
 
 export function promedioHtml(prom, ref) {
   if (prom.promedio == null) {
-    return `<h2>Últimos 7 días</h2><p class="muted">Aún no hay días con comidas registradas esta semana. Cuando registres, aquí verás tu promedio.</p>${barrasHtml(prom)}`;
+    return `<h2>Últimos 7 días</h2><div class="vacio vacio-chico">${ilustracion('grafico')}<p class="vacio-x">Aún no hay días con comidas registradas esta semana. Cuando registres, aquí verás tu promedio.</p></div>${barrasHtml(prom)}`;
   }
   const lineas = [`<p class="prom-num"><b id="prom-kcal">${esc(prom.promedio)}</b> kcal al día en promedio <span class="muted">(${esc(prom.diasRegistrados)} de 7 días con registro)</span></p>`];
   if (prom.meta) lineas.push(`<p class="muted" id="prom-meta">Meta${prom.dias.some((d) => d.meta && d.meta !== prom.dias[0].meta) ? ' promedio' : ''}: ${esc(prom.meta)} kcal. ${esc(diffTxt(prom.vsMeta, 'tu meta'))}</p>`);
@@ -184,7 +185,7 @@ export function fotosHtml(lista, urls = new Map()) {
     <div class="sheet-acciones"><label class="btn" for="foto-cam" id="foto-tomar">Tomar foto</label><label class="btn" for="foto-gal" id="foto-elegir">Elegir de la galería</label></div>
     <input id="foto-cam" type="file" accept="image/*" capture="environment" hidden><input id="foto-gal" type="file" accept="image/*" hidden>
     <p class="err" id="foto-msg" role="alert"></p>
-    ${thumbs ? `<ul class="fotos" id="fotos-lista">${thumbs}</ul>` : '<p class="muted" id="fotos-vacio">Aún no hay fotos.</p>'}`;
+    ${thumbs ? `<ul class="fotos" id="fotos-lista">${thumbs}</ul>` : `<div class="vacio vacio-chico" id="fotos-vacio">${ilustracion('foto')}<p class="vacio-x">Aún no hay fotos.</p></div>`}`;
 }
 
 // ---- Montaje ----

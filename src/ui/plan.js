@@ -1,5 +1,6 @@
 // Vista "Plan" (solo modo personal): plan semanal de comidas, "Completar semana" y lista de compras.
 // Cuelga de Semana: no tiene entrada propia en el menú (se llega desde Semana o desde Comer).
+import { iconoComida, emojiSeccion, ilustracion } from './iconos.js';
 import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
 import { fmtN, parseNum } from './progreso.js';
@@ -36,7 +37,7 @@ export function diaHtml({ fecha, hoy, dia, catalogo, metas, dias }) {
     const items = (dia && dia[id]) || [];
     const k = r0(totalComida(items, catalogo).k);
     return `<div class="plan-comida" data-comida="${id}">
-      <div class="plan-comida-head"><h3>${nombre}</h3><span class="muted">${k} kcal</span></div>
+      <div class="plan-comida-head"><span class="comida-ico c-${id}" aria-hidden="true">${iconoComida(id)}</span><h3>${nombre}</h3><span class="muted">${k} kcal</span></div>
       ${items.length ? `<ul class="plan-items">${items.map((it, i) => itemHtml(it, i, mapaCatalogo(catalogo).get(it.food_id))).join('')}</ul>` : ''}
       <div class="plan-acciones"><button type="button" class="btn" data-agregar="${id}">Agregar</button>
         ${items.length ? `<button type="button" class="btn" data-diario="${id}"${pasado ? ' disabled' : ''}>Al diario</button>` : ''}</div>
@@ -85,9 +86,11 @@ export function propuestaHtml(res, { hoy, metas, catalogo, conSeleccion }) {
 export function listaHtml(lista, checks, { compartir } = {}) {
   if (!lista.secciones.length) {
     return `<section class="card" id="compras"><h2>Lista de compras</h2>
-      <p class="muted" id="compras-vacia">Aún no hay nada en el plan de esta semana. Arma tus comidas y aquí aparece lo que debes comprar.</p></section>`;
+      <div class="vacio" id="compras-vacia">${ilustracion('lista')}<h3 class="vacio-t">Tu lista está vacía</h3>
+        <p class="vacio-x">Aún no hay nada en el plan de esta semana. Arma tus comidas y aquí aparece lo que debes comprar.</p>
+        <button type="button" class="btn primary" data-tab="plan">Armar el plan</button></div></section>`;
   }
-  const secs = lista.secciones.map((s) => `<h3 class="compra-sec">${esc(s.nombre)}</h3><ul class="compra-lista">${s.items.map((it) => `
+  const secs = lista.secciones.map((s) => `<h3 class="compra-sec"><span class="compra-emoji" aria-hidden="true">${emojiSeccion(s.id)}</span>${esc(s.nombre)}</h3><ul class="compra-lista">${s.items.map((it) => `
     <li class="compra-item${checks[it.clave] ? ' hecho' : ''}" data-food="${esc(it.food_id)}">
       <label class="compra-check"><input type="checkbox" data-clave="${esc(it.clave)}"${checks[it.clave] ? ' checked' : ''}>
         <span class="compra-n">${esc(it.nombre)}</span><span class="compra-g">${esc(fmtCantidad(it.gramos, it.liquido))}</span></label>

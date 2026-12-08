@@ -1,5 +1,6 @@
 // Vista "Entreno" (solo modo personal): rutinas, biblioteca de ejercicios, modo guiado de sesión,
 // calculadora de discos y progreso por ejercicio.
+import { ilustracion } from './iconos.js';
 import { esc, FLECHA_VOLVER } from './html.js';
 import { fmtN, parseNum } from './progreso.js';
 import { crearReloj } from './reloj.js';
@@ -257,7 +258,7 @@ export function mountEntreno(el, ctx) {
         <div><h3>${esc(r.nombre)}</h3><p class="muted">${r.ejercicios.length} ejercicios · ${r.ejercicios.reduce((a, x) => a + x.series, 0)} series</p></div>
         <div class="ent-acc"><button type="button" class="btn primary" data-act="empezar" data-id="${esc(r.id)}"${act || !r.ejercicios.length ? ' disabled' : ''}>Empezar</button>
         <button type="button" class="btn" data-act="editar" data-id="${esc(r.id)}">Editar</button></div></li>`).join('')
-      : '<li class="muted" id="sin-rutinas">Aún no tienes rutinas. Instala una plantilla o crea la tuya.</li>';
+      : `<li class="vacio vacio-li" id="sin-rutinas">${ilustracion('pesa')}<h3 class="vacio-t">Sin rutinas todavía</h3><p class="vacio-x">Aún no tienes rutinas. Instala una plantilla o crea la tuya.</p></li>`;
     const nombres = new Set(st.rutinas.map((r) => r.nombre));
     const plantillas = st.plantillas.map((p) => `<li class="ent-plantilla"><span>${esc(p.nombre)} <span class="muted">· ${p.ejercicios.length} ejercicios</span></span>
         <button type="button" class="btn" data-act="instalar" data-id="${esc(p.id)}"${nombres.has(p.nombre) ? ' disabled' : ''}>${nombres.has(p.nombre) ? 'Instalada' : 'Instalar'}</button></li>`).join('');
@@ -266,13 +267,13 @@ export function mountEntreno(el, ctx) {
       const r = st.rutinas.find((x) => x.id === s.rutina_id);
       return `<li class="ent-hist"><button type="button" class="btn ent-prog" data-act="ver-ses" data-id="${esc(s.id)}"><span><b>${esc(fmtCL(s.fecha))}</b> ${esc(r ? r.nombre : 'Sesión libre')}</span>
         <span class="muted">${s.series.length} series · ${esc(fmtN(volumenSesion(s), 0))} kg${s.duracionSeg != null ? ` · ${esc(formatoDuracion(s.duracionSeg))}` : ''}</span></button></li>`;
-    }).join('') : '<li class="muted" id="sin-historial">Todavía no registras sesiones.</li>';
+    }).join('') : `<li class="vacio vacio-li" id="sin-historial">${ilustracion('historial')}<p class="vacio-x">Todavía no registras sesiones.</p></li>`;
     const sem = volumenSemanalPorGrupo(st.sesiones.filter((s) => s.fecha >= addDays(hoy, -6) && s.fecha <= hoy), todosEj());
     const grupos = [...GRUPOS, ['otro', 'Otro']].filter(([g]) => sem[g]);
     const semHtml = grupos.length ? `<ul class="ent-lista" id="vol-semana">${grupos.map(([g, n]) => `<li><span>${esc(n)}</span><span class="muted">${sem[g].series} series · ${esc(fmtN(sem[g].volumen, 0))} kg</span></li>`).join('')}</ul>` : '<p class="muted">Sin series en los últimos 7 días.</p>';
     return `<h1>Entreno</h1>${retomarBox}
       <h2>Rutinas</h2><ul class="ent-lista ent-rutinas">${rutinas}</ul>
-      <button type="button" class="btn" data-act="nueva">Nueva rutina</button>
+      <button type="button" class="btn${st.rutinas.length ? '' : ' primary'}" data-act="nueva">Nueva rutina</button>
       <section class="card"><h2>Plantillas</h2><ul class="ent-lista" id="plantillas">${plantillas}</ul></section>
       <section class="card"><h2>Historial reciente</h2><ul class="ent-lista" id="historial">${hist}</ul></section>
       <section class="card"><h2>Últimos 7 días por grupo</h2>${semHtml}</section>

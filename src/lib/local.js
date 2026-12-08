@@ -304,7 +304,7 @@ export function validarSesion(s) {
   return row;
 }
 
-// Suplemento: { id: 'u-...', nombre (1-40), dosis texto libre (0-40) }.
+// Suplemento: { id: 'u-...', nombre (1-40), dosis texto libre (0-40), veces?: 2-6 (veces al día; sin él, 1) }.
 export function validarSuplemento(x) {
   if (!esObjeto(x)) throw new Error('Suplemento no válido.');
   const nombre = typeof x.nombre === 'string' ? x.nombre.trim() : '';
@@ -312,7 +312,13 @@ export function validarSuplemento(x) {
   if (nombre.length > 40) throw new Error('El nombre puede tener hasta 40 caracteres.');
   const dosis = x.dosis == null ? '' : x.dosis;
   if (typeof dosis !== 'string' || dosis.trim().length > 40) throw new Error('La dosis puede tener hasta 40 caracteres.');
-  return { nombre, dosis: dosis.trim() };
+  const row = { nombre, dosis: dosis.trim() };
+  // Veces al día (opcional, 1 a 6): multiplica la dosis al calcular lo que se necesita en la semana.
+  if (x.veces !== undefined && x.veces !== null && x.veces !== '') {
+    if (!Number.isInteger(x.veces) || x.veces < 1 || x.veces > 6) throw new Error('Las veces al día deben ser entre 1 y 6.');
+    if (x.veces > 1) row.veces = x.veces;
+  }
+  return row;
 }
 // Registro { fecha: [ids] }; solo conserva ids de suplementos definidos.
 function validarSuplReg(reg, ids, malo) {

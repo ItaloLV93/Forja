@@ -17,8 +17,8 @@ const buscar = (q, n) => buscarEnIndice(indice, q, n);
 const nombres = (q) => buscar(q).map((p) => `${p.nombre} ${p.marca}`);
 
 test('catálogo: todas las filas se expanden con valores válidos', () => {
-  assert.equal(json.items.length, 548);
-  assert.equal(productos.length, 548);
+  assert.equal(json.items.length, 1200);
+  assert.equal(productos.length, 1200);
   for (const p of productos) {
     assert.ok(p.nombre && p.per100.k >= 0 && p.per100.k <= 900);
     assert.ok(p.tienda);

@@ -31,13 +31,13 @@ const seed = [
 ];
 
 // ---- catálogo ampliado ----
-test('catálogo ampliado: 548 productos, formato v2 con columna estado y tamaño razonable para el SHELL', () => {
+test('catálogo ampliado: 1200 productos, formato v2 con columna estado y tamaño razonable para el SHELL', () => {
   assert.equal(json.v, 2);
   assert.ok(json.cols.includes('estado'));
-  assert.equal(json.items.length, 548);
-  assert.equal(productos.length, 548, 'ninguna fila se descarta al expandir');
-  assert.equal(new Set(productos.map((p) => p.clave)).size, 548, 'claves únicas');
-  assert.ok(fs.statSync(ruta).size < 100 * 1024, 'menos de 100 KB');
+  assert.equal(json.items.length, 1200);
+  assert.equal(productos.length, 1200, 'ninguna fila se descarta al expandir');
+  assert.equal(new Set(productos.map((p) => p.clave)).size, 1200, 'claves únicas');
+  assert.ok(fs.statSync(ruta).size < 200 * 1024, 'menos de 200 KB');
   const cuenta = { crudo: 0, cocido: 0, '': 0 };
   for (const p of productos) cuenta[p.estado]++;
   assert.ok(cuenta.crudo > 90 && cuenta.cocido > 50 && cuenta[''] > 300, JSON.stringify(cuenta));
@@ -60,7 +60,7 @@ test('búsqueda en el catálogo ampliado: avena quaker, proteina whey, leche col
 test('búsqueda: palabra de estado filtra y no rompe la búsqueda por texto', () => {
   const crudos = buscarEnIndice(indice, 'pollo crudo', 30);
   assert.ok(crudos.length >= 7 && crudos.every((p) => p.estado === 'crudo'));
-  assert.ok(crudos.slice(0, 7).every((p) => /pollo/i.test(p.nombre)), 'los aproximados (polvos) van después de los exactos');
+  assert.ok(crudos.slice(0, 7).every((p) => /pollo/i.test(`${p.nombre} ${p.marca}`)), 'los aproximados (polvos) van después de los exactos');
   const cocidos = buscarEnIndice(indice, 'pollo cocido', 30);
   assert.ok(cocidos.length >= 1 && cocidos.every((p) => p.estado === 'cocido') && cocidos.some((p) => /Pechuga de Pollo Cocida/.test(p.nombre)));
   assert.ok(buscarEnIndice(indice, 'cocido', 20).every((p) => p.estado === 'cocido'));
@@ -306,7 +306,7 @@ test('data: estados del catálogo coherentes con las reglas (salvo los traídos 
   assert.equal(por.get('Pasta Fusilli').estado, 'crudo');
   assert.equal(por.get('Pechuga de Pollo Cocida').estado, 'cocido');
   assert.equal(por.get('Leche Entera Natural').estado, '');
-  assert.ok(productos.filter((p) => /^(Pasta|Fideos|Spag|Espirales|Arroz|Lentejas)/.test(p.nombre) && !/Cocid|drenado|de Maní/.test(p.nombre)).every((p) => p.estado === 'crudo'));
+  assert.ok(productos.filter((p) => /^(Pasta|Fideos|Spag|Espirales|Arroz|Lentejas)/.test(p.nombre) && !/Cocid|drenado|de Maní|en conserva|listas/.test(p.nombre)).every((p) => p.estado === 'crudo'));
 });
 
 test('plan: los ítems muestran el estado de lo que se pesó (crudo seco / cocido); frutas no', () => {

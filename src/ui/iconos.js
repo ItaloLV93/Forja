@@ -34,6 +34,27 @@ export const emojiGrupo = (grupo) => EMOJI_GRUPO[grupo] || EMOJI_NEUTRO;
 // Emoji por palabras clave del nombre (sin tildes ni mayúsculas). El orden importa: lo más específico primero.
 // Sirve para productos cuya categoría no se pudo deducir (p. ej. "Nuggets" caía en "snack" y mostraba 🍪).
 const REGLAS_EMOJI = [
+  // pasillos ampliados: bebidas, congelados, fiambres, despensa, dulces y panadería (van antes por ser específicos)
+  [/\b(sprite|pepsi|bilz|pap|kem|canada dry|ginger ale|inca kola|energy|energetica|schweppes|fanta|coca|tonica)\b/, '🧃'],
+  [/\b(repollo|col|repollitos)\b/, '🥬'], [/\b(berenjenas?)\b/, '🍆'], [/\b(betarragas?|betarraga|remolachas?)\b/, '🥕'],
+  [/\b(moras?|mora pote)\b/, '🫐'], [/\b(pinas?)\b/, '🍍'],
+  [/\b(chicken|rebozadas?|rebozados?|dinonuggets?|pechugas?|golden)\b/, '🍗'],
+  [/\b(pizzetas?|pizza)\b/, '🍕'],
+  [/\b(salteado|chapsui|wok)\b/, '🥡'],
+  [/\b(edamame)\b/, '🫘'],
+  [/\b(helados?|cassata|cremissimo|sorbete)\b/, '🍨'],
+  [/\b(humitas?)\b/, '🌽'],
+  [/\b(masa fillo|croissants?|hojaldres?)\b/, '🥐'],
+  [/\b(alino|aderezo|passata|puré de tomate)\b/, '🫙'],
+  [/\b(mermelada|chancaca|jalea)\b/, '🍯'],
+  [/\b(caldos?|sopas?|consome)\b/, '🥣'],
+  [/\b(vienna|gordas?|salchichon|salamin|pepperoni|pate|arrollado|longanicilla|longaniza|prietas?)\b/, '🥓'],
+  [/\b(gansito|queques?|keque|bizcochos?|pasteles?|tortas?)\b/, '🍰'],
+  [/\b(twix|snickers|kit kat)\b/, '🍫'],
+  [/\b(caramelos?|chicle|mentos|chupetes?)\b/, '🍬'],
+  [/\b(popcorn|cabritas|palomitas)\b/, '🍿'],
+  [/\b(detodito|doritos|cheetos|nachos)\b/, '🥨'],
+  [/\b(nut ?mix|mani)\b/, '🥜'],
   [/\b(pastas?|fideos|spag+h?etti|spaguetti|espirales|tallarin(es)?|rigati|rigatoni|fusilli|caracoles|mariposas|lasagna|lasana|ravioli|canelones|noquis|macarrones)\b/, '🍝'],
   [/\b(pan|marraqueta|hallulla|tortillas?|pita|sandwich|completo)\b/, '🥖'],
   [/\b(aceite|aceituna|mayonesa|ketchup|katchup|mostaza|salsa)\b/, '🫙'],

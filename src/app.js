@@ -4,6 +4,7 @@ import { mountOnboarding } from './ui/onboarding.js';
 import { mountMetas } from './ui/metas.js';
 import { mountRespaldo } from './ui/respaldo.js';
 import { mountSuplementosPerfil } from './ui/suplementos.js';
+import { mountCreditos } from './ui/creditos.js';
 import { mountHoy } from './ui/hoy.js';
 import { mountProgreso } from './ui/progreso.js';
 import { mountComer } from './ui/addfood.js';
@@ -26,6 +27,7 @@ const views = {
     });
     if (ctx.api.local && ctx.profile) { mountMetas(el, { api: ctx.api, profile: ctx.profile, onSaved: (p) => { ctx.setProfile(p); } }); }
     if (ctx.api.local && ctx.profile) { mountSuplementosPerfil(el, { api: ctx.api }); mountRespaldo(el, { api: ctx.api }); }
+    mountCreditos(el);
     el.insertAdjacentHTML('beforeend', linkInstalar());
   },
   instalar: (el) => mountInstalar(el),

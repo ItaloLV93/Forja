@@ -18,6 +18,23 @@ Al buscar un alimento (modo personal) aparecen, además del catálogo genérico,
 - **Cómo se regenera:** `node scripts/build_productos.mjs ruta/productos.json` (lista de filas `n m q k p c g por liq f u estado nota`). Normaliza la tienda y asigna el estado por reglas a las filas que no lo traen. Formato compacto del JSON (columnas, prefijos de URL y unidades) documentado en `src/lib/productos.js`; el decodificador lee las columnas por nombre y acepta el formato anterior (v1, sin `estado`). Para agregar productos, sube la versión del service worker.
 - Líquidos (`liquido`): se muestran y se ingresan en ml (1 ml = 1 g internamente) en búsqueda, diario, plan y lista de compras.
 
+## Cortes de carnes, aves, pescados, mariscos y huevos
+
+Al buscar "posta negra", "tapapecho", "pollo", "salmón crudo", "locos", "machas", "pulpo" o "huevo" aparece la sección **Carnes, aves y pescados** con cortes genéricos (sin marca ni precio). Cada corte viene en dos entradas, **Crudo** y **Cocido**, con chip bien visible. Los datos salen de `data/cortes_cl.json` (173 cortes, unos 15 KB, también en el caché del service worker). La búsqueda entiende nombres chilenos: guachalomo, tapa pecho, trutro, chancho, locos, machas y almejas, choritos y mejillones, camarones y gambas, jibia y calamar, etc.
+
+- Al agregar un corte se guarda como alimento propio (igual que los productos, sin duplicar). Los crudos se pueden pesar cocidos y la app los convierte a crudo con los rendimientos de `src/lib/yields.js` (documentados en `docs/estado-productos.md`).
+- Cada detalle y la edición muestran "Valores de referencia USDA SR Legacy; el corte chileno puede variar." y el corte USDA equivalente.
+- Cómo se regenera: `node scripts/build_cortes.mjs ruta/cortes.json`.
+
+## Créditos y fuentes de datos
+
+También están en la app, en **Perfil > Créditos y fuentes de datos**.
+
+- **Jumbo** y **All Nutrition**: fichas de producto copiadas a mano.
+- **Open Food Facts**: datos aportados por usuarios, con licencia ODbL (solo por código de barras).
+- **USDA FoodData Central (SR Legacy)**: valores de referencia y rendimientos de cocción de los cortes genéricos.
+- **tempo-food-db**, de **TempoLife** (CC-BY-4.0, derivada de USDA): base abierta de la que se tomaron los valores de los cortes. Atribución: "tempo-food-db, TempoLife, CC-BY-4.0". Se cambió el formato a un JSON compacto y se agregaron nombres y alias chilenos.
+
 ## Crudo y cocido
 
 Las etiquetas de pasta, arroz, legumbres, avena y harinas son del producto **seco**, tal como viene en el paquete. Cada alimento tiene `estado`: `crudo` (seco o sin cocer), `cocido` (listo para comer) o vacío (no aplica). Las reglas con que se asigna están en `docs/estado-productos.md`.

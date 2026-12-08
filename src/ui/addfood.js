@@ -8,7 +8,7 @@ import { abrirCrear } from './crear.js';
 import { abrirEscaner } from './escaner.js';
 import { abrirEtiqueta } from './etiqueta.js';
 import { buscarProductos, alimentoDesdeProducto, asegurarPropio, buscarPropio, categoriaPorNombre } from '../lib/productos.js';
-import { buscarCortes, alimentoDesdeCorte, asegurarCorte, buscarPropioCorte, textoNotaCorte, NOMBRE_GRUPO, LEYENDA_FUENTE, TITULO_SECCION } from '../lib/cortes.js';
+import { buscarCortes, alimentoDesdeCorte, asegurarCorte, buscarPropioCorte, textoNotaCorte, NOMBRE_GRUPO, LEYENDA_FUENTE, TITULO_SECCION, TITULO_EMBUTIDOS } from '../lib/cortes.js';
 import { esLiquido, unidadDe } from '../lib/unidad.js';
 import { todayCL, addDays } from '../lib/dates.js';
 import { COMIDAS_PLAN, inicioSemana } from '../lib/plan.js';
@@ -95,6 +95,15 @@ export function corteHtml(c, i) {
   return `<li class="res-item"><button type="button" class="result corte" data-cid="${i}"><span class="result-ico" aria-hidden="true">${emojiGrupo(c.grupo)}</span><span class="result-txt"><span class="result-nombre">${esc(c.nombre)}`
     + ` <span class="chip-sm estado grande" data-estado="${esc(c.estado)}">${esc(etq)}</span></span>`
     + `<span class="muted">${esc(NOMBRE_GRUPO[c.grupo] || '')} · ${esc(`${fmtN(m.k)} kcal · P ${fmtN(m.p)} · C ${fmtN(m.c)} · G ${fmtN(m.g)}`)} por 100 g</span></span></button></li>`;
+}
+
+// Resultados de cortes en dos secciones (carnes, aves y pescados; embutidos y fiambres); el índice `i` es el de la lista completa.
+export function seccionesCortes(lista) {
+  const parte = (titulo, esEmb) => {
+    const filas = lista.map((c, i) => [c, i]).filter(([c]) => (c.grupo === 'embutidos') === esEmb);
+    return filas.length ? `<li class="res-titulo" role="presentation">${titulo}</li>${filas.map(([c, i]) => corteHtml(c, i)).join('')}` : '';
+  };
+  return parte(TITULO_SECCION, false) + parte(TITULO_EMBUTIDOS, true);
 }
 
 // Corte "virtual" para la hoja de agregar: se guarda como alimento propio recién al confirmar.
@@ -215,7 +224,7 @@ export function mountComer(el, ctx) {
         cortesVistos = (prodQ === q.trim() ? cortes : []).filter((c) => !buscarPropioCorte(catalogo, c));
         const bloque = (t, l) => (l.length ? `<li class="res-titulo" role="presentation">${t}</li>${l.map((f) => resultadoHtml(f, optsRes(f))).join('')}` : '');
         lista.innerHTML = bloque('Tus alimentos y favoritos', mios)
-          + (cortesVistos.length ? `<li class="res-titulo" role="presentation">${TITULO_SECCION}</li>${cortesVistos.map(corteHtml).join('')}` : '')
+          + seccionesCortes(cortesVistos)
           + (prodsVistos.length ? `<li class="res-titulo" role="presentation">Productos del mercado</li>${prodsVistos.map(productoHtml).join('')}` : '')
           + (mios.length || prodsVistos.length || cortesVistos.length ? bloque('Catálogo', resto) : resto.map((f) => resultadoHtml(f, optsRes(f))).join(''));
         const hay = res.length || prodsVistos.length || cortesVistos.length;

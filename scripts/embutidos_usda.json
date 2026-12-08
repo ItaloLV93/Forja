@@ -1,0 +1,13 @@
+[
+{"n":"Jamón cocido","grupo":"embutidos","k":178,"p":22.6,"c":0,"g":9,"estado":"cocido","nota":"USDA Pork, cured, ham, boneless, regular (approximately 11% fat); mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Jamón de pavo","grupo":"embutidos","k":134,"p":19.6,"c":0.9,"g":5.8,"estado":"cocido","nota":"USDA Ham, turkey, sliced, extra lean, prepackaged or deli; mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Pechuga de pavo fileteada","grupo":"embutidos","k":107.5,"p":18.3,"c":2.85,"g":2.3,"estado":"cocido","nota":"USDA Turkey breast, sliced, prepackaged y Turkey breast, low salt, prepackaged or deli, luncheon meat; mediana de 2 muestra(s) USDA SR Legacy"},
+{"n":"Pollo fileteado","grupo":"embutidos","k":98,"p":17.4,"c":2.9,"g":1.9,"estado":"cocido","nota":"USDA Chicken breast, deli, rotisserie seasoned, sliced, prepackaged; mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Vienesa","grupo":"embutidos","k":277,"p":9.7,"c":5,"g":24.2,"estado":"cocido","nota":"USDA Frankfurter, meat and poultry, unheated; mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Mortadela","grupo":"embutidos","k":311,"p":16.4,"c":3.1,"g":25.4,"estado":"cocido","nota":"USDA Mortadella, beef, pork; mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Salame","grupo":"embutidos","k":407,"p":22.6,"c":1.6,"g":33.7,"estado":"cocido","nota":"USDA Salami, dry or hard, pork (curado, listo para comer); mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Paté","grupo":"embutidos","k":319,"p":14.2,"c":1.5,"g":28,"estado":"cocido","nota":"USDA Pate, liver, not specified, canned; mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Tocino ahumado","grupo":"embutidos","k":548,"p":35.7,"c":1.4,"g":43.3,"estado":"cocido","nota":"USDA Pork, cured, bacon, cooked, baked; mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Chorizo","grupo":"embutidos","k":296,"p":13.6,"c":3.8,"g":25.1,"estado":"crudo","nota":"USDA Sausage, pork, chorizo, link or ground, raw; mediana de 1 muestra(s) USDA SR Legacy"},
+{"n":"Longaniza","grupo":"embutidos","k":288,"p":15.4,"c":0.9,"g":24.8,"estado":"crudo","nota":"USDA Pork sausage, link/patty, unprepared (equivalencia aproximada); mediana de 1 muestra(s) USDA SR Legacy"}
+]

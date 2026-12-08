@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   expandirCortes, crearIndiceCortes, buscarEnCortes, buscarCortes, olvidarCortes, alimentoDesdeCorte, asegurarCorte, buscarPropioCorte, aliasDe,
-  textoNotaCorte, GRUPOS, LEYENDA_FUENTE, CATEGORIA_DE_GRUPO, porcionesDeCorte,
+  textoNotaCorte, GRUPOS, NOMBRE_GRUPO, LEYENDA_FUENTE, CATEGORIA_DE_GRUPO, porcionesDeCorte,
 } from '../../src/lib/cortes.js';
 import { estadoDe, metodoConversion, etiquetaEstado, cocidoACrudo, buscarAlimentos } from '../../src/lib/estado.js';
 import { entryMacros, rendDe, methodsFor } from '../../src/lib/cooking.js';
@@ -11,7 +11,10 @@ import { YIELDS } from '../../src/lib/yields.js';
 import { createLocalApi } from '../../src/lib/local.js';
 import { textoPeso, corteHtml, resultadoHtml, leyendaTienda, estadoHtml, foodDeCorte } from '../../src/ui/addfood.js';
 import { creditosView, CREDITOS } from '../../src/ui/creditos.js';
-import { grupoDe, limpiarNota, construir } from '../../scripts/build_cortes.mjs';
+import { seccionesCortes } from '../../src/ui/addfood.js';
+import { emojiGrupo, emojiAlimento } from '../../src/ui/iconos.js';
+import { seccionDe } from '../../src/lib/compras.js';
+import { grupoDe, limpiarNota, construir, desdeCompacto, combinar } from '../../scripts/build_cortes.mjs';
 
 const ruta = new URL('../../data/cortes_cl.json', import.meta.url);
 const json = JSON.parse(fs.readFileSync(ruta, 'utf8'));
@@ -23,21 +26,22 @@ const memStorage = () => { const m = new Map(); return { getItem: (k) => (m.has(
 const api = () => createLocalApi({ storage: memStorage(), loadSeed: async () => [{ id: 's-1', nombre: 'Manzana', categoria: 'fruta', listo: false, per100: { k: 52, p: 0.3, c: 14, g: 0.2 } }] });
 const corte = (nombre, estado) => cortes.find((c) => c.nombre === nombre && c.estado === estado);
 
-test('datos: 173 cortes, sin precios, tamaño razonable para el precache', () => {
-  assert.equal(json.items.length, 173);
-  assert.equal(cortes.length, 173, 'ninguna fila se descarta');
+test('datos: 184 cortes, sin precios, tamaño razonable para el precache', () => {
+  assert.equal(json.items.length, 184);
+  assert.equal(cortes.length, 184, 'ninguna fila se descarta');
   assert.ok(fs.statSync(ruta).size < 30 * 1024, 'menos de 30 KB');
-  assert.equal(new Set(cortes.map((c) => c.clave)).size, 173, 'claves únicas (nombre + estado)');
+  assert.equal(new Set(cortes.map((c) => c.clave)).size, 184, 'claves únicas (nombre + estado)');
   assert.ok(!/precio|price|\$/i.test(fs.readFileSync(ruta, 'utf8')), 'sin precios en el archivo');
   for (const c of cortes) { assert.ok(['crudo', 'cocido'].includes(c.estado)); assert.ok(c.nota); assert.ok(GRUPOS.includes(c.grupo)); }
   // cada corte con ambos estados: crudo y cocido son entradas distintas
   assert.ok(corte('Posta negra', 'crudo') && corte('Posta negra', 'cocido'));
 });
 
-test('orden: vacuno, cerdo y cordero, aves, pescados, mariscos, huevos', () => {
+test('orden: vacuno, cerdo y cordero, aves, pescados, mariscos, huevos, embutidos', () => {
   const orden = cortes.map((c) => GRUPOS.indexOf(c.grupo));
   assert.deepEqual(orden, [...orden].sort((a, b) => a - b));
-  assert.equal(cortes[0].grupo, 'vacuno'); assert.equal(cortes.at(-1).grupo, 'huevo');
+  assert.equal(cortes[0].grupo, 'vacuno'); assert.equal(cortes.at(-1).grupo, 'embutidos');
+  assert.ok(cortes.findLast((c) => c.grupo === 'huevo') && cortes.findLast((c) => c.grupo === 'huevo').orden < cortes.find((c) => c.grupo === 'embutidos').orden, 'embutidos va después de huevos');
   const ids = nom('lomo').map((s) => s.split(' (')[0]);
   assert.ok(ids.indexOf('Lomo vetado') < ids.indexOf('Cerdo lomo') && ids.indexOf('Cerdo lomo') < ids.indexOf('Cordero lomo'));
 });
@@ -203,4 +207,75 @@ test('créditos: Jumbo, Open Food Facts, All Nutrition, USDA y tempo-food-db (Te
   for (const t of ['Créditos y fuentes de datos', 'Jumbo', 'Open Food Facts', 'All Nutrition', 'USDA FoodData Central', 'tempo-food-db', 'TempoLife', 'CC-BY-4.0']) assert.ok(h.includes(t), t);
   assert.equal(CREDITOS.length, 5);
   assert.ok(CATEGORIA_DE_GRUPO.marisco === 'marisco');
+});
+
+// ---- Embutidos y fiambres ----
+const emb = cortes.filter((c) => c.grupo === 'embutidos');
+
+test('embutidos: 11 filas, todas con estado, nota USDA y valores por 100 g', () => {
+  assert.equal(emb.length, 11);
+  assert.deepEqual(emb.map((c) => c.nombre), ['Jamón cocido', 'Jamón de pavo', 'Pechuga de pavo fileteada', 'Pollo fileteado', 'Vienesa', 'Mortadela', 'Salame', 'Paté', 'Tocino ahumado', 'Chorizo', 'Longaniza']);
+  for (const c of emb) { assert.ok(['crudo', 'cocido'].includes(c.estado)); assert.match(c.nota, / · \d+ muestras?$/); assert.equal(c.categoria, 'cerdo'); }
+  // crudo solo chorizo y longaniza; el resto es fiambre listo para comer
+  assert.deepEqual(emb.filter((c) => c.estado === 'crudo').map((c) => c.nombre), ['Chorizo', 'Longaniza']);
+  assert.equal(corte('Jamón cocido', 'cocido').per100.p, 22.6);
+  assert.match(corte('Chorizo', 'crudo').nota, /chorizo, link or ground, raw/);
+  assert.equal(NOMBRE_GRUPO.embutidos, 'Embutidos');
+});
+
+test('búsqueda: jamon, vienesa, chorizo y otros embutidos devuelven filas con estado', () => {
+  assert.deepEqual(nom('jamon'), ['Jamón cocido (cocido)', 'Jamón de pavo (cocido)']);
+  assert.deepEqual(nom('vienesa'), ['Vienesa (cocido)']);
+  assert.deepEqual(nom('vienesas'), ['Vienesa (cocido)']);
+  assert.deepEqual(nom('chorizo'), ['Chorizo (crudo)']);
+  assert.deepEqual(nom('longaniza'), ['Longaniza (crudo)']);
+  assert.deepEqual(nom('pate'), ['Paté (cocido)']);
+  assert.deepEqual(nom('salami'), ['Salame (cocido)']);
+  assert.deepEqual(nom('tocino').filter((s) => /^Tocino/.test(s)), ['Tocino ahumado (cocido)']);
+  assert.ok(nom('pechuga de pavo fileteada').includes('Pechuga de pavo fileteada (cocido)'));
+  assert.equal(nom('fiambre').length, 11);
+  for (const q of ['jamon', 'vienesa', 'chorizo']) for (const c of buscar(q)) assert.ok(c.estado);
+});
+
+test('embutidos: sección propia en la búsqueda, emoji, porción y sección de compra', () => {
+  const html = seccionesCortes([corte('Posta negra', 'crudo'), corte('Vienesa', 'cocido'), corte('Jamón cocido', 'cocido')]);
+  assert.ok(html.indexOf('Carnes, aves y pescados') < html.indexOf('Embutidos y fiambres'));
+  assert.match(html, /data-cid="0"/); assert.match(html, /data-cid="1"/); assert.match(html, /data-cid="2"/);
+  assert.ok(!seccionesCortes([corte('Posta negra', 'crudo')]).includes('Embutidos'));
+  assert.ok(!seccionesCortes([corte('Vienesa', 'cocido')]).includes('Carnes, aves'));
+  assert.equal(emojiGrupo('embutidos'), '🌭');
+  const f = alimentoDesdeCorte(corte('Vienesa', 'cocido'));
+  assert.equal(f.listo, true); assert.equal(f.estado, 'cocido'); assert.equal(f.grupo, 'embutidos'); assert.equal(emojiAlimento(f), '🌭');
+  assert.equal(f.porciones[0].g, 40);
+  assert.equal(seccionDe(f), 'carniceria');
+  const ch = alimentoDesdeCorte(corte('Chorizo', 'crudo'));
+  assert.equal(ch.listo, false); assert.equal(estadoDe(ch), 'crudo');
+  assert.ok(rendDe(ch, 'plancha') > 0 && rendDe(ch, 'plancha') < 1);
+});
+
+test('embutidos: guardado como alimento propio y respaldo antiguo sin el grupo nuevo', async () => {
+  const a = api();
+  const f = await asegurarCorte(a, corte('Mortadela', 'cocido'));
+  assert.equal(f.origen, 'corte'); assert.equal(f.grupo, 'embutidos');
+  assert.equal((await asegurarCorte(a, corte('Mortadela', 'cocido'))).id, f.id, 'se reutiliza');
+  // un archivo de cortes anterior (sin embutidos) sigue cargando; un grupo desconocido se descarta
+  const antiguo = { ...json, items: json.items.filter((r) => r[1] !== 'embutidos') };
+  assert.equal(expandirCortes(antiguo).length, 173);
+  assert.equal(expandirCortes({ ...json, items: [...antiguo.items, ['Cosa', 'inexistente', 1, 1, 1, 1, 'cocido', 'x']] }).length, 173);
+  // respaldo viejo con un corte guardado antes: se importa y no se mezcla con el embutido nuevo
+  const viejo = { app: 'forja', v: 1, data: { foods: [{ id: 'c-huevo-v', nombre: 'Huevo entero', categoria: 'huevo', grupo: 'huevo', origen: 'corte', estado: 'crudo', listo: false, per100: { k: 143, p: 12.6, c: 0.7, g: 9.5 } }], diary: [] } };
+  const b = api();
+  assert.equal((await b.backup.importJson(viejo)).alimentos, 1);
+  assert.equal(buscarPropioCorte(await b.foods.catalog(), corte('Huevo entero', 'crudo')).id, 'c-huevo-v');
+  assert.equal(buscarPropioCorte(await b.foods.catalog(), corte('Vienesa', 'cocido')), null);
+});
+
+test('script de datos: grupo explícito, embutidos al final y regeneración desde el formato compacto', () => {
+  const rows = [{ n: 'Posta X', k: 1, p: 1, c: 0, g: 0, estado: 'crudo', nota: 'USDA a' }];
+  const extra = [{ n: 'Vienesa X', grupo: 'embutidos', k: 1, p: 1, c: 0, g: 0, estado: 'cocido', nota: 'USDA b' }, { n: 'Huevo X', k: 1, p: 1, c: 0, g: 0, estado: 'crudo', nota: 'USDA c' }];
+  const out = construir(combinar(rows, extra));
+  assert.deepEqual(out.items.map((r) => `${r[0]}/${r[1]}`), ['Posta X/vacuno', 'Huevo X/huevo', 'Vienesa X/embutidos']);
+  assert.deepEqual(combinar(rows, [{ ...rows[0], k: 9 }]).map((r) => r.k), [9], 'mismo nombre y estado reemplaza');
+  // regenerar desde el propio JSON no cambia nada
+  assert.deepEqual(construir(desdeCompacto(json)).items, json.items);
 });

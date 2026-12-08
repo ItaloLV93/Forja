@@ -27,8 +27,8 @@ const EMOJI_CAT = {
 export const EMOJI_NEUTRO = '🍽️';
 export const emojiCategoria = (cat) => EMOJI_CAT[cat] || EMOJI_NEUTRO;
 
-// Emoji de los cortes genéricos (carnes, aves, pescados, mariscos y huevos) por grupo.
-const EMOJI_GRUPO = { vacuno: '🥩', cerdo: '🥩', cordero: '🥩', ave: '🍗', pescado: '🐟', marisco: '🦐', huevo: '🥚' };
+// Emoji de los cortes genéricos (carnes, aves, pescados, mariscos, huevos y embutidos) por grupo.
+const EMOJI_GRUPO = { vacuno: '🥩', cerdo: '🥩', cordero: '🥩', ave: '🍗', pescado: '🐟', marisco: '🦐', huevo: '🥚', embutidos: '🌭' };
 export const emojiGrupo = (grupo) => EMOJI_GRUPO[grupo] || EMOJI_NEUTRO;
 
 // Emoji por palabras clave del nombre (sin tildes ni mayúsculas). El orden importa: lo más específico primero.

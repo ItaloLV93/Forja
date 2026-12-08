@@ -171,5 +171,16 @@
 ["Huevo entero","huevo",155,12.6,1.1,10.6,"cocido","huevo entero cocido duro"],
 ["Clara de huevo","huevo",52,10.9,0.7,0.2,"crudo","egg white · 1 muestra"],
 ["Yema de huevo","huevo",322,15.9,3.6,26.5,"crudo","egg yolk · 1 muestra"],
-["Huevo de codorniz","huevo",158,13.1,0.4,11.1,"crudo","quail egg · 1 muestra"]
+["Huevo de codorniz","huevo",158,13.1,0.4,11.1,"crudo","quail egg · 1 muestra"],
+["Jamón cocido","embutidos",178,22.6,0,9,"cocido","Pork, cured, ham, boneless, regular (approximately 11% fat) · 1 muestra"],
+["Jamón de pavo","embutidos",134,19.6,0.9,5.8,"cocido","Ham, turkey, sliced, extra lean, prepackaged or deli · 1 muestra"],
+["Pechuga de pavo fileteada","embutidos",107.5,18.3,2.85,2.3,"cocido","Turkey breast, sliced, prepackaged y Turkey breast, low salt, prepackaged or deli, luncheon meat · 2 muestras"],
+["Pollo fileteado","embutidos",98,17.4,2.9,1.9,"cocido","Chicken breast, deli, rotisserie seasoned, sliced, prepackaged · 1 muestra"],
+["Vienesa","embutidos",277,9.7,5,24.2,"cocido","Frankfurter, meat and poultry, unheated · 1 muestra"],
+["Mortadela","embutidos",311,16.4,3.1,25.4,"cocido","Mortadella, beef, pork · 1 muestra"],
+["Salame","embutidos",407,22.6,1.6,33.7,"cocido","Salami, dry or hard, pork (curado, listo para comer) · 1 muestra"],
+["Paté","embutidos",319,14.2,1.5,28,"cocido","Pate, liver, not specified, canned · 1 muestra"],
+["Tocino ahumado","embutidos",548,35.7,1.4,43.3,"cocido","Pork, cured, bacon, cooked, baked · 1 muestra"],
+["Chorizo","embutidos",296,13.6,3.8,25.1,"crudo","Sausage, pork, chorizo, link or ground, raw · 1 muestra"],
+["Longaniza","embutidos",288,15.4,0.9,24.8,"crudo","Pork sausage, link/patty, unprepared (equivalencia aproximada) · 1 muestra"]
 ]}

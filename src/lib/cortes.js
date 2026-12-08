@@ -12,22 +12,23 @@ import { crearIndice, buscarEnIndice } from './productos.js';
 export const URL_CORTES = new URL('../../data/cortes_cl.json', import.meta.url);
 export const LIMITE_CORTES = 24;
 export const TITULO_SECCION = 'Carnes, aves y pescados';
+export const TITULO_EMBUTIDOS = 'Embutidos y fiambres';
 export const LEYENDA_FUENTE = 'Valores de referencia USDA SR Legacy; el corte chileno puede variar.';
 export const TIENDA_CORTE = 'USDA SR Legacy';
 export const NOTA_COCIDO = 'Cocido: asado, hervido o a la plancha, sin aceite agregado.';
 
-// Orden de las secciones: vacuno, cerdo y cordero, aves, pescados, mariscos, huevos.
-export const GRUPOS = ['vacuno', 'cerdo', 'cordero', 'ave', 'pescado', 'marisco', 'huevo'];
-export const NOMBRE_GRUPO = { vacuno: 'Vacuno', cerdo: 'Cerdo', cordero: 'Cordero', ave: 'Aves', pescado: 'Pescados', marisco: 'Mariscos', huevo: 'Huevos' };
+// Orden de las secciones: vacuno, cerdo y cordero, aves, pescados, mariscos, huevos y, al final, embutidos y fiambres.
+export const GRUPOS = ['vacuno', 'cerdo', 'cordero', 'ave', 'pescado', 'marisco', 'huevo', 'embutidos'];
+export const NOMBRE_GRUPO = { vacuno: 'Vacuno', cerdo: 'Cerdo', cordero: 'Cordero', ave: 'Aves', pescado: 'Pescados', marisco: 'Mariscos', huevo: 'Huevos', embutidos: 'Embutidos' };
 // Categoría de alimento (yields.js) de cada grupo. El cordero usa los factores de las carnes rojas (vacuno).
-export const CATEGORIA_DE_GRUPO = { vacuno: 'vacuno', cerdo: 'cerdo', cordero: 'vacuno', ave: 'ave', pescado: 'pescado', marisco: 'marisco', huevo: 'huevo' };
-const SECCION_DE_GRUPO = { vacuno: 'carniceria', cerdo: 'carniceria', cordero: 'carniceria', ave: 'carniceria', pescado: 'pescaderia', marisco: 'pescaderia', huevo: 'almacen' };
+export const CATEGORIA_DE_GRUPO = { vacuno: 'vacuno', cerdo: 'cerdo', cordero: 'vacuno', ave: 'ave', pescado: 'pescado', marisco: 'marisco', huevo: 'huevo', embutidos: 'cerdo' };
+const SECCION_DE_GRUPO = { vacuno: 'carniceria', cerdo: 'carniceria', cordero: 'carniceria', ave: 'carniceria', pescado: 'pescaderia', marisco: 'pescaderia', huevo: 'almacen', embutidos: 'carniceria' };
 const texto = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const numOk = (n) => typeof n === 'number' && Number.isFinite(n);
 
 // Sinónimos y alias chilenos (clave: nombre del corte sin tildes). Se indexan para la búsqueda y se guardan como `sinonimos`
 // del alimento propio. "guachalomo", "tapa pecho", "chancho", "gambas", "jibia"…
-const ALIAS_GRUPO = { vacuno: 'carne de vacuno res', cerdo: 'chancho carne de cerdo', cordero: 'carne de cordero', ave: 'ave', pescado: 'pescado', marisco: 'marisco', huevo: 'huevos' };
+const ALIAS_GRUPO = { vacuno: 'carne de vacuno res', cerdo: 'chancho carne de cerdo', cordero: 'carne de cordero', ave: 'ave', pescado: 'pescado', marisco: 'marisco', huevo: 'huevos', embutidos: 'embutido fiambre' };
 const ALIAS = {
   'huachalomo': 'guachalomo guachalomo huachalomo',
   'tapapecho': 'tapa pecho',
@@ -95,6 +96,17 @@ const ALIAS = {
   'clara de huevo': 'claras',
   'yema de huevo': 'yemas',
   'huevo de codorniz': 'codorniz',
+  'jamon cocido': 'jamon de cerdo jamon cocido',
+  'jamon de pavo': 'jamon pavo',
+  'pechuga de pavo fileteada': 'pechuga de pavo pavo fileteado fiambre de pavo',
+  'pollo fileteado': 'pechuga de pollo fileteada fiambre de pollo',
+  'vienesa': 'vienesas salchicha salchichas hot dog frankfurter',
+  'mortadela': 'mortadelas bologna',
+  'salame': 'salami salames',
+  'pate': 'pates pate de higado',
+  'tocino ahumado': 'tocino panceta ahumada bacon',
+  'chorizo': 'chorizos chorizo parrillero',
+  'longaniza': 'longanizas',
 };
 export function aliasDe(nombre, grupo) {
   const a = [ALIAS_GRUPO[grupo] || '', ALIAS[norm(nombre)] || ''].join(' ');
@@ -154,12 +166,12 @@ export async function buscarCortes(consulta, opts = {}) {
 }
 
 // ---- conversión y guardado como alimento propio ----
-// Porción típica: carnes, aves y pescados 120 g; mariscos 100 g; huevos por pieza (sin cáscara).
+// Porción típica: carnes, aves y pescados 120 g; mariscos 100 g; embutidos y fiambres 40 g; huevos por pieza (sin cáscara).
 const PIEZA_HUEVO = { 'huevo entero': ['1 huevo mediano', 50], 'clara de huevo': ['1 clara', 33], 'yema de huevo': ['1 yema', 17], 'huevo de codorniz': ['1 huevo de codorniz', 10] };
 export function porcionesDeCorte(c) {
   const pz = PIEZA_HUEVO[norm(c.nombre)];
   if (pz) return [{ nombre: pz[0], g: pz[1], estado: c.estado }];
-  const g = c.grupo === 'marisco' ? 100 : 120;
+  const g = c.grupo === 'marisco' ? 100 : c.grupo === 'embutidos' ? 40 : 120;
   return [{ nombre: `1 porción (${g} g)`, g, estado: c.estado }];
 }
 

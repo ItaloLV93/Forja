@@ -75,6 +75,16 @@ export async function precios(opts = {}) { try { return await cargarPrecios(opts
 // ---- reglas de mapeo ----
 // [expresión sobre el nombre sin tildes, clave de precio]. Orden: de lo más específico a lo más general.
 export const REGLAS_PRECIO = [
+  // embutidos y fiambres (antes que las aves: "pechuga de pavo fileteada" es fiambre, no filete fresco)
+  [/pechuga.*pavo.*(filetead|laminad)|fiambre.*pavo/, 'pechuga_pavo_fiambre'],
+  [/^jamon.*pavo|pavo.*jamon/, 'jamon_pavo'],
+  [/^jamon( |$)(?!serrano|crudo|iberico)/, 'jamon_cocido'],
+  [/^vienesas?|^salchicha/, 'vienesas'],
+  [/^longaniza/, 'longaniza'],
+  [/^chorizo/, 'chorizo'],
+  [/^mortadela/, 'mortadela'],
+  [/^pate( |$)/, 'pate'],
+  [/^tocino/, 'tocino'],
   // aves
   [/pechuga.*pavo|pavo.*pechuga/, 'pavo_pechuga'],
   [/pechuga.*pollo|pollo.*pechuga|^pechuga/, 'pechuga_pollo'],

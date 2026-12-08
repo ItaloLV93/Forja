@@ -68,6 +68,28 @@ test('mapeo: alimentos del catálogo, cortes y productos hallan su precio por pa
   assert.equal(precioDe({ nombre: 'Kiwi', categoria: 'fruta' }, mapa), null);
 });
 
+test('mapeo: embutidos y fiambres hallan su precio (jamón, vienesa, chorizo, longaniza, mortadela, paté, tocino)', () => {
+  const k = (n) => clavePrecio({ nombre: n, categoria: 'cerdo' });
+  assert.equal(k('Jamón cocido'), 'jamon_cocido');
+  assert.equal(k('Jamón de pavo'), 'jamon_pavo');
+  assert.equal(k('Pechuga de pavo fileteada'), 'pechuga_pavo_fiambre');
+  assert.equal(k('Vienesa'), 'vienesas');
+  assert.equal(k('Chorizo'), 'chorizo');
+  assert.equal(k('Longaniza'), 'longaniza');
+  assert.equal(k('Mortadela'), 'mortadela');
+  assert.equal(k('Paté'), 'pate');
+  assert.equal(k('Tocino ahumado'), 'tocino');
+  // sin precio referencial: salame, pollo fileteado, jamón serrano, panceta cruda
+  for (const n of ['Salame', 'Pollo fileteado', 'Jamón serrano', 'Cerdo panceta']) assert.equal(k(n), null, n);
+  // la pechuga de pavo fresca sigue con su precio
+  assert.equal(k('Pavo pechuga sin piel'), 'pavo_pechuga');
+  for (const clave of ['jamon_cocido', 'jamon_pavo', 'pechuga_pavo_fiambre', 'vienesas', 'chorizo', 'longaniza', 'mortadela', 'pate', 'tocino']) {
+    const f = mapa.get(clave); assert.ok(f, clave); assert.equal(f.u, 'kg'); assert.equal(f.f, 'Jumbo'); assert.match(f.url, /^https:\/\/www\.jumbo\.cl\//); assert.equal(f.fecha, '2026-12-08');
+  }
+  assert.equal(precioDe({ nombre: 'Vienesa', categoria: 'cerdo' }, mapa).k, 'vienesas');
+  assert.equal(precioDe({ nombre: 'Salame', categoria: 'cerdo' }, mapa), null);
+});
+
 test('mapeo: cubre los alimentos básicos del catálogo (carnes, pescados, lácteos, granos, verduras comunes)', () => {
   const basicos = ['pechuga-de-pollo-sin-piel', 'trutro-corto-sin-piel', 'posta-rosada', 'carne-molida-de-vacuno-10-grasa', 'merluza', 'salmon', 'huevo-entero', 'leche-semidescremada',
     'yogur-natural', 'queso-fresco', 'arroz-blanco', 'avena', 'marraqueta', 'papa', 'lentejas', 'garbanzos', 'platano', 'manzana', 'tomate', 'lechuga', 'brocoli', 'zanahoria', 'palta-hass', 'nueces', 'aceite-de-oliva'];

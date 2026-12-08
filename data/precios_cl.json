@@ -160,6 +160,96 @@
   "fecha": "2026-12-08"
  },
  {
+  "k": "jamon_cocido",
+  "n": "Jamón cocido (pierna, granel)",
+  "clp": 15960,
+  "u": "kg",
+  "q": "Jumbo Artesanal Más Natural granel, $1.596 por 100 g (copia guardada 24-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/fiambres/jamones",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "jamon_pavo",
+  "n": "Jamón de pavo cocido (granel)",
+  "clp": 15160,
+  "u": "kg",
+  "q": "Sopraval granel, normal $1.516 por 100 g (oferta $1.036; copia guardada 24-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/fiambres/jamones",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pechuga_pavo_fiambre",
+  "n": "Pechuga de pavo cocida laminada (fiambre)",
+  "clp": 23960,
+  "u": "kg",
+  "q": "Jumbo Artesanal Más Natural 150 g $3.594 (copia guardada 23-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/fiambres/pechuga-de-pavo-y-pollo",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "vienesas",
+  "n": "Vienesas",
+  "clp": 11184,
+  "u": "kg",
+  "q": "La Preferida sin piel 380 g (7 un.) $4.250",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/salchichas-y-parrilleros/salchichas",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "longaniza",
+  "n": "Longaniza",
+  "clp": 15580,
+  "u": "kg",
+  "q": "Schwencke 500 g, normal $7.790 (oferta $6.490; copia guardada 26-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/salchichas-y-parrilleros/longanizas-y-chorizos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "chorizo",
+  "n": "Chorizo parrillero",
+  "clp": 14780,
+  "u": "kg",
+  "q": "Schwencke 500 g $7.390 (copia guardada 26-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/salchichas-y-parrilleros/longanizas-y-chorizos",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "mortadela",
+  "n": "Mortadela jamonada (granel)",
+  "clp": 8360,
+  "u": "kg",
+  "q": "Soler granel, $836 por 100 g",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/fiambres/mortadelas-arrollados-y-otros",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "pate",
+  "n": "Paté de cerdo",
+  "clp": 13360,
+  "u": "kg",
+  "q": "Llanquihue 125 g $1.670 (copia guardada 27-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/fiambres/pate",
+  "fecha": "2026-12-08"
+ },
+ {
+  "k": "tocino",
+  "n": "Tocino al vacío",
+  "clp": 24389,
+  "u": "kg",
+  "q": "Jumbo Artesanal 180 g $4.390 (copia guardada 19-oct)",
+  "f": "Jumbo",
+  "url": "https://www.jumbo.cl/quesos-y-fiambres/fiambres/salames-y-tocinos",
+  "fecha": "2026-12-08"
+ },
+ {
   "k": "salmon_filete",
   "n": "Salmon filete fresco",
   "clp": 22990,

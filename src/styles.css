@@ -702,3 +702,26 @@ details:not([open]) { padding-bottom: 0; }
 .sel-barra-btns { display: flex; gap: 8px; }
 .sel-barra-btns .btn { flex: 1; }
 .sel-barra-btns .btn.primary { flex: 2; }
+
+/* ---- Receta y detalle de comida ---- */
+.plan-receta { margin: 0; font-weight: 700; color: var(--amber); font-size: 15px; }
+.cd-sheet { gap: 10px; }
+.cd-sheet h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.cd-sheet h2 .comida-ico { width: 34px; height: 34px; border-radius: 11px; flex: none; }
+.cd-sheet h3 { margin: 6px 0 0; font-size: 16px; }
+.cd-receta-n { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; }
+.cd-macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cd-macro { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: 8px 4px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.cd-macro b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--m, var(--text)); }
+.cd-macro span { font-size: 12px; color: var(--muted); }
+.cd-items, .cd-pasos { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.cd-items { list-style: none; }
+.cd-item { border-top: 1px solid var(--line); padding: 8px 0; display: flex; flex-direction: column; gap: 2px; }
+.cd-item:first-child { border-top: 0; }
+.cd-item-t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.cd-item-n { font-weight: 700; overflow-wrap: anywhere; }
+.cd-item-g { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cd-eq, .cd-mi { font-size: 13px; }
+.cd-pasos { padding-left: 22px; gap: 8px; }
+.cd-pasos li::marker { color: var(--ember); font-weight: 800; }
+.cd-nota { font-size: 13px; }

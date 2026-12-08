@@ -5,6 +5,8 @@ import { esc, FLECHA_VOLVER } from './html.js';
 import { state } from './state.js';
 import { fmtN, parseNum } from './progreso.js';
 import { abrirVariedad } from './planprefs.js';
+import { abrirDetalleComida } from './comida.js';
+import { recetaDeComida } from '../lib/recetas.js';
 import { esLiquido } from '../lib/unidad.js';
 import { todayCL, addDays, fmtCL } from '../lib/dates.js';
 import { tituloDia, chipMetodo, usadosDe } from '../lib/diario.js';
@@ -28,6 +30,12 @@ function itemHtml(it, i, food) {
     <button type="button" class="del" data-quitar="${i}" aria-label="Quitar ${esc(it.nombre)}">×</button></li>`;
 }
 
+// Nombre de la receta de la comida (debajo del título): 'Pollo a la plancha con arroz y ensalada · 25 min'.
+function recetaLinea(id, items, catalogo, fecha) {
+  const r = recetaDeComida({ comida: id, items, catalogo, semilla: fecha });
+  return r ? `<p class="plan-receta" data-receta="${id}"><span aria-hidden="true">🍳</span> ${esc(r.nombre)} <span class="muted">· ${r.tiempo} min</span></p>` : '';
+}
+
 export function diaHtml({ fecha, hoy, dia, catalogo, metas, dias }) {
   const tot = totalDia(dia, catalogo);
   const pct = metas.k > 0 ? Math.min(100, Math.round((tot.k / metas.k) * 100)) : 0;
@@ -38,8 +46,10 @@ export function diaHtml({ fecha, hoy, dia, catalogo, metas, dias }) {
     const k = r0(totalComida(items, catalogo).k);
     return `<div class="plan-comida" data-comida="${id}">
       <div class="plan-comida-head"><span class="comida-ico c-${id}" aria-hidden="true">${iconoComida(id)}</span><h3>${nombre}</h3><span class="muted">${k} kcal</span></div>
+      ${items.length ? recetaLinea(id, items, catalogo, fecha) : ''}
       ${items.length ? `<ul class="plan-items">${items.map((it, i) => itemHtml(it, i, mapaCatalogo(catalogo).get(it.food_id))).join('')}</ul>` : ''}
       <div class="plan-acciones"><button type="button" class="btn" data-agregar="${id}">Agregar</button>
+        ${items.length ? `<button type="button" class="btn" data-detalle="${id}">Receta y macros</button>` : ''}
         ${items.length ? `<button type="button" class="btn" data-diario="${id}"${pasado ? ' disabled' : ''}>Al diario</button>` : ''}</div>
     </div>`;
   }).join('');
@@ -68,7 +78,7 @@ export function propuestaHtml(res, { hoy, metas, catalogo, conSeleccion }) {
       <button type="button" class="btn" data-descartar-todo>Cerrar</button></section>`;
   }
   const dias = conCambios.map((d) => {
-    const comidas = COMIDAS_PLAN.filter(([id]) => d.comidas[id]).map(([id, nombre]) => `<div class="plan-prop-comida"><h3>${nombre}</h3>
+    const comidas = COMIDAS_PLAN.filter(([id]) => d.comidas[id]).map(([id, nombre]) => `<div class="plan-prop-comida"><h3>${nombre}</h3>${recetaLinea(id, d.comidas[id], catalogo, d.fecha)}
       <ul class="plan-items">${d.comidas[id].map((it, i) => itemHtml(it, i, mapaCatalogo(catalogo).get(it.food_id)).replace(/<button[\s\S]*?<\/button>/, '')).join('')}</ul></div>`).join('');
     return `<div class="plan-prop-dia" data-fecha="${esc(d.fecha)}"><div class="plan-dia-head"><h3>${esc(tituloFecha(d.fecha, hoy))}</h3>
         <span class="plan-total">${r0(d.total.k)} / ${r0(metas.k)} kcal · P ${r0(d.total.p)} / ${r0(metas.p)} g</span></div>
@@ -252,6 +262,8 @@ export function mountPlan(el, ctx) {
         location.hash = 'alimentos';
       } else if (t.id === 'variedad') {
         abrirVariedad({ el, api, catalogo: st.catalogo, favs: st.favs, prefs: st.prefs, onGuardar: (p) => { st.prefs = p; st.propuesta = null; pintar(); dice('Selección guardada.'); } });
+      } else if (t.dataset.detalle) {
+        abrirDetalleComida({ el, comida: t.dataset.detalle, fecha, items: (st.plan[fecha] || {})[t.dataset.detalle] || [], catalogo: st.catalogo, titulo: `${NOMBRE[t.dataset.detalle]} · ${tituloFecha(fecha, hoy)}` });
       } else if (t.dataset.aceptar !== undefined) {
         await aceptar(t.dataset.aceptar); pintar();
       } else if (t.dataset.descartar !== undefined) {

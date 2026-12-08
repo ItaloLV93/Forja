@@ -44,7 +44,7 @@ const COMIDAS_DIARIO = ['desayuno', 'almuerzo', 'cena', 'snack'];
 const PROHIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);
 export const CAMPOS_MEDIDA = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'cuello'];
 const EDITABLES_DIARIO = ['fecha', 'comida', 'gramos', 'macros', 'origen', 'metodo', 'pesado_como', 'aceite', 'unidad', 'estado', 'seco'];
-const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'codigo', 'origen', 'envase_g', 'contenido', 'liquido', 'tienda', 'url', 'per100', 'variantes', 'rend', 'listo', 'estado', 'porciones', 'seccion_compra', 'receta'];
+const EDITABLES_ALIMENTO = ['nombre', 'sinonimos', 'categoria', 'marca', 'barcode', 'codigo', 'origen', 'envase_g', 'contenido', 'liquido', 'tienda', 'url', 'per100', 'variantes', 'rend', 'listo', 'estado', 'porciones', 'seccion_compra', 'receta', 'nota', 'grupo'];
 const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 // Código de barras opcional: texto de 1 a 14 dígitos.
 export const codigoValido = (c) => typeof c === 'string' && /^\d{1,14}$/.test(c);
@@ -82,6 +82,8 @@ function validarAlimento(f) {
   if (f.liquido != null && typeof f.liquido !== 'boolean') throw new Error('El dato de líquido no es válido.');
   if (f.estado != null && f.estado !== 'crudo' && f.estado !== 'cocido' && f.estado !== '') throw new Error('El estado debe ser crudo, cocido o vacío.');
   if (f.tienda != null && (typeof f.tienda !== 'string' || f.tienda.length > 30)) throw new Error('La tienda no es válida.');
+  if (f.nota != null && (typeof f.nota !== 'string' || f.nota.length > 200)) throw new Error('La nota puede tener hasta 200 caracteres.');
+  if (f.grupo != null && (typeof f.grupo !== 'string' || f.grupo.length > 12)) throw new Error('El grupo no es válido.');
   if (f.url != null && (typeof f.url !== 'string' || f.url.length > 200 || !/^https:\/\//.test(f.url))) throw new Error('El enlace no es válido.');
   const p = f.per100;
   if (!esObjeto(p)) throw new Error('Faltan los valores por 100 g.');

@@ -95,7 +95,7 @@ const SINONIMOS = [[/\b(whey|isolate|isolada|plant protein|vegan matrix|caseina)
 const extras = (p) => { const n = norm(p.nombre); return SINONIMOS.filter(([re]) => re.test(n)).map(([, t]) => t).join(' '); };
 
 export function crearIndice(productos) {
-  return productos.map((p) => ({ p, w: [...new Set(palabras(`${p.nombre} ${p.marca || ''} ${p.contenido} ${extras(p)}`))] }));
+  return productos.map((p) => ({ p, w: [...new Set(palabras(`${p.nombre} ${p.marca || ''} ${p.contenido} ${p.alias || ''} ${extras(p)}`))] }));
 }
 
 // Nivel de coincidencia de una palabra de la consulta con una palabra del producto:
@@ -117,18 +117,19 @@ function nivel(q, w) {
 
 // Todas las palabras deben calzar (en cualquier orden). Primero los que calzan sin errores de tipeo; luego los aproximados.
 // Una palabra de estado ("crudo", "cocido", "seco") filtra por estado; si el filtro no deja nada, se busca el texto tal cual.
-export function buscarEnIndice(indice, consulta, limite = LIMITE) {
+export function buscarEnIndice(indice, consulta, limite = LIMITE, { depurar = false } = {}) {
   if (!Array.isArray(indice)) return [];
   const { texto, estado } = parsearConsulta(consulta);
   if (estado) {
     const filtrado = indice.filter((it) => it.p.estado === estado);
-    const r = texto ? buscarTexto(filtrado, texto, limite) : filtrado.slice(0, limite).map((it) => it.p);
+    const r = texto ? buscarTexto(filtrado, texto, limite, depurar) : filtrado.slice(0, limite).map((it) => it.p);
     if (r.length) return r;
   }
-  return buscarTexto(indice, consulta, limite);
+  return buscarTexto(indice, consulta, limite, depurar);
 }
 
-function buscarTexto(indice, consulta, limite) {
+// depurar: si hay coincidencias sin errores de tipeo, no se mezclan las aproximadas ("locos" no debe traer "lomo").
+function buscarTexto(indice, consulta, limite, depurar = false) {
   const qs = palabras(consulta);
   if (!qs.length) return [];
   const hits = [];
@@ -148,8 +149,9 @@ function buscarTexto(indice, consulta, limite) {
     }
     hits.push({ p: it.p, idx, aprox: peor === 3 ? 1 : 0, suma });
   });
-  hits.sort((a, b) => a.aprox - b.aprox || a.suma - b.suma || a.p.nombre.length - b.p.nombre.length || a.idx - b.idx);
-  return hits.slice(0, limite).map((h) => h.p);
+  hits.sort((a, b) => a.aprox - b.aprox || (a.p.orden || 0) - (b.p.orden || 0) || a.suma - b.suma || a.p.nombre.length - b.p.nombre.length || a.idx - b.idx);
+  const util = depurar && hits.length && hits[0].aprox === 0 ? hits.filter((h) => h.aprox === 0) : hits;
+  return util.slice(0, limite).map((h) => h.p);
 }
 
 // Busca en el catálogo (lo carga la primera vez). Nunca lanza: [] si no se pudo cargar.
@@ -161,7 +163,7 @@ export async function buscarProductos(consulta, opts = {}) {
 }
 
 // ---- conversión y guardado como alimento propio ----
-const SECCION = { lacteo: 'lacteos', bebida: 'bebidas', pan: 'panaderia', pescado: 'pescaderia', vacuno: 'carniceria', ave: 'carniceria', cerdo: 'carniceria', fruta: 'feria', verdura: 'feria' };
+const SECCION = { lacteo: 'lacteos', bebida: 'bebidas', pan: 'panaderia', pescado: 'pescaderia', marisco: 'pescaderia', vacuno: 'carniceria', ave: 'carniceria', cerdo: 'carniceria', fruta: 'feria', verdura: 'feria' };
 const REGLAS = [
   ['bebida', /\b(bebida|jugo|nectar|gaseosa|cerveza|vino|energetica|isotonic[ao]|agua|te helado|infusion)\b/],
   ['lacteo', /\b(queso|leche|yoghurt|yogurt|yogur|crema|quesillo|ricota|kefir|manjar)\b/],
@@ -203,7 +205,7 @@ const REND_SECO = [
   [/^quinoa/, 2.7],
   [/^cous ?cous/, 3.3],
 ];
-const CON_COCCION = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'huevo']); // yields.js ya trae el factor por método
+const CON_COCCION = new Set(['ave', 'vacuno', 'cerdo', 'pescado', 'marisco', 'huevo']); // yields.js ya trae el factor por método
 export function rendDeProducto(nombre, categoria, estado) {
   if (estado !== 'crudo' || (categoria !== 'cereal' && categoria !== 'legumbre')) return null;
   const n = norm(nombre);

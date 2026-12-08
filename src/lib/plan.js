@@ -112,6 +112,13 @@ export const grupoDe = (food) => (food && GRUPO_DE_CATEGORIA[food.categoria]) ||
 const gruposDeCategorias = (cats) => [...new Set(cats.map((c) => GRUPO_DE_CATEGORIA[c]).filter(Boolean))];
 
 export const prefsVacias = () => ({ seleccion: {}, frecuencia: {}, excluidos: [] });
+// Alimentos elegidos por comida: { desayuno: [food_id], almuerzo: [...] }. Ver src/lib/seleccion.js.
+export const porComidaDe = (prefs) => {
+  const pc = prefs && prefs.porComida && typeof prefs.porComida === 'object' ? prefs.porComida : {};
+  const out = {};
+  for (const c of IDS_COMIDA_PLAN) if (Array.isArray(pc[c]) && pc[c].length) out[c] = new Set(pc[c]);
+  return out;
+};
 // Cantidad de alimentos seleccionados y de grupos con al menos uno.
 export function resumenPrefs(prefs) {
   const sel = (prefs && prefs.seleccion) || {};
@@ -119,8 +126,15 @@ export function resumenPrefs(prefs) {
   const alimentos = grupos.reduce((a, g) => a + sel[g].length, 0);
   return { alimentos, grupos: grupos.length };
 }
+// Alimentos distintos elegidos por comida y cuántas comidas tienen elección propia.
+export function resumenComidas(prefs) {
+  const pc = porComidaDe(prefs);
+  return { alimentos: new Set([...Object.values(pc)].flatMap((x) => [...x])).size, comidas: Object.keys(pc).length };
+}
 export function textoResumenPrefs(prefs) {
   const { alimentos, grupos } = resumenPrefs(prefs);
+  const pc = resumenComidas(prefs);
+  if (pc.comidas) return `${pc.alimentos} ${pc.alimentos === 1 ? 'alimento elegido' : 'alimentos elegidos'} para ${pc.comidas} ${pc.comidas === 1 ? 'comida' : 'comidas'}`;
   if (!alimentos) return 'Sin selección: se usan tus favoritos y lo más usado.';
   return `${alimentos} ${alimentos === 1 ? 'alimento' : 'alimentos'} en ${grupos} ${grupos === 1 ? 'grupo' : 'grupos'}`;
 }
@@ -180,6 +194,18 @@ const sirveEn = (comida, f) => {
 // Con una selección propia, el acompañamiento de almuerzo y cena es verdura y, si no hay, fruta o lácteo.
 const ACOMP = ['verdura', 'fruta', 'lacteo'];
 const SLOTS_SELECCION = { ...SLOTS, almuerzo: [PROT, CARBO, ACOMP], cena: [PROT, ACOMP, CARBO] };
+// Con alimentos elegidos para una comida (porComida), los huecos se llenan con proteína primero y solo con lo elegido.
+const PROT_PC = ['ave', 'vacuno', 'cerdo', 'pescado', 'marisco', 'huevo', 'legumbre', 'preparacion'];
+const SLOTS_PC = {
+  desayuno: [['huevo', 'ave', 'vacuno', 'cerdo', 'pescado', 'marisco'], ['lacteo', 'suplemento'], ['pan', 'cereal', 'tuberculo'], ['fruta'], ['grasa']],
+  almuerzo: [PROT_PC, ['cereal', 'tuberculo', 'pan', 'legumbre'], ['verdura', 'fruta'], ['grasa']],
+  once: [['pan', 'cereal', 'tuberculo'], ['lacteo', 'huevo', 'ave', 'suplemento'], ['fruta'], ['grasa']],
+  cena: [PROT_PC, ['verdura', 'fruta'], ['cereal', 'tuberculo', 'pan', 'legumbre'], ['grasa']],
+  snack: [['lacteo', 'suplemento', 'huevo', 'fruta', 'snack'], ['fruta', 'grasa', 'snack']],
+};
+const esAceite = (f) => /aceite|mayonesa|margarina/i.test(f.nombre || '');
+// Los aceites y similares se usan como aderezo: nunca más de 15 g, y solo en almuerzo y cena.
+const limDe = (f) => (esAceite(f) ? { ...PORCION[f.categoria], max: 15, tip: 10, min: 5 } : PORCION[f.categoria]);
 const COMIDAS_AVISO = new Set(['desayuno', 'almuerzo', 'cena']); // solo estas avisan si falta un grupo
 const COMPARTE = { desayuno: 0.2, almuerzo: 0.35, once: 0.15, cena: 0.25, snack: 0.05 };
 const ORDEN_RELLENO = ['almuerzo', 'cena', 'desayuno', 'once', 'snack'];
@@ -199,7 +225,7 @@ function valido(f) {
 
 function nuevoItem(food) {
   const m = METODO_DEF[food.categoria];
-  const item = { food_id: food.id, nombre: food.nombre, gramos: PORCION[food.categoria].tip, estado: 'crudo' };
+  const item = { food_id: food.id, nombre: food.nombre, gramos: limDe(food).tip, estado: 'crudo' };
   if (m && !esListo(food) && methodsFor(food.categoria, food).includes(m)) item.metodo = m;
   return item;
 }
@@ -226,8 +252,10 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
   const sumaUso = (id) => { uso.set(id, cuenta(id) + 1); const f = mapa.get(id); if (f) gUso.set(grupoDe(f), cuentaG(grupoDe(f)) + 1); };
   const seleccion = (prefs && prefs.seleccion && typeof prefs.seleccion === 'object') ? prefs.seleccion : {};
   const idsSel = new Set(IDS_GRUPO.flatMap((g) => (Array.isArray(seleccion[g]) ? seleccion[g] : [])));
-  const modoSeleccion = idsSel.size > 0;
-  const slotsDe = modoSeleccion ? SLOTS_SELECCION : SLOTS;
+  const pc = porComidaDe(prefs); // alimentos elegidos por comida (opcional)
+  const idsPC = new Set([...Object.values(pc)].flatMap((x) => [...x]));
+  const modoSeleccion = idsSel.size > 0 || idsPC.size > 0;
+  const slotsDe = (comida) => (pc[comida] ? SLOTS_PC[comida] : idsSel.size > 0 ? SLOTS_SELECCION[comida] : SLOTS[comida]);
   const faltan = new Set();
   let procesado = false;
   // `plan` trae la semana completa: lo ya planeado (incluso en días que no se completan) cuenta para el tope.
@@ -238,11 +266,14 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
   // Candidatos: la selección (si hay) o favoritos y usados recientes (favoritos primero, luego por frecuencia, luego por id).
   const usadosM = aMapaUsados(usados);
   const favs = new Set(favoritos || []);
-  const idsBase = modoSeleccion ? [...idsSel] : [...new Set([...favs, ...usadosM.keys()])];
-  const candidatos = idsBase.filter((id) => !excluidos.has(id)).map((id) => mapa.get(id)).filter(valido)
+  const idsBase = idsSel.size > 0 ? [...idsSel] : [...new Set([...favs, ...usadosM.keys()])]; // las comidas sin elección propia usan esto
+  const idsBaseSet = new Set(idsBase);
+  const idsTodos = [...new Set([...idsBase, ...idsPC])];
+  const candidatos = idsTodos.filter((id) => !excluidos.has(id)).map((id) => mapa.get(id)).filter(valido)
     .sort((a, b) => (favs.has(b.id) ? 1 : 0) - (favs.has(a.id) ? 1 : 0) || num(usadosM.get(b.id)) - num(usadosM.get(a.id)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  if (!candidatos.length) avisos.push(modoSeleccion ? 'Ninguno de los alimentos seleccionados está disponible (revisa la selección y los excluidos).' : 'No hay alimentos favoritos ni usados recientes para armar una propuesta.');
+  if (!candidatos.length) avisos.push(idsSel.size > 0 || idsPC.size > 0 ? 'Ninguno de los alimentos seleccionados está disponible (revisa la selección y los excluidos).' : 'No hay alimentos favoritos ni usados recientes para armar una propuesta.');
   let topeAlcanzado = false;
+  let repiteForzado = false;
 
   const dentro = (t) => Math.abs(t.k - K) <= K * TOLERANCIA && Math.abs(t.p - P) <= P * TOLERANCIA;
 
@@ -268,14 +299,19 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
     for (const comida of vacias) {
       const enComida = new Set();
       const items = [];
-      for (const cats of slotsDe[comida]) {
+      const propia = !!pc[comida];
+      const candC = candidatos.filter((f) => (propia ? pc[comida].has(f.id) : idsBaseSet.has(f.id)));
+      const sirve = (f) => (propia ? !(esAceite(f) && (comida === 'desayuno' || comida === 'once' || comida === 'snack')) : sirveEn(comida, f));
+      for (const cats of slotsDe(comida)) {
         const principal = cats.some((c) => PRINCIPALES.has(c));
-        const opciones = candidatos.filter((f) => cats.includes(f.categoria) && sirveEn(comida, f) && !enComida.has(f.id)
-          && !(PRINCIPALES.has(f.categoria) && cuenta(f.id) >= MAX_REPETICION_PRINCIPAL)
+        const baseOp = candC.filter((f) => cats.includes(f.categoria) && sirve(f) && !enComida.has(f.id)
           && !(tope(grupoDe(f)) !== null && cuentaG(grupoDe(f)) >= tope(grupoDe(f))));
+        let opciones = baseOp.filter((f) => !(PRINCIPALES.has(f.categoria) && cuenta(f.id) >= MAX_REPETICION_PRINCIPAL));
+        // Con alimentos elegidos para la comida, mejor repetir una proteína (la menos usada) que dejar la comida sin ella.
+        if (!opciones.length && propia && principal && baseOp.length) { opciones = baseOp; repiteForzado = true; }
         if (!opciones.length) {
-          if (principal && candidatos.some((f) => cats.includes(f.categoria))) topeAlcanzado = true;
-          else if (modoSeleccion && COMIDAS_AVISO.has(comida) && !candidatos.some((f) => cats.includes(f.categoria))) {
+          if (principal && candC.some((f) => cats.includes(f.categoria))) topeAlcanzado = true;
+          else if (modoSeleccion && COMIDAS_AVISO.has(comida) && !candC.some((f) => cats.includes(f.categoria)) && !(propia && slotsDe(comida).indexOf(cats) > 1)) {
             const nombres = gruposDeCategorias(cats).map((g) => NOMBRE_GRUPO[g]);
             faltan.add(`Falta elegir alimentos de ${nombres.join(' o ')} para armar ${comida === 'desayuno' ? 'el desayuno' : comida === 'almuerzo' ? 'el almuerzo' : 'la cena'}.`);
           }
@@ -300,7 +336,7 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
       const k0 = sumar(items, mapa).k;
       if (k0 > 0) {
         const esc = Math.min(2, Math.max(0.5, presup[comida] / k0));
-        for (const it of items) { const l = PORCION[mapa.get(it.food_id).categoria]; it.gramos = Math.min(l.max, Math.max(l.min, r5(it.gramos * esc))); }
+        for (const it of items) { const l = limDe(mapa.get(it.food_id)); it.gramos = Math.min(l.max, Math.max(l.min, r5(it.gramos * esc))); }
       }
       agregados[comida] = items;
       todos.push(...items);
@@ -309,7 +345,7 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
 
     // Ajuste fino por pasos de 25 y 5 g dentro de los límites de cada categoría.
     const por1000 = todos.map((it) => { const m = macrosItem({ ...it, gramos: 1000 }, mapa.get(it.food_id)); return { k: m.k / 1000, p: m.p / 1000 }; });
-    const lim = todos.map((it) => PORCION[mapa.get(it.food_id).categoria]);
+    const lim = todos.map((it) => limDe(mapa.get(it.food_id)));
     const err = (k, p) => Math.abs(k - K) / K + (P > 0 ? (p < P ? (P - p) / P : 0.6 * ((p - P) / P)) : 0);
     let k = antes.k; let p = antes.p;
     todos.forEach((it, i) => { k += por1000[i].k * it.gramos; p += por1000[i].p * it.gramos; });
@@ -331,6 +367,7 @@ export function completarSemana({ fechas, metas, plan, favoritos, usados, catalo
     const total = totalDia({ ...dia, ...agregados }, mapa);
     dias.push({ fecha, comidas: agregados, antes, total, cumple: dentro(total), agregados: todos.length });
   }
+  if (repiteForzado) avisos.push('Con los alimentos elegidos, algunas proteínas se repiten más de 2 veces en la semana. Agrega más proteínas distintas a Almuerzo y Cena para tener más variedad.');
   if (topeAlcanzado) {
     avisos.push(modoSeleccion
       ? 'Faltan alimentos principales distintos: ninguno se repite más de 2 veces en la semana. Agrega más alimentos a Carnes y aves, Pescados y mariscos o Legumbres.'

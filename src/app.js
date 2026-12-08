@@ -9,6 +9,8 @@ import { mountHoy } from './ui/hoy.js';
 import { mountProgreso } from './ui/progreso.js';
 import { mountComer } from './ui/addfood.js';
 import { mountPlan } from './ui/plan.js';
+import { mountSeleccion } from './ui/seleccion.js';
+import { state } from './ui/state.js';
 import { mountEntreno } from './ui/entreno.js';
 import { fakePermitido } from './lib/api.js';
 import { todayCL } from './lib/dates.js';
@@ -19,6 +21,7 @@ const views = {
   comer: (el, ctx) => mountComer(el, ctx),
   semana: (el, ctx) => mountProgreso(el, ctx),
   plan: (el, ctx) => mountPlan(el, ctx),
+  alimentos: (el, ctx) => mountSeleccion(el, ctx),
   entreno: (el, ctx) => mountEntreno(el, ctx),
   perfil: (el, ctx) => {
     mountOnboarding(el, {
@@ -64,7 +67,7 @@ function showNav(on) {
 }
 
 // Plan cuelga de Semana (no tiene entrada propia en el menú): mientras se usa, Semana queda marcada.
-const NAV_DE = { plan: 'semana' };
+const NAV_DE = { plan: 'semana', alimentos: 'semana' };
 function markNav(route) {
   route = NAV_DE[route] || route;
   document.querySelectorAll('.nav a').forEach((a) => {
@@ -98,7 +101,11 @@ async function render() {
   if (route === 'login') { showNav(false); mount((el) => mountLogin(el, api), ctx); return; }
   if (route === 'onboarding') {
     showNav(false);
-    mount((el) => mountOnboarding(el, { api, profile: null, onSaved: (p) => { profile = p; navigate('#hoy'); } }), ctx);
+    mount((el) => mountOnboarding(el, { api, profile: null, onSaved: (p) => {
+      profile = p;
+      // Recién terminado el perfil (modo personal): se pregunta con qué alimentos armar el plan.
+      if (api.local) { state.seleccion = { desde: 'onboarding', comida: 'desayuno' }; navigate('#alimentos'); } else navigate('#hoy');
+    } }), ctx);
     return;
   }
   showNav(true);

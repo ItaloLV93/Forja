@@ -174,6 +174,7 @@ export function mountPlan(el, ctx) {
     const dias = fechas();
     const hayHoy = dias.some((f) => f >= hoy);
     body.innerHTML = `<div class="plan-herr"><button type="button" class="btn" id="completar"${hayHoy ? '' : ' disabled'}>Completar semana</button>
+        <button type="button" class="btn" id="alimentos">Alimentos de mi plan</button>
         <button type="button" class="btn" id="variedad">Variedad de alimentos</button></div>
       <p class="muted" id="variedad-resumen">${esc(textoResumenPrefs(st.prefs))}</p>
       <div id="propuesta-box">${st.propuesta ? propuestaHtml(st.propuesta, { hoy, metas: st.metas, catalogo: st.catalogo, conSeleccion: resumenPrefs(st.prefs).alimentos > 0 }) : ''}</div>
@@ -227,6 +228,15 @@ export function mountPlan(el, ctx) {
     if (!st.propuesta.dias.some((x) => x.agregados > 0)) st.propuesta = null;
   }
 
+  function proponer() {
+    const m = st.metas;
+    if (!(m.k > 0) || !(m.p > 0)) { falla({ message: 'Para completar la semana necesito tus metas de calorías y proteína. Revísalas en Perfil.' }); return; }
+    const futuras = fechas().filter((f) => f >= hoy);
+    st.propuesta = completarSemana({ fechas: futuras, metas: m, plan: st.plan, favoritos: st.favs, usados: st.usados, catalogo: st.catalogo, prefs: st.prefs });
+    pintar();
+    const box = $('#propuesta'); if (box) box.scrollIntoView({ block: 'start' });
+  }
+
   body.addEventListener('click', async (ev) => {
     const t = ev.target.closest('button');
     if (!t || !body.contains(t)) return;
@@ -235,12 +245,11 @@ export function mountPlan(el, ctx) {
     limpiar();
     try {
       if (t.id === 'completar') {
-        const m = st.metas;
-        if (!(m.k > 0) || !(m.p > 0)) { falla({ message: 'Para completar la semana necesito tus metas de calorías y proteína. Revísalas en Perfil.' }); return; }
-        const futuras = fechas().filter((f) => f >= hoy);
-        st.propuesta = completarSemana({ fechas: futuras, metas: m, plan: st.plan, favoritos: st.favs, usados: st.usados, catalogo: st.catalogo, prefs: st.prefs });
-        pintar();
-        const box = $('#propuesta'); if (box) box.scrollIntoView({ block: 'start' });
+        proponer();
+      } else if (t.id === 'alimentos') {
+        state.seleccion = { desde: 'plan', comida: 'desayuno' };
+        guardarNav();
+        location.hash = 'alimentos';
       } else if (t.id === 'variedad') {
         abrirVariedad({ el, api, catalogo: st.catalogo, favs: st.favs, prefs: st.prefs, onGuardar: (p) => { st.prefs = p; st.propuesta = null; pintar(); dice('Selección guardada.'); } });
       } else if (t.dataset.aceptar !== undefined) {
@@ -329,6 +338,7 @@ export function mountPlan(el, ctx) {
     st.prefs = prefs || prefsVacias();
     st.listo = true;
     pintar();
+    if (state.autogenerar) { state.autogenerar = false; if (st.tab === 'plan') proponer(); }
   }).catch((e) => {
     if (!alive()) return;
     body.innerHTML = `<p class="err" role="alert">${esc(e && e.message ? e.message : 'No pudimos cargar el plan.')}</p>`;

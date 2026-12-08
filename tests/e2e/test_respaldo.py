@@ -21,6 +21,10 @@ def _perfil_personal(page):
     page.fill("#f-dias", "4")
     page.check("input[name=objetivo][value=bajar]")
     page.click("button[type=submit]")
+    # al terminar el perfil se pregunta con qué alimentos armar el plan: aquí se omite
+    page.wait_for_selector("#sel-omitir")
+    page.click("#sel-omitir")
+    page.wait_for_function("location.hash === '#hoy'")
     page.wait_for_selector("text=Hoy")
 
 

@@ -203,7 +203,7 @@ const claveValida = (k) => typeof k === 'string' && k.length > 0 && k.length <= 
 const entero = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
 const idSeguro = (id) => typeof id === 'string' && id.length > 0 && id.length <= 80 && /^[a-z0-9-]+$/.test(id);
 
-// Preferencias de generación del plan: { seleccion: { grupo: [food_id] }, frecuencia: { grupo: 0-14 }, excluidos: [food_id] }.
+// Preferencias de generación del plan: { seleccion: { grupo: [food_id] }, frecuencia: { grupo: 0-14 }, excluidos: [food_id], porComida?: { comida: [food_id] } }.
 export function validarPrefs(p, malo = () => new Error('Las preferencias del plan no son válidas.')) {
   if (!esObjeto(p)) throw malo();
   const ids = (l, max) => {
@@ -226,7 +226,18 @@ export function validarPrefs(p, malo = () => new Error('Las preferencias del pla
     if (!IDS_GRUPO_PLAN.includes(g) || !entero(v, 0, MAX_FRECUENCIA)) throw malo();
     frecuencia[g] = v;
   }
-  return { seleccion, frecuencia, excluidos };
+  const out = { seleccion, frecuencia, excluidos };
+  // Alimentos elegidos por comida (opcional: los respaldos anteriores no lo traen y quedan sin él).
+  const pcIn = p.porComida === undefined ? {} : p.porComida;
+  if (!esObjeto(pcIn)) throw malo();
+  const porComida = {};
+  for (const [c, l] of Object.entries(pcIn)) {
+    if (!IDS_COMIDA_PLAN.includes(c)) throw malo();
+    const lista = ids(l, MAX_PREFS_GRUPO).filter((id) => !fuera.has(id));
+    if (lista.length) porComida[c] = lista;
+  }
+  if (Object.keys(porComida).length) out.porComida = porComida;
+  return out;
 }
 
 // Ejercicio propio: { id: 'x-...', nombre (1-60), grupo, equipo }.

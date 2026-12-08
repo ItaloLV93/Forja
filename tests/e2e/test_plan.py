@@ -142,8 +142,9 @@ def test_armar_dia_copiar_completar_lista_marcar_y_persistir(page, chromium_only
     assert len(secciones) >= 3 and len(set(secciones)) == len(secciones)
     nombres = page.eval_on_selector_all(".compra-n", "els => els.map(e => e.textContent)")
     assert "Pechuga de pollo sin piel" in nombres or "Arroz blanco" in nombres
-    # arroz pesado cocido (200 g) se compra en crudo (~77 g -> 80 g) más lo que sumó la propuesta
-    assert page.locator("#compra-total").text_content().startswith("Ingresa precios")
+    assert page.locator("#compra-total b").text_content().startswith("$")
+    assert "estimado referencial" in page.text_content("#compras")
+    assert page.query_selector("input[data-precio]") is None  # los precios no se escriben
     box = page.locator(".compra-check input").first.bounding_box()
     assert box["width"] >= 44 and box["height"] >= 44
     primero = page.locator(".compra-item").first
@@ -152,12 +153,7 @@ def test_armar_dia_copiar_completar_lista_marcar_y_persistir(page, chromium_only
     primero.locator("input[data-clave]").check()
     page.wait_for_function("k => JSON.parse(localStorage.getItem('forja:local:v1')).compras.checks[k] === true", arg=clave)
     assert "hecho" in primero.get_attribute("class")
-    # precio por kg
-    primero.locator("input[data-precio]").fill("4500")
-    primero.locator("input[data-precio]").press("Tab")
-    page.wait_for_function("document.querySelector('#compra-total b')")
-    assert page.locator("#compra-total b").text_content().startswith("$")
-    assert primero.locator(".compra-costo").text_content().startswith("$")
+    assert page.text_content("#compra-progreso").startswith("1 de ")
 
     # --- copiar y compartir ---
     page.context.grant_permissions(["clipboard-read", "clipboard-write"])
@@ -179,8 +175,7 @@ def test_armar_dia_copiar_completar_lista_marcar_y_persistir(page, chromium_only
     page.wait_for_selector("#compras .compra-item")
     mismo = page.locator(f'.compra-item[data-food="{food}"]')
     assert mismo.locator("input[data-clave]").is_checked()
-    assert mismo.locator("input[data-precio]").input_value() == "4500"
-    assert page.locator("#compra-total b").text_content().startswith("$")
+    assert page.text_content("#compra-progreso").startswith("1 de ")
 
     # --- el plan y las marcas viajan en el respaldo ---
     page.click('.nav a[data-route="perfil"]')
@@ -189,7 +184,6 @@ def test_armar_dia_copiar_completar_lista_marcar_y_persistir(page, chromium_only
         page.click("#resp-exportar")
     dump = json.loads(open(dl.value.path()).read())
     assert len(dump["data"]["plan"]) >= 5
-    assert dump["data"]["compras"]["precios"][food] == 4500
     assert dump["data"]["compras"]["checks"][clave] is True
     assert page.errors == []
 
